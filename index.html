@@ -12,6 +12,8 @@
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
     <!-- SheetJS for Excel/CSV reading & exporting -->
     <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <!-- Chart.js for History Bar Chart -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
     <!-- Font Awesome Icons -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
     <script>
@@ -51,7 +53,6 @@
             background-color: #FFF3EC !important;
             transform: scale(1.01);
         }
-        /* Custom scrollbar */
         ::-webkit-scrollbar {
             width: 8px;
             height: 8px;
@@ -70,80 +71,82 @@
 </head>
 <body class="text-[#23120B] antialiased min-h-screen flex flex-col">
 
-    <!-- Navbar / Header (Talabat Logistics Style) -->
-    <header class="bg-[#FF5900] shadow-md overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative">
-            <div class="relative z-10">
-                <h1 class="text-2xl font-extrabold text-white tracking-tight leading-tight">Riders Gear Sync</h1>
-                <p class="text-sm text-[#23120B] font-bold mt-0.5">talabat logistics — rider equipment reconciliation</p>
-                <div class="flex flex-wrap items-center gap-2.5 mt-3">
-                    <button id="btnRefresh" type="button" class="px-4 py-1.5 bg-white hover:bg-orange-50 text-[#23120B] text-xs font-extrabold rounded-full shadow-sm transition flex items-center gap-1.5">
-                        <i class="fa-solid fa-rotate-right text-[#FF5900]"></i>
-                        Refresh
-                    </button>
-                    <button id="btnOpenDailyLog" type="button" class="px-4 py-1.5 bg-[#1A0C08] hover:bg-[#2E1610] text-white text-xs font-extrabold rounded-full shadow-sm transition flex items-center gap-2">
-                        <i class="fa-solid fa-clock-rotate-left text-[#B8FF2C]"></i>
-                        History
-                        <span id="headerLogCount" class="px-1.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold text-white leading-none">0</span>
-                    </button>
+    <!-- Navbar / Header (Talabat Logistics Style, aligned with content width) -->
+    <div class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
+        <header class="bg-[#FF5900] shadow-md overflow-hidden rounded-b-2xl">
+            <div class="px-6 py-4 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 relative">
+                <div class="relative z-10">
+                    <h1 class="text-2xl font-extrabold text-white tracking-tight leading-tight">Riders Gear Sync</h1>
+                    <p class="text-sm text-[#23120B] font-bold mt-0.5">talabat logistics — rider equipment reconciliation</p>
+                    <div class="flex flex-wrap items-center gap-2.5 mt-3">
+                        <button id="btnRefresh" type="button" class="px-4 py-1.5 bg-white hover:bg-orange-50 text-[#23120B] text-xs font-extrabold rounded-full shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-rotate-right text-[#FF5900]"></i>
+                            Refresh
+                        </button>
+                        <button id="btnOpenDailyLog" type="button" class="px-4 py-1.5 bg-[#1A0C08] hover:bg-[#2E1610] text-white text-xs font-extrabold rounded-full shadow-sm transition flex items-center gap-2">
+                            <i class="fa-solid fa-clock-rotate-left text-[#B8FF2C]"></i>
+                            History
+                            <span id="headerLogCount" class="px-1.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold text-white leading-none">0</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Talabat Rider Gear Illustration (Subtle & Minimal) -->
+                <div class="hidden sm:flex items-end justify-end shrink-0 relative z-10 select-none pointer-events-none opacity-95">
+                    <svg class="w-40 h-22 md:w-44 md:h-24" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <!-- Soft translucent background glow pill -->
+                        <rect x="34" y="18" width="156" height="84" rx="42" fill="#FFFFFF" fill-opacity="0.12"/>
+                        <!-- Subtle ground shadow -->
+                        <ellipse cx="112" cy="100" rx="56" ry="4.5" fill="#3A140F" fill-opacity="0.16"/>
+                        <!-- Back Right: Clean Athletic Rider Jersey tucked slightly behind the box -->
+                        <g transform="translate(115, 27) rotate(6, 24, 24)">
+                            <!-- Jersey silhouette -->
+                            <path d="M13 6L4 13.5C3.1 14.3 3 15.6 3.7 16.5L8.2 22.5C8.9 23.4 10.2 23.5 11 22.8L13.5 20.5V43C13.5 45 15 46.5 17 46.5H31C33 46.5 34.5 45 34.5 43V20.5L37 22.8C37.8 23.5 39.1 23.4 39.8 22.5L44.3 16.5C45 15.6 44.9 14.3 44 13.5L35 6H30C29 9 26.8 10.5 24 10.5C21.2 10.5 19 9 18 6H13Z" fill="#FFFFFF" fill-opacity="0.9"/>
+                            <!-- Collar accent -->
+                            <path d="M17.8 6C19 9.2 21.3 10.8 24 10.8C26.7 10.8 29 9.2 30.2 6H27.8C27 7.8 25.6 8.8 24 8.8C22.4 8.8 21 7.8 20.2 6H17.8Z" fill="#3A140F" fill-opacity="0.8"/>
+                            <!-- Subtle sleeve cuffs -->
+                            <path d="M4.2 15.5L8.8 21.5L10.4 20.1L5.8 14.1L4.2 15.5Z" fill="#3A140F" fill-opacity="0.65"/>
+                            <path d="M43.8 15.5L39.2 21.5L37.6 20.1L42.2 14.1L43.8 15.5Z" fill="#3A140F" fill-opacity="0.65"/>
+                            <!-- talabat wordmark on T-shirt -->
+                            <text x="26" y="28" text-anchor="middle" fill="#FF5900" font-family="Inter, Arial, sans-serif" font-size="6.4" font-weight="800" letter-spacing="-0.15">talabat</text>
+                        </g>
+
+                        <!-- Center: Clean Talabat Delivery Box -->
+                        <g transform="translate(76, 26)">
+                            <!-- Handle -->
+                            <path d="M21 12V9C21 6.5 23.5 5 26 5H40C42.5 5 45 6.5 45 9V12" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="2.5" stroke-linecap="round"/>
+                            <!-- Box body -->
+                            <rect x="6" y="12" width="54" height="58" rx="10" fill="#FFFFFF" fill-opacity="0.97"/>
+                            <!-- Top flap -->
+                            <path d="M6 22C6 16.5 10.5 12 16 12H50C55.5 12 60 16.5 60 22V24H6V22Z" fill="#3A140F" fill-opacity="0.86"/>
+                            <!-- Minimal talabat wordmark -->
+                            <text x="35" y="48" text-anchor="middle" fill="#FF5900" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing="-0.3">talabat</text>
+                        </g>
+
+                        <!-- Front Left: Cleaner Rounded Delivery Helmet -->
+                        <g transform="translate(46, 54)">
+                            <!-- Soft shadow grounding helmet against the box -->
+                            <ellipse cx="26" cy="41" rx="20" ry="3.5" fill="#3A140F" fill-opacity="0.18"/>
+                            <!-- Smooth rounded dome shell -->
+                            <path d="M6 25C6 13.5 15 4.5 26.5 4.5C38 4.5 47 13.5 47 25V29C47 35 42.5 40 36.5 40H16.5C10.5 40 6 35 6 29V25Z" fill="#FFFFFF"/>
+                            <!-- Top soft sheen stripe -->
+                            <path d="M12.5 15C16 10 21 7.5 26.5 7.5C29 7.5 31.2 8 33.2 8.8" stroke="#FF5900" stroke-opacity="0.18" stroke-width="2.2" stroke-linecap="round"/>
+                            <!-- Wide sleek rounded visor -->
+                            <rect x="20" y="15.5" width="24.5" height="12" rx="6" fill="#3A140F" fill-opacity="0.88"/>
+                            <!-- Visor glossy highlight -->
+                            <path d="M25.5 18.5H33.5L31 24.5H24L25.5 18.5Z" fill="#FFFFFF" fill-opacity="0.22"/>
+                            <!-- Visor pivot dot -->
+                            <circle cx="17.5" cy="21.5" r="2.1" fill="#3A140F" fill-opacity="0.35"/>
+                            <!-- Subtle chin band -->
+                            <path d="M11 35.5C13.5 38.2 17 39.5 21 39.5H32C36 39.5 39.5 38.2 42 35.5H11Z" fill="#3A140F" fill-opacity="0.1"/>
+                            <!-- Clean talabat wordmark -->
+                            <text x="26.5" y="34.2" text-anchor="middle" fill="#FF5900" font-family="Inter, Arial, sans-serif" font-size="6.4" font-weight="800" letter-spacing="-0.15">talabat</text>
+                        </g>
+                    </svg>
                 </div>
             </div>
-
-            <!-- Talabat Rider Gear Illustration (Subtle & Minimal) -->
-            <div class="hidden sm:flex items-end justify-end shrink-0 relative z-10 select-none pointer-events-none opacity-95">
-                <svg class="w-40 h-22 md:w-44 md:h-24" viewBox="0 0 220 120" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                    <!-- Soft translucent background glow pill -->
-                    <rect x="34" y="18" width="156" height="84" rx="42" fill="#FFFFFF" fill-opacity="0.12"/>
-                    <!-- Subtle ground shadow -->
-                    <ellipse cx="112" cy="100" rx="56" ry="4.5" fill="#3A140F" fill-opacity="0.16"/>
-                    <!-- Back Right: Clean Athletic Rider Jersey tucked slightly behind the box -->
-                    <g transform="translate(115, 27) rotate(6, 24, 24)">
-                        <!-- Jersey silhouette -->
-                        <path d="M13 6L4 13.5C3.1 14.3 3 15.6 3.7 16.5L8.2 22.5C8.9 23.4 10.2 23.5 11 22.8L13.5 20.5V43C13.5 45 15 46.5 17 46.5H31C33 46.5 34.5 45 34.5 43V20.5L37 22.8C37.8 23.5 39.1 23.4 39.8 22.5L44.3 16.5C45 15.6 44.9 14.3 44 13.5L35 6H30C29 9 26.8 10.5 24 10.5C21.2 10.5 19 9 18 6H13Z" fill="#FFFFFF" fill-opacity="0.9"/>
-                        <!-- Collar accent -->
-                        <path d="M17.8 6C19 9.2 21.3 10.8 24 10.8C26.7 10.8 29 9.2 30.2 6H27.8C27 7.8 25.6 8.8 24 8.8C22.4 8.8 21 7.8 20.2 6H17.8Z" fill="#3A140F" fill-opacity="0.8"/>
-                        <!-- Subtle sleeve cuffs -->
-                        <path d="M4.2 15.5L8.8 21.5L10.4 20.1L5.8 14.1L4.2 15.5Z" fill="#3A140F" fill-opacity="0.65"/>
-                        <path d="M43.8 15.5L39.2 21.5L37.6 20.1L42.2 14.1L43.8 15.5Z" fill="#3A140F" fill-opacity="0.65"/>
-                        <!-- talabat wordmark on T-shirt -->
-                        <text x="26" y="28" text-anchor="middle" fill="#FF5900" font-family="Inter, Arial, sans-serif" font-size="6.4" font-weight="800" letter-spacing="-0.15">talabat</text>
-                    </g>
-
-                    <!-- Center: Clean Talabat Delivery Box -->
-                    <g transform="translate(76, 26)">
-                        <!-- Handle -->
-                        <path d="M21 12V9C21 6.5 23.5 5 26 5H40C42.5 5 45 6.5 45 9V12" stroke="#FFFFFF" stroke-opacity="0.9" stroke-width="2.5" stroke-linecap="round"/>
-                        <!-- Box body -->
-                        <rect x="6" y="12" width="54" height="58" rx="10" fill="#FFFFFF" fill-opacity="0.97"/>
-                        <!-- Top flap -->
-                        <path d="M6 22C6 16.5 10.5 12 16 12H50C55.5 12 60 16.5 60 22V24H6V22Z" fill="#3A140F" fill-opacity="0.86"/>
-                        <!-- Minimal talabat wordmark -->
-                        <text x="35" y="48" text-anchor="middle" fill="#FF5900" font-family="Inter, Arial, sans-serif" font-size="11.5" font-weight="800" letter-spacing="-0.3">talabat</text>
-                    </g>
-
-                    <!-- Front Left: Cleaner Rounded Delivery Helmet -->
-                    <g transform="translate(46, 54)">
-                        <!-- Soft shadow grounding helmet against the box -->
-                        <ellipse cx="26" cy="41" rx="20" ry="3.5" fill="#3A140F" fill-opacity="0.18"/>
-                        <!-- Smooth rounded dome shell -->
-                        <path d="M6 25C6 13.5 15 4.5 26.5 4.5C38 4.5 47 13.5 47 25V29C47 35 42.5 40 36.5 40H16.5C10.5 40 6 35 6 29V25Z" fill="#FFFFFF"/>
-                        <!-- Top soft sheen stripe -->
-                        <path d="M12.5 15C16 10 21 7.5 26.5 7.5C29 7.5 31.2 8 33.2 8.8" stroke="#FF5900" stroke-opacity="0.18" stroke-width="2.2" stroke-linecap="round"/>
-                        <!-- Wide sleek rounded visor -->
-                        <rect x="20" y="15.5" width="24.5" height="12" rx="6" fill="#3A140F" fill-opacity="0.88"/>
-                        <!-- Visor glossy highlight -->
-                        <path d="M25.5 18.5H33.5L31 24.5H24L25.5 18.5Z" fill="#FFFFFF" fill-opacity="0.22"/>
-                        <!-- Visor pivot dot -->
-                        <circle cx="17.5" cy="21.5" r="2.1" fill="#3A140F" fill-opacity="0.35"/>
-                        <!-- Subtle chin band -->
-                        <path d="M11 35.5C13.5 38.2 17 39.5 21 39.5H32C36 39.5 39.5 38.2 42 35.5H11Z" fill="#3A140F" fill-opacity="0.1"/>
-                        <!-- Clean talabat wordmark -->
-                        <text x="26.5" y="34.2" text-anchor="middle" fill="#FF5900" font-family="Inter, Arial, sans-serif" font-size="6.4" font-weight="800" letter-spacing="-0.15">talabat</text>
-                    </g>
-                </svg>
-            </div>
-        </div>
-    </header>
+        </header>
+    </div>
 
     <!-- Main Container -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
@@ -174,14 +177,13 @@
                     </span>
                 </div>
 
-                <!-- Dropzone 1 -->
                 <label id="appDropZone" for="appFileInput" class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-[#FF5A00] hover:bg-orange-50/40 rounded-xl p-6 cursor-pointer transition text-center min-h-[150px]">
                     <input type="file" id="appFileInput" accept=".xlsx,.xls,.csv" class="hidden">
                     <div id="appEmptyState" class="flex flex-col items-center gap-2">
                         <div class="w-12 h-12 rounded-full bg-orange-50 text-[#FF5A00] flex items-center justify-center mb-1">
                             <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
                         </div>
-                        <p class="text-sm font-bold text-slate-700">Drag & drop Excel or CSV file here</p>
+                        <p class="text-sm font-bold text-slate-700">Drag &amp; drop Excel or CSV file here</p>
                         <p class="text-xs text-slate-400">or click to browse from your device (.xlsx, .xls, .csv)</p>
                     </div>
                     <div id="appLoadedState" class="hidden w-full flex flex-col items-center gap-2">
@@ -194,7 +196,6 @@
                     </div>
                 </label>
 
-                <!-- Sheet Selector for Multi-tab Excel -->
                 <div id="appSheetSelectorWrap" class="hidden mt-4">
                     <label class="block text-xs font-bold text-slate-600 mb-1.5">Select sheet (Tab) from file:</label>
                     <select id="appSheetSelect" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold"></select>
@@ -216,14 +217,13 @@
                     </span>
                 </div>
 
-                <!-- Dropzone 2 -->
                 <label id="dashDropZone" for="dashFileInput" class="flex-1 flex flex-col items-center justify-center border-2 border-dashed border-slate-300 hover:border-indigo-400 hover:bg-slate-50 rounded-xl p-6 cursor-pointer transition text-center min-h-[150px]">
                     <input type="file" id="dashFileInput" accept=".xlsx,.xls,.csv" class="hidden">
                     <div id="dashEmptyState" class="flex flex-col items-center gap-2">
                         <div class="w-12 h-12 rounded-full bg-slate-100 text-slate-600 flex items-center justify-center mb-1">
                             <i class="fa-solid fa-cloud-arrow-up text-xl"></i>
                         </div>
-                        <p class="text-sm font-bold text-slate-700">Drag & drop Excel or CSV file here</p>
+                        <p class="text-sm font-bold text-slate-700">Drag &amp; drop Excel or CSV file here</p>
                         <p class="text-xs text-slate-400">or click to browse from your device (.xlsx, .xls, .csv)</p>
                     </div>
                     <div id="dashLoadedState" class="hidden w-full flex flex-col items-center gap-2">
@@ -236,7 +236,6 @@
                     </div>
                 </label>
 
-                <!-- Sheet Selector for Multi-tab Excel -->
                 <div id="dashSheetSelectorWrap" class="hidden mt-4">
                     <label class="block text-xs font-bold text-slate-600 mb-1.5">Select sheet (Tab) from file:</label>
                     <select id="dashSheetSelect" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold"></select>
@@ -251,10 +250,9 @@
                     <span class="w-8 h-8 rounded-lg bg-amber-100 text-amber-700 font-bold text-sm flex items-center justify-center">3</span>
                     <div>
                         <h2 class="text-base font-bold text-slate-900">Dual Matching &amp; Column Settings</h2>
-                        <p class="text-xs text-slate-500">Select the ID column and Equipment/Item column in each sheet to verify both presence and accuracy</p>
+                        <p class="text-xs text-slate-500">Select the ID, Equipment, Qty, and Date columns in each sheet</p>
                     </div>
                 </div>
-                <!-- Comparison Date Range Picker -->
                 <div class="flex flex-wrap items-center gap-1.5 bg-orange-50/70 border border-orange-200 rounded-lg px-2.5 py-1.5 shrink-0">
                     <label for="comparisonDateFrom" class="text-[11px] font-extrabold text-[#C94400] flex items-center gap-1 whitespace-nowrap">
                         <i class="fa-regular fa-calendar-days text-[#FF5A00]"></i>
@@ -294,6 +292,15 @@
                         </select>
                     </div>
                     <div>
+                        <label for="appQtyCol" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            <i class="fa-solid fa-arrow-up-1-9 text-[#FF5A00] mr-1"></i>
+                            Qty / Quantity Column <span class="text-xs font-normal text-slate-400">(Optional)</span>
+                        </label>
+                        <select id="appQtyCol" disabled class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00] font-semibold disabled:opacity-60">
+                            <option value="">Upload App sheet first...</option>
+                        </select>
+                    </div>
+                    <div>
                         <label for="appDateCol" class="block text-sm font-bold text-slate-700 mb-1.5">
                             <i class="fa-regular fa-calendar text-[#FF5A00] mr-1"></i>
                             Date Column <span class="text-xs font-normal text-slate-400">(Optional)</span>
@@ -329,6 +336,15 @@
                         </select>
                     </div>
                     <div>
+                        <label for="dashQtyCol" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            <i class="fa-solid fa-arrow-up-1-9 text-slate-500 mr-1"></i>
+                            Qty / Quantity Column <span class="text-xs font-normal text-slate-400">(Optional)</span>
+                        </label>
+                        <select id="dashQtyCol" disabled class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold disabled:opacity-60">
+                            <option value="">Upload Dashboard sheet first...</option>
+                        </select>
+                    </div>
+                    <div>
                         <label for="dashDateCol" class="block text-sm font-bold text-slate-700 mb-1.5">
                             <i class="fa-regular fa-calendar text-slate-500 mr-1"></i>
                             Date Column <span class="text-xs font-normal text-slate-400">(Optional)</span>
@@ -356,7 +372,7 @@
                     </label>
                     <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
                         <input id="optIgnoreSizes" type="checkbox" checked class="w-4 h-4 accent-[#FF5A00] rounded border-slate-300 focus:ring-[#FF5A00]">
-                        <span class="text-sm font-semibold text-slate-700">Ignore T-shirt & clothing sizes</span>
+                        <span class="text-sm font-semibold text-slate-700">Ignore T-shirt &amp; clothing sizes</span>
                     </label>
                     <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
                         <input id="optLeadingZeros" type="checkbox" checked class="w-4 h-4 accent-[#FF5A00] rounded border-slate-300 focus:ring-[#FF5A00]">
@@ -385,7 +401,6 @@
 
             <!-- KPI Cards (5 cards) -->
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
-                <!-- 1. Matched -->
                 <div class="bg-white rounded-2xl border-2 border-emerald-200 border-t-4 border-t-emerald-500 p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-extrabold text-emerald-800 uppercase tracking-wide">Fully Matched</span>
@@ -393,11 +408,10 @@
                             <i class="fa-solid fa-check-double"></i>
                         </span>
                     </div>
-                    <p id="kpiMatched" class="text-3xl font-extrabold text-emerald-700">0</p>
+                    <p id="kpiMatched" class="text-3xl font-extrabold text-emerald-700 tabular-nums">0</p>
                     <p class="text-xs font-medium text-emerald-600 mt-1">ID + Equipment match</p>
                 </div>
 
-                <!-- 2. Equipment Mismatch -->
                 <div class="bg-[#FFF8F3] rounded-2xl border-2 border-orange-200 border-t-4 border-t-[#FF5900] p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-extrabold text-[#C94400] uppercase tracking-wide">Equipment Mismatch</span>
@@ -405,11 +419,10 @@
                             <i class="fa-solid fa-screwdriver-wrench"></i>
                         </span>
                     </div>
-                    <p id="kpiMismatch" class="text-3xl font-extrabold text-[#FF5900]">0</p>
-                    <p class="text-xs font-medium text-[#C94400]/80 mt-1">Same ID, different equipment</p>
+                    <p id="kpiMismatch" class="text-3xl font-extrabold text-[#FF5900] tabular-nums">0</p>
+                    <p class="text-xs font-medium text-[#C94400]/80 mt-1">Same ID &amp; Date, different item</p>
                 </div>
 
-                <!-- 3. Missing in Dashboard -->
                 <div class="bg-white rounded-2xl border-2 border-rose-200 border-t-4 border-t-rose-500 p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-extrabold text-rose-800 uppercase tracking-wide">Missing in Dashboard</span>
@@ -417,11 +430,10 @@
                             <i class="fa-solid fa-triangle-exclamation"></i>
                         </span>
                     </div>
-                    <p id="kpiMissing" class="text-3xl font-extrabold text-rose-600">0</p>
+                    <p id="kpiMissing" class="text-3xl font-extrabold text-rose-600 tabular-nums">0</p>
                     <p class="text-xs font-medium text-rose-500 mt-1">Present in App only</p>
                 </div>
 
-                <!-- 4. Extra in Dashboard -->
                 <div class="bg-white rounded-2xl border-2 border-amber-200 border-t-4 border-t-amber-500 p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-extrabold text-amber-800 uppercase tracking-wide">Extra in Dashboard</span>
@@ -429,11 +441,10 @@
                             <i class="fa-solid fa-circle-plus"></i>
                         </span>
                     </div>
-                    <p id="kpiExtra" class="text-3xl font-extrabold text-amber-600">0</p>
+                    <p id="kpiExtra" class="text-3xl font-extrabold text-amber-600 tabular-nums">0</p>
                     <p class="text-xs font-medium text-amber-700/80 mt-1">Present in Dashboard only</p>
                 </div>
 
-                <!-- 5. Match Rate % -->
                 <div class="bg-[#3A140F] rounded-2xl border-2 border-[#3A140F] p-5 shadow-md text-white">
                     <div class="flex items-center justify-between mb-2">
                         <span class="text-xs font-extrabold text-orange-100 uppercase tracking-wide">Full Match Rate</span>
@@ -441,14 +452,16 @@
                             <i class="fa-solid fa-chart-pie"></i>
                         </span>
                     </div>
-                    <p id="kpiMatchRate" class="text-3xl font-extrabold text-[#B8FF2C]">0%</p>
-                    <p id="kpiTotalAppInfo" class="text-xs font-medium text-orange-100/80 mt-1">out of 0 total records</p>
+                    <p id="kpiMatchRate" class="text-3xl font-extrabold text-[#B8FF2C] tabular-nums">0%</p>
+                    <div class="w-full h-2 bg-white/15 rounded-full overflow-hidden mt-2">
+                        <div id="kpiMatchRateBar" class="h-full bg-[#B8FF2C] rounded-full transition-all duration-500" style="width: 0%;"></div>
+                    </div>
+                    <p id="kpiTotalAppInfo" class="text-xs font-medium text-orange-100/80 mt-1.5">out of 0 total records</p>
                 </div>
             </div>
 
             <!-- Equipment Breakdown & Bag Duplicates Alert -->
             <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
-                <!-- Equipment Breakdown Card -->
                 <div class="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
@@ -457,14 +470,13 @@
                             </span>
                             <div>
                                 <h3 class="text-sm font-bold text-slate-900">Equipment Breakdown</h3>
-                                <p class="text-xs text-slate-500">Item counts (App vs Dashboard)</p>
+                                <p class="text-xs text-slate-500">Item counts including Qty (App vs Dashboard)</p>
                             </div>
                         </div>
                     </div>
                     <div id="equipmentBreakdownList" class="space-y-2 max-h-48 overflow-y-auto pr-1"></div>
                 </div>
 
-                <!-- Bag Duplicate Alerts Card -->
                 <div class="bg-white rounded-2xl border border-amber-200 p-5 shadow-sm">
                     <div class="flex items-center justify-between mb-3">
                         <div class="flex items-center gap-2">
@@ -484,9 +496,7 @@
 
             <!-- Interactive Tabbed Table -->
             <div class="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
-                <!-- Tabs & Toolbar -->
                 <div class="p-4 border-b border-slate-200 flex flex-col gap-4 bg-slate-50/70">
-                    <!-- Tabs -->
                     <div class="flex flex-wrap items-center gap-2" id="resultTabs">
                         <button data-tab="all" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-slate-800 text-white shadow-sm">
                             <i class="fa-solid fa-list"></i>
@@ -520,7 +530,6 @@
                         </button>
                     </div>
 
-                    <!-- Search & Export -->
                     <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/70">
                         <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-0">
                             <div class="relative">
@@ -547,7 +556,6 @@
                     </div>
                 </div>
 
-                <!-- Table Container -->
                 <div class="overflow-x-auto max-h-[480px]">
                     <table class="w-full text-left border-collapse">
                         <thead id="tableHead" class="bg-slate-50 sticky top-0 z-10 border-b border-slate-200 text-xs font-bold text-slate-600 uppercase"></thead>
@@ -555,7 +563,6 @@
                     </table>
                 </div>
 
-                <!-- Empty Table State -->
                 <div id="tableEmptyState" class="hidden py-14 text-center">
                     <div class="w-14 h-14 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto mb-3">
                         <i class="fa-solid fa-check text-2xl"></i>
@@ -564,7 +571,6 @@
                     <p class="text-xs text-slate-400 mt-1">Everything looks great here!</p>
                 </div>
 
-                <!-- Footer info -->
                 <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-medium">
                     <span id="tableShowingInfo">Showing 0 rows</span>
                 </div>
@@ -593,6 +599,28 @@
                     <i class="fa-solid fa-trash-can"></i>
                     Clear All
                 </button>
+            </div>
+            <!-- Match Rate Trend Bar Chart (Hidden when no logs) -->
+            <div id="historyChartCard" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-[#FFF8F3] border border-orange-200">
+                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-8 h-8 rounded-lg bg-[#FF5A00]/15 text-[#FF5A00] flex items-center justify-center">
+                            <i class="fa-solid fa-chart-column"></i>
+                        </span>
+                        <div>
+                            <h3 class="text-sm font-extrabold text-slate-900">Match Rate Trend</h3>
+                            <p class="text-xs text-slate-500">Tracking reconciliation accuracy across saved runs</p>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
+                        <span class="px-2.5 py-1 rounded-full bg-white border border-orange-200 text-slate-700">Runs: <span id="chartTotalRuns" class="text-[#FF5A00]">0</span></span>
+                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700">Matched: <span id="chartTotalMatched">0</span></span>
+                        <span class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700">Issues: <span id="chartTotalIssues">0</span></span>
+                    </div>
+                </div>
+                <div class="relative w-full h-56 bg-white rounded-xl border border-orange-100 p-3">
+                    <canvas id="historyMatchChart"></canvas>
+                </div>
             </div>
             <div id="dailyLogList" class="space-y-2.5"></div>
         </section>
@@ -655,6 +683,8 @@
             dashKeyCol: document.getElementById('dashKeyCol'),
             appEquipCol: document.getElementById('appEquipCol'),
             dashEquipCol: document.getElementById('dashEquipCol'),
+            appQtyCol: document.getElementById('appQtyCol'),
+            dashQtyCol: document.getElementById('dashQtyCol'),
             appDateCol: document.getElementById('appDateCol'),
             dashDateCol: document.getElementById('dashDateCol'),
             comparisonDateFrom: document.getElementById('comparisonDateFrom'),
@@ -673,6 +703,7 @@
             kpiMissing: document.getElementById('kpiMissing'),
             kpiExtra: document.getElementById('kpiExtra'),
             kpiMatchRate: document.getElementById('kpiMatchRate'),
+            kpiMatchRateBar: document.getElementById('kpiMatchRateBar'),
             kpiTotalAppInfo: document.getElementById('kpiTotalAppInfo'),
             tabCountAll: document.getElementById('tabCountAll'),
             tabCountMismatch: document.getElementById('tabCountMismatch'),
@@ -697,6 +728,11 @@
             mainView: document.getElementById('mainView'),
             dailyLogSection: document.getElementById('dailyLogSection'),
             dailyLogList: document.getElementById('dailyLogList'),
+            historyChartCard: document.getElementById('historyChartCard'),
+            historyMatchChart: document.getElementById('historyMatchChart'),
+            chartTotalRuns: document.getElementById('chartTotalRuns'),
+            chartTotalMatched: document.getElementById('chartTotalMatched'),
+            chartTotalIssues: document.getElementById('chartTotalIssues'),
             btnOpenDailyLog: document.getElementById('btnOpenDailyLog'),
             btnBackToMain: document.getElementById('btnBackToMain'),
             btnClearAllLogs: document.getElementById('btnClearAllLogs'),
@@ -717,14 +753,12 @@
             if (els.comparisonDateTo) els.comparisonDateTo.value = today;
         }
 
-        // Helper: Format YYYY-MM-DD into DD/MM/YYYY
         function formatYMDtoDMY(ymd) {
             if (!ymd) return '';
             const [y, m, d] = ymd.split('-');
             return (y && m && d) ? `${d}/${m}/${y}` : ymd;
         }
 
-        // Helper: Format selected date or range
         function getFormattedSelectedDate() {
             const fromVal = els.comparisonDateFrom ? els.comparisonDateFrom.value : '';
             const toVal = els.comparisonDateTo ? els.comparisonDateTo.value : '';
@@ -755,7 +789,6 @@
                 localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(logs));
             } catch (err) {
                 console.error('Failed to save daily log:', err);
-                // If storage quota is exceeded, drop oldest entries and retry
                 if (logs.length > 1) {
                     saveDailyLogs(logs.slice(0, logs.length - 1));
                 } else {
@@ -767,11 +800,10 @@
         function addDailyLogEntry(entry) {
             const logs = getDailyLogs();
             logs.unshift(entry);
-            saveDailyLogs(logs.slice(0, 20)); // Keep latest 20 full snapshots
+            saveDailyLogs(logs.slice(0, 20));
             renderDailyLogs();
         }
 
-        // Open a saved day's full data inside the results dashboard
         window.openDailyLogEntry = function(id) {
             const entry = getDailyLogs().find(item => item.id === id);
             if (!entry || !entry.results) {
@@ -786,15 +818,14 @@
             const totalAll = state.results.all.length;
             const matchRate = totalAll > 0 ? Math.round((state.results.matched.length / totalAll) * 100) : 0;
 
-            // Update 5 KPIs
             els.kpiMatched.textContent = state.results.matched.length;
             els.kpiMismatch.textContent = state.results.mismatch.length;
             els.kpiMissing.textContent = state.results.missing.length;
             els.kpiExtra.textContent = state.results.extra.length;
             els.kpiMatchRate.textContent = `${matchRate}%`;
+            if (els.kpiMatchRateBar) els.kpiMatchRateBar.style.width = `${matchRate}%`;
             els.kpiTotalAppInfo.textContent = `out of ${totalAll} records · Date: ${entry.date}`;
 
-            // Update Tab Counters
             els.tabCountAll.textContent = state.results.all.length;
             els.tabCountMismatch.textContent = state.results.mismatch.length;
             els.tabCountMissing.textContent = state.results.missing.length;
@@ -802,7 +833,6 @@
             els.tabCountMatched.textContent = state.results.matched.length;
             els.tabCountDuplicates.textContent = state.results.duplicates.length;
 
-            // Render Equipment Breakdown Card
             els.equipmentBreakdownList.innerHTML = state.equipmentBreakdown.length === 0
                 ? `<p class="text-xs text-slate-400 text-center py-4">No equipment data found</p>`
                 : state.equipmentBreakdown.map(item => {
@@ -822,7 +852,6 @@
                 `;
                 }).join('');
 
-            // Render Bag Duplicates Card
             els.bagDupCountBadge.textContent = state.results.duplicates.length;
             els.bagDupCountBadge.className = state.results.duplicates.length > 0
                 ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800'
@@ -843,7 +872,6 @@
                     </div>
                 `).join('');
 
-            // Switch back to main reconciler view to display the loaded day's results
             if (els.dailyLogSection) els.dailyLogSection.classList.add('hidden');
             if (els.mainView) els.mainView.classList.remove('hidden');
 
@@ -882,6 +910,8 @@
                 els.btnClearAllLogs.classList.toggle('hidden', logs.length === 0);
             }
 
+            renderHistoryChart(logs);
+
             if (logs.length === 0) {
                 els.dailyLogList.innerHTML = `<p class="text-xs text-slate-400 text-center py-4">No saved logs yet. Run a comparison to save your first entry.</p>`;
                 return;
@@ -919,7 +949,98 @@
             }).join('');
         }
 
-        // Initial render of saved logs on page load
+        let historyChartInstance = null;
+
+        function renderHistoryChart(logs) {
+            if (!els.historyChartCard || !els.historyMatchChart) return;
+            if (!logs || logs.length === 0 || typeof Chart === 'undefined') {
+                els.historyChartCard.classList.add('hidden');
+                return;
+            }
+            els.historyChartCard.classList.remove('hidden');
+
+            // Sort oldest -> newest for chronological chart display
+            const ordered = [...logs].reverse();
+            const labels = ordered.map(e => e.date || '—');
+            const rates = ordered.map(e => Number(e.matchRate) || 0);
+
+            const totalRuns = ordered.length;
+            const totalMatched = ordered.reduce((sum, e) => sum + (Number(e.matched) || 0), 0);
+            const totalIssues = ordered.reduce((sum, e) => sum + (Number(e.mismatch) || 0) + (Number(e.missing) || 0) + (Number(e.extra) || 0), 0);
+
+            if (els.chartTotalRuns) els.chartTotalRuns.textContent = totalRuns;
+            if (els.chartTotalMatched) els.chartTotalMatched.textContent = totalMatched;
+            if (els.chartTotalIssues) els.chartTotalIssues.textContent = totalIssues;
+
+            const barColors = rates.map(r => r >= 85 ? '#10B981' : (r >= 50 ? '#FF5A00' : '#E11D48'));
+            const barHoverColors = rates.map(r => r >= 85 ? '#059669' : (r >= 50 ? '#E04E00' : '#BE123C'));
+
+            if (historyChartInstance) {
+                historyChartInstance.destroy();
+            }
+
+            const ctx = els.historyMatchChart.getContext('2d');
+            historyChartInstance = new Chart(ctx, {
+                type: 'bar',
+                data: {
+                    labels,
+                    datasets: [{
+                        label: 'Match Rate %',
+                        data: rates,
+                        backgroundColor: barColors,
+                        hoverBackgroundColor: barHoverColors,
+                        borderRadius: 8,
+                        borderSkipped: false,
+                        maxBarThickness: 56
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            backgroundColor: '#23120B',
+                            titleFont: { family: 'Inter', weight: 'bold' },
+                            bodyFont: { family: 'Inter' },
+                            padding: 10,
+                            cornerRadius: 8,
+                            callbacks: {
+                                label: (context) => {
+                                    const entry = ordered[context.dataIndex];
+                                    const issues = (Number(entry.mismatch) || 0) + (Number(entry.missing) || 0) + (Number(entry.extra) || 0);
+                                    return [
+                                        ` Match Rate: ${context.parsed.y}%`,
+                                        ` Matched: ${entry.matched || 0}`,
+                                        ` Issues: ${issues}`
+                                    ];
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: {
+                                color: '#475569',
+                                font: { family: 'Inter', size: 11, weight: 'bold' }
+                            }
+                        },
+                        y: {
+                            min: 0,
+                            max: 100,
+                            grid: { color: '#F1F5F9' },
+                            ticks: {
+                                color: '#64748B',
+                                font: { family: 'Inter', size: 11, weight: 'bold' },
+                                callback: (v) => `${v}%`
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
         renderDailyLogs();
 
         // Load data from a workbook sheet into state
@@ -929,6 +1050,7 @@
             const headers = json.length > 0 ? Object.keys(json[0]) : [];
             const idKeywords = ['id', 'rider', 'order', 'code', 'number', 'كود', 'رقم'];
             const equipKeywords = ['equip', 'item', 'gear', 'product', 'type', 'bag', 'shirt', 'معدة', 'معده', 'صنف', 'نوع'];
+            const qtyKeywords = ['qty', 'quantity', 'count', 'amount', 'كمية', 'كميه', 'عدد'];
             const dateKeywords = ['date', 'day', 'created', 'timestamp', 'time', 'تاريخ', 'يوم'];
 
             if (side === 'app') {
@@ -937,6 +1059,7 @@
                 els.appRowCount.textContent = `${json.length} rows`;
                 populateSelect(els.appKeyCol, headers, idKeywords, 0);
                 populateSelect(els.appEquipCol, headers, equipKeywords, headers.length > 1 ? 1 : 0);
+                populateOptionalQtySelect(els.appQtyCol, headers, qtyKeywords);
                 populateOptionalDateSelect(els.appDateCol, headers, dateKeywords);
             } else {
                 state.dashData = json;
@@ -944,9 +1067,50 @@
                 els.dashRowCount.textContent = `${json.length} rows`;
                 populateSelect(els.dashKeyCol, headers, idKeywords, 0);
                 populateSelect(els.dashEquipCol, headers, equipKeywords, headers.length > 1 ? 1 : 0);
+                populateOptionalQtySelect(els.dashQtyCol, headers, qtyKeywords);
                 populateOptionalDateSelect(els.dashDateCol, headers, dateKeywords);
             }
             checkCompareReady();
+        }
+
+        // Populate Optional Qty / Quantity Column Dropdown
+        function populateOptionalQtySelect(selectEl, headers, keywords = []) {
+            if (!selectEl) return;
+            selectEl.innerHTML = `<option value="">— Treat each row as 1 —</option>`;
+            if (headers.length === 0) {
+                selectEl.disabled = true;
+                return;
+            }
+            selectEl.disabled = false;
+            headers.forEach((h) => {
+                const opt = document.createElement('option');
+                opt.value = h;
+                opt.textContent = h;
+                selectEl.appendChild(opt);
+            });
+            const lowerHeaders = headers.map(h => String(h).trim().toLowerCase());
+            // Priority 1: Auto-select "Item" if present
+            let matchedIdx = lowerHeaders.findIndex(lh => lh === 'item');
+            // Priority 2: Exact matches for Qty / Quantity
+            if (matchedIdx === -1) {
+                matchedIdx = lowerHeaders.findIndex(lh => lh === 'qty' || lh === 'quantity' || lh === 'الكمية' || lh === 'الكميه' || lh === 'العدد');
+            }
+            // Priority 3: Word-boundary match for quantity keywords
+            if (matchedIdx === -1) {
+                matchedIdx = lowerHeaders.findIndex(lh => /\b(qty|quantity|count|amount)\b/.test(lh) || lh.includes('كمية') || lh.includes('كميه') || lh.includes('عدد'));
+            }
+            if (matchedIdx !== -1) {
+                selectEl.selectedIndex = matchedIdx + 1;
+            } else {
+                selectEl.selectedIndex = 0;
+            }
+        }
+
+        // Helper: Parse a row's Qty value (defaults to 1 if missing/invalid)
+        function parseRowQty(rawVal) {
+            if (rawVal === null || rawVal === undefined || String(rawVal).trim() === '') return 1;
+            const num = parseInt(String(rawVal).replace(/[^\d]/g, ''), 10);
+            return (!isNaN(num) && num > 0) ? Math.min(num, 100) : 1;
         }
 
         // Populate Optional Date Column Dropdown (Prioritizes Time Stamp over Joining Date)
@@ -965,9 +1129,7 @@
                 selectEl.appendChild(opt);
             });
             const lowerHeaders = headers.map(h => String(h).toLowerCase());
-            // Priority 1: Always prefer "Time Stamp" / "Timestamp" if present
             let matchedIdx = lowerHeaders.findIndex(lh => lh.includes('time stamp') || lh.includes('timestamp'));
-            // Priority 2: Fallback to other date keywords
             if (matchedIdx === -1) {
                 matchedIdx = lowerHeaders.findIndex(lh => keywords.some(k => lh.includes(k)));
             }
@@ -976,10 +1138,8 @@
             }
         }
 
-        // Helper: Convert Excel serial date or date string to YYYY-MM-DD
         function normalizeDateToYMD(val) {
             if (val === null || val === undefined || val === '') return '';
-            // Excel serial number
             if (typeof val === 'number' && val > 20000 && val < 80000) {
                 const d = new Date(Math.round((val - 25569) * 86400 * 1000));
                 if (!isNaN(d.getTime())) {
@@ -987,25 +1147,20 @@
                 }
             }
             const s = String(val).trim();
-            // Already YYYY-MM-DD (with optional time)
             const isoMatch = s.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
             if (isoMatch) {
                 return `${isoMatch[1]}-${isoMatch[2].padStart(2, '0')}-${isoMatch[3].padStart(2, '0')}`;
             }
-            // DD/MM/YYYY or MM/DD/YYYY (smart check: if second part > 12, it's MM/DD/YYYY)
             const slashMatch = s.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
             if (slashMatch) {
                 let p1 = parseInt(slashMatch[1], 10);
                 let p2 = parseInt(slashMatch[2], 10);
                 const yyyy = slashMatch[3];
                 if (p2 > 12 && p1 <= 12) {
-                    // Format is MM/DD/YYYY
                     return `${yyyy}-${String(p1).padStart(2, '0')}-${String(p2).padStart(2, '0')}`;
                 }
-                // Default DD/MM/YYYY
                 return `${yyyy}-${String(p2).padStart(2, '0')}-${String(p1).padStart(2, '0')}`;
             }
-            // Fallback JS Date parse
             const parsed = new Date(s);
             if (!isNaN(parsed.getTime())) {
                 return `${parsed.getFullYear()}-${String(parsed.getMonth() + 1).padStart(2, '0')}-${String(parsed.getDate()).padStart(2, '0')}`;
@@ -1013,7 +1168,6 @@
             return '';
         }
 
-        // Populate Required Column Dropdowns (Prioritizes Rider ID for ID columns)
         function populateSelect(selectEl, headers, keywords = [], fallbackIndex = 0) {
             if (!selectEl) return;
             selectEl.innerHTML = '';
@@ -1028,12 +1182,9 @@
                 opt.textContent = h;
                 selectEl.appendChild(opt);
             });
-
-            // Auto-select matching header by priority keywords (exact/strong matches first)
             const lowerHeaders = headers.map(h => String(h).trim().toLowerCase());
             let matchedIdx = -1;
             if (selectEl === els.appKeyCol || selectEl === els.dashKeyCol) {
-                // Priority 1: Always prefer "Rider ID" / "rider_id" / "riderid"
                 matchedIdx = lowerHeaders.findIndex(lh => lh === 'rider id' || lh === 'rider_id' || lh === 'riderid' || lh.includes('rider id') || lh.includes('rider_id'));
             }
             if (matchedIdx === -1) {
@@ -1046,7 +1197,6 @@
             }
         }
 
-        // Handle File Read
         function handleFileUpload(file, side) {
             if (!file) return;
             const reader = new FileReader();
@@ -1112,7 +1262,6 @@
             els.btnCompare.disabled = !ready;
         }
 
-        // Setup Drag & Drop
         function bindDropZone(zone, input, side) {
             ['dragenter', 'dragover'].forEach(evt => {
                 zone.addEventListener(evt, (e) => {
@@ -1145,12 +1294,14 @@
         els.appEquipCol.addEventListener('change', checkCompareReady);
         els.dashEquipCol.addEventListener('change', checkCompareReady);
 
-        // Core Dual Reconciliation Logic (1-to-1 Matching for ID + Equipment)
+        // Core Dual Reconciliation Logic (1-to-1 Matching for ID + Equipment + Qty)
         function runComparison() {
             const appKey = els.appKeyCol.value;
             const dashKey = els.dashKeyCol.value;
             const appEquip = els.appEquipCol.value;
             const dashEquip = els.dashEquipCol.value;
+            const appQtyCol = els.appQtyCol ? els.appQtyCol.value : '';
+            const dashQtyCol = els.dashQtyCol ? els.dashQtyCol.value : '';
             const appDateCol = els.appDateCol ? els.appDateCol.value : '';
             const dashDateCol = els.dashDateCol ? els.dashDateCol.value : '';
             const filterByDate = Boolean(els.optFilterByDate && els.optFilterByDate.checked);
@@ -1164,7 +1315,6 @@
             state.dashEquipCol = dashEquip;
             state.activeDate = selectedDate;
 
-            // Helper: Check if a row's date falls inside the selected [From, To] range
             const isDateInRange = (rawDate) => {
                 const ymd = normalizeDateToYMD(rawDate);
                 if (!ymd) return false;
@@ -1173,7 +1323,6 @@
                 return true;
             };
 
-            // Filter rows by selected date range if enabled
             const activeAppData = (filterByDate && appDateCol && (fromYMD || toYMD))
                 ? state.appData.filter(row => isDateInRange(row[appDateCol]))
                 : state.appData;
@@ -1192,34 +1341,40 @@
             const appMap = new Map();
             const dashMap = new Map();
 
-            // Index App sheet by normalized ID with consumption flag
+            // Index App sheet by normalized ID (expanding Qty > 1 into individual 1-to-1 items)
             activeAppData.forEach((row) => {
                 const normId = normalizeValue(row[appKey], true);
                 if (!appMap.has(normId)) appMap.set(normId, []);
                 const rawRowDate = appDateCol ? formatYMDtoDMY(normalizeDateToYMD(row[appDateCol])) : '';
-                appMap.get(normId).push({
-                    row,
-                    rawId: row[appKey],
-                    rawEquip: row[appEquip] ?? '',
-                    normEquip: normalizeValue(row[appEquip] ?? '', false),
-                    rowDate: rawRowDate || '—',
-                    used: false
-                });
+                const qty = appQtyCol ? parseRowQty(row[appQtyCol]) : 1;
+                for (let q = 0; q < qty; q++) {
+                    appMap.get(normId).push({
+                        row,
+                        rawId: row[appKey],
+                        rawEquip: row[appEquip] ?? '',
+                        normEquip: normalizeValue(row[appEquip] ?? '', false),
+                        rowDate: rawRowDate || '—',
+                        used: false
+                    });
+                }
             });
 
-            // Index Dashboard sheet by normalized ID with consumption flag
+            // Index Dashboard sheet by normalized ID (expanding Qty > 1 into individual 1-to-1 items)
             activeDashData.forEach((row) => {
                 const normId = normalizeValue(row[dashKey], true);
                 if (!dashMap.has(normId)) dashMap.set(normId, []);
                 const rawRowDate = dashDateCol ? formatYMDtoDMY(normalizeDateToYMD(row[dashDateCol])) : '';
-                dashMap.get(normId).push({
-                    row,
-                    rawId: row[dashKey],
-                    rawEquip: row[dashEquip] ?? '',
-                    normEquip: normalizeValue(row[dashEquip] ?? '', false),
-                    rowDate: rawRowDate || '—',
-                    used: false
-                });
+                const qty = dashQtyCol ? parseRowQty(row[dashQtyCol]) : 1;
+                for (let q = 0; q < qty; q++) {
+                    dashMap.get(normId).push({
+                        row,
+                        rawId: row[dashKey],
+                        rawEquip: row[dashEquip] ?? '',
+                        normEquip: normalizeValue(row[dashEquip] ?? '', false),
+                        rowDate: rawRowDate || '—',
+                        used: false
+                    });
+                }
             });
 
             const matched = [];
@@ -1235,13 +1390,12 @@
                 "Dashboard Equipment": dashEq
             });
 
-            // Pass 1: Match 1-to-1 (ID + Equipment) so 2 T-shirts vs 1 T-shirt catches the difference!
+            // Pass 1: Match 1-to-1 (ID + Equipment)
             const allIds = new Set([...appMap.keys(), ...dashMap.keys()]);
             allIds.forEach((normId) => {
                 const appList = appMap.get(normId) || [];
                 const dashList = dashMap.get(normId) || [];
 
-                // Exact matches (consume one from each side)
                 appList.forEach((aItem) => {
                     const matchIdx = dashList.findIndex(dItem => !dItem.used && dItem.normEquip === aItem.normEquip);
                     if (matchIdx !== -1) {
@@ -1257,11 +1411,10 @@
                     }
                 });
 
-                // Remaining unmatched items for the same ID
                 const remApp = appList.filter(a => !a.used);
                 const remDash = dashList.filter(d => !d.used);
 
-                // Only pair as "Equipment Mismatch" if both rows share the SAME date (or neither has a date)
+                // Only pair as "Equipment Mismatch" if both rows share the SAME date
                 remApp.forEach((aItem) => {
                     const aDate = aItem.rowDate || '—';
                     const matchIdx = remDash.findIndex(dItem => {
@@ -1283,7 +1436,6 @@
                     }
                 });
 
-                // Leftover App items (different date or no match in Dashboard)
                 remApp.filter(a => !a.used).forEach((aItem) => {
                     missing.push(makeRecord(
                         "Missing in Dashboard",
@@ -1294,7 +1446,6 @@
                     ));
                 });
 
-                // Leftover Dash items (different date or no match in App)
                 remDash.filter(d => !d.used).forEach((dItem) => {
                     extra.push(makeRecord(
                         "Extra in Dashboard",
@@ -1350,28 +1501,28 @@
                 ...findBagDuplicates(activeDashData, dashKey, dashEquip, 'Dashboard Sheet')
             ];
 
-            // Build Equipment Breakdown Summary (App vs Dashboard)
+            // Build Equipment Breakdown Summary (App vs Dashboard, accounting for Qty)
             const breakdownMap = new Map();
-            const addToBreakdown = (rows, equipCol, side) => {
+            const addToBreakdown = (rows, equipCol, qtyCol, side) => {
                 rows.forEach(r => {
                     const raw = String(r[equipCol] ?? '').trim();
                     const norm = normalizeValue(raw, false) || '(empty)';
+                    const qty = qtyCol ? parseRowQty(r[qtyCol]) : 1;
                     if (!breakdownMap.has(norm)) {
                         breakdownMap.set(norm, { label: norm, appCount: 0, dashCount: 0 });
                     }
-                    if (side === 'app') breakdownMap.get(norm).appCount++;
-                    else breakdownMap.get(norm).dashCount++;
+                    if (side === 'app') breakdownMap.get(norm).appCount += qty;
+                    else breakdownMap.get(norm).dashCount += qty;
                 });
             };
-            addToBreakdown(activeAppData, appEquip, 'app');
-            addToBreakdown(activeDashData, dashEquip, 'dash');
+            addToBreakdown(activeAppData, appEquip, appQtyCol, 'app');
+            addToBreakdown(activeDashData, dashEquip, dashQtyCol, 'dash');
             const equipmentBreakdown = Array.from(breakdownMap.values())
                 .sort((a, b) => (b.appCount + b.dashCount) - (a.appCount + a.dashCount));
 
             state.results = { all, mismatch, missing, extra, matched, duplicates };
             state.equipmentBreakdown = equipmentBreakdown;
 
-            // Update 5 KPIs
             const totalAll = all.length;
             const matchRate = totalAll > 0 ? Math.round((matched.length / totalAll) * 100) : 0;
 
@@ -1380,9 +1531,9 @@
             els.kpiMissing.textContent = missing.length;
             els.kpiExtra.textContent = extra.length;
             els.kpiMatchRate.textContent = `${matchRate}%`;
+            if (els.kpiMatchRateBar) els.kpiMatchRateBar.style.width = `${matchRate}%`;
             els.kpiTotalAppInfo.textContent = `out of ${totalAll} records · Date: ${selectedDate}`;
 
-            // Update Tab Counters
             els.tabCountAll.textContent = all.length;
             els.tabCountMismatch.textContent = mismatch.length;
             els.tabCountMissing.textContent = missing.length;
@@ -1390,7 +1541,6 @@
             els.tabCountMatched.textContent = matched.length;
             els.tabCountDuplicates.textContent = duplicates.length;
 
-            // Render Equipment Breakdown Card
             els.equipmentBreakdownList.innerHTML = equipmentBreakdown.length === 0
                 ? `<p class="text-xs text-slate-400 text-center py-4">No equipment data found</p>`
                 : equipmentBreakdown.map(item => {
@@ -1410,7 +1560,6 @@
                 `;
                 }).join('');
 
-            // Render Bag Duplicates Card
             els.bagDupCountBadge.textContent = duplicates.length;
             els.bagDupCountBadge.className = duplicates.length > 0
                 ? 'px-2.5 py-1 rounded-full text-xs font-bold bg-amber-100 text-amber-800'
@@ -1431,13 +1580,12 @@
                     </div>
                 `).join('');
 
-            // Show Results Section (prioritize showing mismatch or missing if any)
             els.resultsSection.classList.remove('hidden');
             updateStatusBanner(state.results);
             populateEquipmentFilter(equipmentBreakdown);
             const defaultTab = mismatch.length > 0 ? 'mismatch' : missing.length > 0 ? 'missing' : duplicates.length > 0 ? 'duplicates' : 'all';
             setActiveTab(defaultTab);
-            // Save entry to Daily Log (including full snapshot for review)
+
             const now = new Date();
             addDailyLogEntry({
                 id: `${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
@@ -1454,7 +1602,6 @@
             });
         }
 
-        // Export Excel Report
         if (els.btnExport) {
             els.btnExport.addEventListener('click', () => {
                 const wb = XLSX.utils.book_new();
@@ -1503,7 +1650,6 @@
             });
         }
 
-        // Helper: Show Toast Notification
         let toastTimer = null;
         function showToast(message, type = 'info') {
             if (!els.toastBox || !els.toastMessage || !els.toastIcon) return;
@@ -1522,7 +1668,6 @@
             }, 3500);
         }
 
-        // Helper: Escape HTML to prevent XSS
         function escapeHtml(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -1532,7 +1677,6 @@
                 .replace(/'/g, '&#39;');
         }
 
-        // Helper: Normalize IDs & Equipment strings
         function normalizeValue(val, isId = false) {
             let s = String(val ?? '');
             if (els.optTrim && els.optTrim.checked) {
@@ -1558,7 +1702,6 @@
             return s;
         }
 
-        // Helper: Update Status Summary Banner
         function updateStatusBanner(res) {
             if (!els.statusBanner) return;
             const issuesCount = (res.mismatch?.length || 0) + (res.missing?.length || 0) + (res.extra?.length || 0);
@@ -1609,13 +1752,11 @@
             }
         }
 
-        // Helper: Populate Equipment Filter Dropdown with dynamic counts for the active tab
         function populateEquipmentFilter(breakdown) {
             if (!els.equipmentFilter) return;
             const prevVal = els.equipmentFilter.value;
             const activeRows = state.results[state.activeTab] || [];
 
-            // Count rows in the active tab for each equipment label
             const labels = (breakdown || [])
                 .map(item => item.label)
                 .filter(label => label && label !== '(empty)');
@@ -1639,12 +1780,10 @@
                 els.equipmentFilter.appendChild(opt);
             });
 
-            // Reset if previous selection no longer exists
             const stillExists = Array.from(els.equipmentFilter.options).some(o => o.value === prevVal);
             els.equipmentFilter.value = stillExists ? prevVal : '';
         }
 
-        // Tab Switching & Table Rendering
         function setActiveTab(tab) {
             state.activeTab = tab;
             document.querySelectorAll('#resultTabs .tab-btn').forEach(btn => {
@@ -1683,7 +1822,6 @@
             });
         }
 
-        // Render Results Table
         function renderTable() {
             const rows = getFilteredRows();
             if (!els.tableHead || !els.tableBody || !els.tableEmptyState || !els.tableShowingInfo) return;
@@ -1715,22 +1853,28 @@
 
             els.tableBody.innerHTML = rows.map(row => {
                 const statusClass = badgeForStatus(row['Status']);
+                const rawId = String(row['ID'] ?? '');
+                const safeId = escapeHtml(rawId);
+                const idCellHtml = `<button type="button" onclick="copySingleId('${rawId.replace(/\\/g, '\\\\').replace(/'/g, "\\'")}')" title="Click to copy ID" class="inline-flex items-center gap-2 font-mono font-bold text-slate-900 hover:text-[#FF5A00] tabular-nums transition px-1.5 py-0.5 rounded-lg hover:bg-orange-50">
+                    <span>${safeId}</span>
+                    <i class="fa-regular fa-copy text-xs text-slate-400 hover:text-[#FF5A00]"></i>
+                </button>`;
                 if (isDupTab) {
                     const detail = row['Source'] === 'App Sheet' ? row['App Equipment'] : row['Dashboard Equipment'];
                     return `
                         <tr class="hover:bg-orange-50/40 transition">
                             <td class="px-4 py-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusClass}">${escapeHtml(row['Status'])}</span></td>
-                            <td class="px-4 py-3 font-mono font-bold text-slate-900">${escapeHtml(row['ID'])}</td>
+                            <td class="px-4 py-3">${idCellHtml}</td>
                             <td class="px-4 py-3 text-slate-600">${escapeHtml(row['Source'])}</td>
                             <td class="px-4 py-3 font-semibold text-slate-800">${escapeHtml(detail)}</td>
-                            <td class="px-4 py-3 font-bold text-amber-900">x${escapeHtml(row['Count'])}</td>
+                            <td class="px-4 py-3 font-bold text-amber-900 tabular-nums">x${escapeHtml(row['Count'])}</td>
                         </tr>`;
                 }
                 return `
                     <tr class="hover:bg-orange-50/40 transition">
                         <td class="px-4 py-3 whitespace-nowrap"><span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusClass}">${escapeHtml(row['Status'])}</span></td>
-                        <td class="px-4 py-3 whitespace-nowrap text-xs font-semibold text-slate-500">${escapeHtml(row['Date'] || '—')}</td>
-                        <td class="px-4 py-3 font-mono font-bold text-slate-900">${escapeHtml(row['ID'])}</td>
+                        <td class="px-4 py-3 whitespace-nowrap text-xs font-semibold text-slate-500 tabular-nums">${escapeHtml(row['Date'] || '—')}</td>
+                        <td class="px-4 py-3">${idCellHtml}</td>
                         <td class="px-4 py-3 text-slate-700">${escapeHtml(row['App Equipment'])}</td>
                         <td class="px-4 py-3 text-slate-700">${escapeHtml(row['Dashboard Equipment'])}</td>
                     </tr>`;
@@ -1738,6 +1882,25 @@
 
             els.tableShowingInfo.textContent = `Showing ${rows.length} rows`;
         }
+
+        // Helper: Quick copy a single Rider ID on click
+        window.copySingleId = function(idText) {
+            const text = String(idText ?? '').trim();
+            if (!text) return;
+            const textarea = document.createElement('textarea');
+            textarea.value = text;
+            textarea.style.position = 'fixed';
+            textarea.style.opacity = '0';
+            document.body.appendChild(textarea);
+            textarea.select();
+            try {
+                document.execCommand('copy');
+                showToast(`Copied ID: ${text}`, 'success');
+            } catch (err) {
+                showToast('Failed to copy ID', 'error');
+            }
+            document.body.removeChild(textarea);
+        };
 
         // Event Listeners
         if (els.btnCompare) {
@@ -1771,11 +1934,14 @@
                 els.dashBadge.classList.add('hidden');
                 els.dashSheetSelectorWrap.classList.add('hidden');
 
-                // Reset dropdowns
                 els.appKeyCol.disabled = true;
                 els.appKeyCol.innerHTML = '<option value="">Upload App sheet first...</option>';
                 els.appEquipCol.disabled = true;
                 els.appEquipCol.innerHTML = '<option value="">Upload App sheet first...</option>';
+                if (els.appQtyCol) {
+                    els.appQtyCol.disabled = true;
+                    els.appQtyCol.innerHTML = '<option value="">Upload App sheet first...</option>';
+                }
                 if (els.appDateCol) {
                     els.appDateCol.disabled = true;
                     els.appDateCol.innerHTML = '<option value="">Upload App sheet first...</option>';
@@ -1784,17 +1950,21 @@
                 els.dashKeyCol.innerHTML = '<option value="">Upload Dashboard sheet first...</option>';
                 els.dashEquipCol.disabled = true;
                 els.dashEquipCol.innerHTML = '<option value="">Upload Dashboard sheet first...</option>';
+                if (els.dashQtyCol) {
+                    els.dashQtyCol.disabled = true;
+                    els.dashQtyCol.innerHTML = '<option value="">Upload Dashboard sheet first...</option>';
+                }
                 if (els.dashDateCol) {
                     els.dashDateCol.disabled = true;
                     els.dashDateCol.innerHTML = '<option value="">Upload Dashboard sheet first...</option>';
                 }
                 if (els.optFilterByDate) els.optFilterByDate.checked = false;
 
-                // Reset buttons, search, filters & views
                 els.btnCompare.disabled = true;
                 if (els.searchInput) els.searchInput.value = '';
                 if (els.equipmentFilter) els.equipmentFilter.innerHTML = '<option value="">All Equipment</option>';
                 els.resultsSection.classList.add('hidden');
+                if (els.kpiMatchRateBar) els.kpiMatchRateBar.style.width = '0%';
                 if (els.statusBanner) els.statusBanner.classList.add('hidden');
                 if (els.dailyLogSection) els.dailyLogSection.classList.add('hidden');
                 if (els.mainView) els.mainView.classList.remove('hidden');
