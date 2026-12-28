@@ -1379,9 +1379,42 @@
                 const btnHistoryExportExcel = document.getElementById('btnHistoryExportExcel');
                 if (btnHistoryExportExcel) {
                     btnHistoryExportExcel.addEventListener('click', () => {
+                        const isArExport = document.documentElement.lang === 'ar';
                         const wb = XLSX.utils.book_new();
-                        const reportDate = entry.date || 'History_Report';
-                        const summary = [
+                        const reportDate = entry.date || (isArExport ? 'تقرير_السجل' : 'History_Report');
+
+                        const localizeStatus = (status) => {
+                            if (!isArExport) return status;
+                            if (status === 'Fully Matched') return 'مطابق تماماً';
+                            if (status === 'Equipment Mismatch') return 'اختلاف معدة';
+                            if (status === 'Missing in Dashboard') return 'ناقص في الداشبورد';
+                            if (status === 'Extra in Dashboard') return 'زيادة في الداشبورد';
+                            if (status === 'Duplicate Bag') return 'تكرار شنطة';
+                            return status;
+                        };
+
+                        const localizeRows = (rows) => (rows || []).map(row => {
+                            if (!isArExport) return row;
+                            const mapped = {};
+                            if ('Status' in row) mapped['الحالة'] = localizeStatus(row['Status']);
+                            if ('Date' in row) mapped['التاريخ'] = row['Date'];
+                            if ('ID' in row) mapped['ID'] = row['ID'];
+                            if ('Source' in row) mapped['المصدر'] = row['Source'] === 'App Sheet' ? 'شيت الأبلكيشن' : 'شيت الداشبورد';
+                            if ('App Equipment' in row) mapped['معدة الأبلكيشن'] = row['App Equipment'];
+                            if ('Dashboard Equipment' in row) mapped['معدة الداشبورد'] = row['Dashboard Equipment'];
+                            if ('Count' in row) mapped['العدد'] = row['Count'];
+                            return mapped;
+                        });
+
+                        const summary = isArExport ? [
+                            { "المؤشر": "تاريخ المقارنة", "القيمة": reportDate },
+                            { "المؤشر": "مطابق تماماً (ID + معدة)", "القيمة": entry.matched || 0 },
+                            { "المؤشر": "اختلاف في المعدة", "القيمة": entry.mismatch || 0 },
+                            { "المؤشر": "ناقص في الداشبورد", "القيمة": entry.missing || 0 },
+                            { "المؤشر": "زيادة في الداشبورد", "القيمة": entry.extra || 0 },
+                            { "المؤشر": "تكرار شنط", "القيمة": entry.duplicates || 0 },
+                            { "المؤشر": "نسبة التطابق الكاملة", "القيمة": `${entry.matchRate || 0}%` }
+                        ] : [
                             { "Metric": "Comparison Date", "Value": reportDate },
                             { "Metric": "Fully Matched (ID + Equipment)", "Value": entry.matched || 0 },
                             { "Metric": "Equipment Mismatch", "Value": entry.mismatch || 0 },
@@ -1390,29 +1423,35 @@
                             { "Metric": "Duplicate Bag Records", "Value": entry.duplicates || 0 },
                             { "Metric": "Full Match Rate", "Value": `${entry.matchRate || 0}%` }
                         ];
-                        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Summary');
+                        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), isArExport ? 'الملخص' : 'Summary');
 
-                        const breakdownRows = (entry.equipmentBreakdown || []).map(i => ({
+                        const breakdownRows = (entry.equipmentBreakdown || []).map(i => isArExport ? ({
+                            "المعدة": i.label,
+                            "عدد الأبلكيشن": i.appCount,
+                            "عدد الداشبورد": i.dashCount,
+                            "الفرق": i.appCount - i.dashCount
+                        }) : ({
                             "Equipment": i.label,
                             "App Count": i.appCount,
                             "Dashboard Count": i.dashCount,
                             "Diff": i.appCount - i.dashCount
                         }));
                         if (breakdownRows.length) {
-                            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(breakdownRows), 'Equipment_Breakdown');
+                            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(breakdownRows), isArExport ? 'تفاصيل_المعدات' : 'Equipment_Breakdown');
                         }
 
                         if (entry.results) {
-                            if (entry.results.mismatch && entry.results.mismatch.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(entry.results.mismatch), 'Equipment_Mismatch');
-                            if (entry.results.missing && entry.results.missing.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(entry.results.missing), 'Missing_in_Dashboard');
-                            if (entry.results.extra && entry.results.extra.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(entry.results.extra), 'Extra_in_Dashboard');
-                            if (entry.results.matched && entry.results.matched.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(entry.results.matched), 'Fully_Matched');
-                            if (entry.results.duplicates && entry.results.duplicates.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(entry.results.duplicates), 'Bag_Duplicates');
+                            if (entry.results.mismatch && entry.results.mismatch.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(entry.results.mismatch)), isArExport ? 'اختلاف_المعدة' : 'Equipment_Mismatch');
+                            if (entry.results.missing && entry.results.missing.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(entry.results.missing)), isArExport ? 'ناقص_الداشبورد' : 'Missing_in_Dashboard');
+                            if (entry.results.extra && entry.results.extra.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(entry.results.extra)), isArExport ? 'زيادة_الداشبورد' : 'Extra_in_Dashboard');
+                            if (entry.results.matched && entry.results.matched.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(entry.results.matched)), isArExport ? 'مطابق_تماما' : 'Fully_Matched');
+                            if (entry.results.duplicates && entry.results.duplicates.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(entry.results.duplicates)), isArExport ? 'تكرار_الشنط' : 'Bag_Duplicates');
                         }
 
                         const safeDate = String(reportDate).replace(/\s*-\s*/g, '_to_').replace(/\//g, '-');
-                        XLSX.writeFile(wb, `Riders_Gear_Sync_History_${safeDate}.xlsx`);
-                        showToast(isAr ? 'تم تصدير تقرير Excel بنجاح!' : 'Excel report exported successfully!', 'success');
+                        const prefix = isArExport ? 'تقرير_السجل' : 'Riders_Gear_Sync_History';
+                        XLSX.writeFile(wb, `${prefix}_${safeDate}.xlsx`);
+                        showToast(isArExport ? 'تم تصدير تقرير Excel بنجاح!' : 'Excel report exported successfully!', 'success');
                     });
                 }
             }
@@ -2922,12 +2961,44 @@
 
         if (els.btnExport) {
             els.btnExport.addEventListener('click', () => {
+                const isArExport = document.documentElement.lang === 'ar';
                 const wb = XLSX.utils.book_new();
                 const totalAll = state.results.all.length;
                 const matchRate = totalAll > 0 ? Math.round((state.results.matched.length / totalAll) * 100) : 0;
                 const reportDate = state.activeDate || getFormattedSelectedDate();
 
-                const summary = [
+                const localizeStatus = (status) => {
+                    if (!isArExport) return status;
+                    if (status === 'Fully Matched') return 'مطابق تماماً';
+                    if (status === 'Equipment Mismatch') return 'اختلاف معدة';
+                    if (status === 'Missing in Dashboard') return 'ناقص في الداشبورد';
+                    if (status === 'Extra in Dashboard') return 'زيادة في الداشبورد';
+                    if (status === 'Duplicate Bag') return 'تكرار شنطة';
+                    return status;
+                };
+
+                const localizeRows = (rows) => (rows || []).map(row => {
+                    if (!isArExport) return row;
+                    const mapped = {};
+                    if ('Status' in row) mapped['الحالة'] = localizeStatus(row['Status']);
+                    if ('Date' in row) mapped['التاريخ'] = row['Date'];
+                    if ('ID' in row) mapped['ID'] = row['ID'];
+                    if ('Source' in row) mapped['المصدر'] = row['Source'] === 'App Sheet' ? 'شيت الأبلكيشن' : 'شيت الداشبورد';
+                    if ('App Equipment' in row) mapped['معدة الأبلكيشن'] = row['App Equipment'];
+                    if ('Dashboard Equipment' in row) mapped['معدة الداشبورد'] = row['Dashboard Equipment'];
+                    if ('Count' in row) mapped['العدد'] = row['Count'];
+                    return mapped;
+                });
+
+                const summary = isArExport ? [
+                    { "المؤشر": "تاريخ المقارنة", "القيمة": reportDate },
+                    { "المؤشر": "مطابق تماماً (ID + معدة)", "القيمة": state.results.matched.length },
+                    { "المؤشر": "اختلاف في المعدة", "القيمة": state.results.mismatch.length },
+                    { "المؤشر": "ناقص في الداشبورد", "القيمة": state.results.missing.length },
+                    { "المؤشر": "زيادة في الداشبورد", "القيمة": state.results.extra.length },
+                    { "المؤشر": "تكرار شنط", "القيمة": state.results.duplicates.length },
+                    { "المؤشر": "نسبة التطابق الكاملة", "القيمة": `${matchRate}%` }
+                ] : [
                     { "Metric": "Comparison Date", "Value": reportDate },
                     { "Metric": "Fully Matched (ID + Equipment)", "Value": state.results.matched.length },
                     { "Metric": "Equipment Mismatch", "Value": state.results.mismatch.length },
@@ -2936,25 +3007,31 @@
                     { "Metric": "Duplicate Bag Records", "Value": state.results.duplicates.length },
                     { "Metric": "Full Match Rate", "Value": `${matchRate}%` }
                 ];
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), 'Summary');
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), isArExport ? 'الملخص' : 'Summary');
 
-                const breakdownRows = state.equipmentBreakdown.map(i => ({
+                const breakdownRows = state.equipmentBreakdown.map(i => isArExport ? ({
+                    "المعدة": i.label,
+                    "عدد الأبلكيشن": i.appCount,
+                    "عدد الداشبورد": i.dashCount,
+                    "الفرق": i.appCount - i.dashCount
+                }) : ({
                     "Equipment": i.label,
                     "App Count": i.appCount,
                     "Dashboard Count": i.dashCount,
                     "Diff": i.appCount - i.dashCount
                 }));
-                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(breakdownRows), 'Equipment_Breakdown');
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(breakdownRows), isArExport ? 'تفاصيل_المعدات' : 'Equipment_Breakdown');
 
-                if (state.results.mismatch.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.results.mismatch), 'Equipment_Mismatch');
-                if (state.results.missing.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.results.missing), 'Missing_in_Dashboard');
-                if (state.results.extra.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.results.extra), 'Extra_in_Dashboard');
-                if (state.results.duplicates.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.results.duplicates), 'Bag_Duplicates');
-                if (state.results.matched.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(state.results.matched), 'Fully_Matched');
+                if (state.results.mismatch.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(state.results.mismatch)), isArExport ? 'اختلاف_المعدة' : 'Equipment_Mismatch');
+                if (state.results.missing.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(state.results.missing)), isArExport ? 'ناقص_الداشبورد' : 'Missing_in_Dashboard');
+                if (state.results.extra.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(state.results.extra)), isArExport ? 'زيادة_الداشبورد' : 'Extra_in_Dashboard');
+                if (state.results.duplicates.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(state.results.duplicates)), isArExport ? 'تكرار_الشنط' : 'Bag_Duplicates');
+                if (state.results.matched.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(state.results.matched)), isArExport ? 'مطابق_تماما' : 'Fully_Matched');
 
                 const safeDate = reportDate.replace(/\s*-\s*/g, '_to_').replace(/\//g, '-');
-                XLSX.writeFile(wb, `Riders_Gear_Sync_Report_${safeDate}.xlsx`);
-                showToast('Excel report exported successfully!', 'success');
+                const prefix = isArExport ? 'تقرير_المقارنة' : 'Riders_Gear_Sync_Report';
+                XLSX.writeFile(wb, `${prefix}_${safeDate}.xlsx`);
+                showToast(isArExport ? 'تم تصدير تقرير Excel بنجاح!' : 'Excel report exported successfully!', 'success');
             });
         }
 
