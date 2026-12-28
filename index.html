@@ -3006,7 +3006,13 @@
                 if (els.dashDateRangeInfo) els.dashDateRangeInfo.classList.add('hidden');
                 if (els.availableCompareDateHint) els.availableCompareDateHint.classList.add('hidden');
 
-                els.btnCompare.disabled = true;
+                if (els.btnCompare) {
+                    const isArNow = document.documentElement.lang === 'ar';
+                    const dictNow = I18N[isArNow ? 'ar' : 'en'];
+                    const labelEl = els.btnCompare.querySelector('[data-i18n="compareBtn"]');
+                    if (labelEl && dictNow) labelEl.textContent = dictNow.compareBtn;
+                    els.btnCompare.disabled = true;
+                }
                 if (els.searchInput) els.searchInput.value = '';
                 if (els.equipmentFilter) els.equipmentFilter.innerHTML = '<option value="">All Equipment</option>';
                 els.resultsSection.classList.add('hidden');
