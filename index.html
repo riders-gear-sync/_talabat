@@ -485,7 +485,7 @@
                             </span>
                             <div>
                                 <h3 class="text-sm font-bold text-slate-900">Bag Duplicate Check</h3>
-                                <p class="text-xs text-slate-500">Only checks <strong>Expandable Bag</strong> &amp; <strong>Backpack Bag</strong></p>
+                                <p class="text-xs text-slate-500">Only checks <strong>Expandable Bag</strong>, <strong>Backpack Bag</strong> &amp; <strong>Double Visor Helmet</strong></p>
                             </div>
                         </div>
                         <span id="bagDupCountBadge" class="px-2.5 py-1 rounded-full text-xs font-bold bg-emerald-100 text-emerald-700">0</span>
@@ -860,7 +860,7 @@
             els.bagDuplicatesList.innerHTML = state.results.duplicates.length === 0
                 ? `<div class="flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
                         <i class="fa-solid fa-circle-check text-emerald-500"></i>
-                        No duplicate IDs found for Expandable Bag or Backpack Bag!
+                        No duplicate IDs found for Expandable Bag, Backpack Bag, or Double Visor Helmet!
                    </div>`
                 : state.results.duplicates.map(d => `
                     <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs">
@@ -1459,8 +1459,8 @@
 
             const all = [...mismatch, ...missing, ...extra, ...matched];
 
-            // Detect Duplicate Rider IDs ONLY for Expandable Bag & Backpack Bag
-            const bagKeywords = ['expandable bag', 'backpack bag', 'expandable', 'backpack'];
+            // Detect Duplicate Rider IDs ONLY for Expandable Bag, Backpack Bag & Double Visor Helmet
+            const bagKeywords = ['expandable bag', 'backpack bag', 'expandable', 'backpack', 'double visor helmet', 'double visor'];
             const isTargetBag = (val) => {
                 const norm = normalizeValue(val, false);
                 return bagKeywords.some(k => norm.includes(k));
@@ -1568,7 +1568,7 @@
             els.bagDuplicatesList.innerHTML = duplicates.length === 0
                 ? `<div class="flex items-center gap-2 text-xs font-semibold text-emerald-700 bg-emerald-50 border border-emerald-200 rounded-xl p-3">
                         <i class="fa-solid fa-circle-check text-emerald-500"></i>
-                        No duplicate IDs found for Expandable Bag or Backpack Bag!
+                        No duplicate IDs found for Expandable Bag, Backpack Bag, or Double Visor Helmet!
                    </div>`
                 : duplicates.map(d => `
                     <div class="flex items-center justify-between px-3 py-2 rounded-xl bg-amber-50 border border-amber-200 text-xs">
