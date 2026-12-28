@@ -359,7 +359,7 @@
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-100">
                 <div class="flex flex-wrap items-center gap-5">
                     <label class="inline-flex items-center gap-2.5 cursor-pointer select-none bg-orange-50 px-3 py-1.5 rounded-lg border border-orange-200">
-                        <input id="optFilterByDate" type="checkbox" class="w-4 h-4 accent-[#FF5A00] rounded border-slate-300 focus:ring-[#FF5A00]">
+                        <input id="optFilterByDate" type="checkbox" checked class="w-4 h-4 accent-[#FF5A00] rounded border-slate-300 focus:ring-[#FF5A00]">
                         <span class="text-sm font-bold text-[#C94400]">Filter rows by selected date</span>
                     </label>
                     <label class="inline-flex items-center gap-2.5 cursor-pointer select-none">
@@ -387,8 +387,20 @@
             </div>
         </section>
 
+        <!-- Date Validation Error Banner (Slim bar, shown when comparison stops due to date error) -->
+        <div id="dateErrorBanner" class="hidden rounded-xl px-4 py-2 bg-rose-50 border border-rose-300 text-rose-800 flex items-center gap-2.5 text-xs font-medium shadow-sm">
+            <i class="fa-solid fa-circle-exclamation text-rose-500 text-sm shrink-0"></i>
+            <span id="dateErrorText"></span>
+        </div>
+
         <!-- Step 3: Results Dashboard (Hidden until comparison runs) -->
         <section id="resultsSection" class="hidden space-y-6 transition-all duration-500">
+
+            <!-- Single-Day Data Notice Banner (Slim bar above Status Banner) -->
+            <div id="singleDayNoticeBanner" class="hidden rounded-xl px-4 py-2 bg-amber-50 border border-amber-300 text-amber-900 flex items-center gap-2.5 text-xs font-medium shadow-sm">
+                <i class="fa-solid fa-circle-info text-amber-500 text-sm shrink-0"></i>
+                <span id="singleDayNoticeText"></span>
+            </div>
 
             <!-- Status Summary Banner -->
             <div id="statusBanner" class="hidden rounded-2xl p-4 flex items-center gap-3 shadow-sm border-2">
@@ -714,6 +726,10 @@
             equipmentBreakdownList: document.getElementById('equipmentBreakdownList'),
             bagDuplicatesList: document.getElementById('bagDuplicatesList'),
             bagDupCountBadge: document.getElementById('bagDupCountBadge'),
+            dateErrorBanner: document.getElementById('dateErrorBanner'),
+            dateErrorText: document.getElementById('dateErrorText'),
+            singleDayNoticeBanner: document.getElementById('singleDayNoticeBanner'),
+            singleDayNoticeText: document.getElementById('singleDayNoticeText'),
             statusBanner: document.getElementById('statusBanner'),
             statusBannerIcon: document.getElementById('statusBannerIcon'),
             statusBannerTitle: document.getElementById('statusBannerTitle'),
@@ -1330,24 +1346,73 @@
                 ? state.dashData.filter(row => isDateInRange(row[dashDateCol]))
                 : state.dashData;
 
-            if (filterByDate && (fromYMD || toYMD) && (!appDateCol || !dashDateCol)) {
-                showToast('Please select Date Column in BOTH sheets to filter accurately!', 'error');
+            const showDateError = (msg) => {
+                if (els.dateErrorBanner && els.dateErrorText) {
+                    els.dateErrorText.textContent = msg;
+                    els.dateErrorBanner.classList.remove('hidden');
+                    els.dateErrorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    showToast(msg, 'error');
+                }
+                els.resultsSection.classList.add('hidden');
+            };
+
+            if (els.dateErrorBanner) {
+                els.dateErrorBanner.classList.add('hidden');
             }
 
-            if (filterByDate && (fromYMD || toYMD) && activeAppData.length === 0 && activeDashData.length === 0) {
-                showToast(`No rows found for ${selectedDate} in either sheet!`, 'error');
+            if (filterByDate && (fromYMD || toYMD) && (!appDateCol || !dashDateCol)) {
+                showDateError('Please select Date Column in BOTH sheets to filter accurately!');
+                return;
+            }
+
+            if (filterByDate && (fromYMD || toYMD)) {
+                if (activeAppData.length === 0 && activeDashData.length === 0) {
+                    showDateError(`No rows found for ${selectedDate} in BOTH App Sheet & Dashboard Sheet!`);
+                    return;
+                }
+                if (activeAppData.length === 0) {
+                    showDateError(`No rows found for ${selectedDate} in App Sheet!`);
+                    return;
+                }
+                if (activeDashData.length === 0) {
+                    showDateError(`No rows found for ${selectedDate} in Dashboard Sheet!`);
+                    return;
+                }
+            }
+
+            // Detect if one sheet only has data for 1 day while the other has multiple days
+            if (els.singleDayNoticeBanner) {
+                els.singleDayNoticeBanner.classList.add('hidden');
+            }
+            if (appDateCol && dashDateCol) {
+                const appDates = Array.from(new Set(activeAppData.map(r => normalizeDateToYMD(r[appDateCol])).filter(Boolean)));
+                const dashDates = Array.from(new Set(activeDashData.map(r => normalizeDateToYMD(r[dashDateCol])).filter(Boolean)));
+                if (appDates.length === 1 && dashDates.length > 1) {
+                    const msg = `Note: App Sheet only has data for ${formatYMDtoDMY(appDates[0])}, while Dashboard Sheet has ${dashDates.length} days.`;
+                    if (els.singleDayNoticeBanner && els.singleDayNoticeText) {
+                        els.singleDayNoticeText.textContent = msg;
+                        els.singleDayNoticeBanner.classList.remove('hidden');
+                    }
+                } else if (dashDates.length === 1 && appDates.length > 1) {
+                    const msg = `Note: Dashboard Sheet only has data for ${formatYMDtoDMY(dashDates[0])}, while App Sheet has ${appDates.length} days.`;
+                    if (els.singleDayNoticeBanner && els.singleDayNoticeText) {
+                        els.singleDayNoticeText.textContent = msg;
+                        els.singleDayNoticeBanner.classList.remove('hidden');
+                    }
+                }
             }
 
             const appMap = new Map();
             const dashMap = new Map();
 
-            // Index App sheet by normalized ID (expanding Qty > 1 into individual 1-to-1 items)
+            // Index App sheet by normalized ID (expanding by Qty)
             activeAppData.forEach((row) => {
                 const normId = normalizeValue(row[appKey], true);
                 if (!appMap.has(normId)) appMap.set(normId, []);
                 const rawRowDate = appDateCol ? formatYMDtoDMY(normalizeDateToYMD(row[appDateCol])) : '';
                 const qty = appQtyCol ? parseRowQty(row[appQtyCol]) : 1;
-                for (let q = 0; q < qty; q++) {
+                for (let i = 0; i < qty; i++) {
                     appMap.get(normId).push({
                         row,
                         rawId: row[appKey],
@@ -1359,13 +1424,13 @@
                 }
             });
 
-            // Index Dashboard sheet by normalized ID (expanding Qty > 1 into individual 1-to-1 items)
+            // Index Dashboard sheet by normalized ID (expanding by Qty)
             activeDashData.forEach((row) => {
                 const normId = normalizeValue(row[dashKey], true);
                 if (!dashMap.has(normId)) dashMap.set(normId, []);
                 const rawRowDate = dashDateCol ? formatYMDtoDMY(normalizeDateToYMD(row[dashDateCol])) : '';
                 const qty = dashQtyCol ? parseRowQty(row[dashQtyCol]) : 1;
-                for (let q = 0; q < qty; q++) {
+                for (let i = 0; i < qty; i++) {
                     dashMap.get(normId).push({
                         row,
                         rawId: row[dashKey],
@@ -1459,14 +1524,14 @@
 
             const all = [...mismatch, ...missing, ...extra, ...matched];
 
-            // Detect Duplicate Rider IDs ONLY for Expandable Bag, Backpack Bag & Double Visor Helmet
+            // Detect Duplicate Rider IDs for Expandable Bag, Backpack Bag & Double Visor Helmet
             const bagKeywords = ['expandable bag', 'backpack bag', 'expandable', 'backpack', 'double visor helmet', 'double visor'];
             const isTargetBag = (val) => {
                 const norm = normalizeValue(val, false);
                 return bagKeywords.some(k => norm.includes(k));
             };
 
-            const findBagDuplicates = (rows, keyCol, equipCol, sourceLabel) => {
+            const findBagDuplicates = (rows, keyCol, equipCol, qtyCol, sourceLabel) => {
                 const tracker = new Map();
                 rows.forEach(r => {
                     const rawEquip = r[equipCol] ?? '';
@@ -1474,11 +1539,12 @@
                     const rawId = r[keyCol];
                     const normId = normalizeValue(rawId, true);
                     const bagType = normalizeValue(rawEquip, false);
+                    const qty = qtyCol ? parseRowQty(r[qtyCol]) : 1;
                     const mapKey = `${normId}__${bagType}`;
                     if (!tracker.has(mapKey)) {
                         tracker.set(mapKey, { rawId, rawEquip, count: 0, source: sourceLabel });
                     }
-                    tracker.get(mapKey).count++;
+                    tracker.get(mapKey).count += qty;
                 });
                 const dups = [];
                 tracker.forEach(info => {
@@ -1497,8 +1563,8 @@
             };
 
             const duplicates = [
-                ...findBagDuplicates(activeAppData, appKey, appEquip, 'App Sheet'),
-                ...findBagDuplicates(activeDashData, dashKey, dashEquip, 'Dashboard Sheet')
+                ...findBagDuplicates(activeAppData, appKey, appEquip, appQtyCol, 'App Sheet'),
+                ...findBagDuplicates(activeDashData, dashKey, dashEquip, dashQtyCol, 'Dashboard Sheet')
             ];
 
             // Build Equipment Breakdown Summary (App vs Dashboard, accounting for Qty)
@@ -1600,8 +1666,10 @@
                 results: state.results,
                 equipmentBreakdown: state.equipmentBreakdown
             });
+            els.resultsSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
         }
 
+        // Export Excel Report
         if (els.btnExport) {
             els.btnExport.addEventListener('click', () => {
                 const wb = XLSX.utils.book_new();
@@ -1650,6 +1718,7 @@
             });
         }
 
+        // Helper: Show Toast Notification
         let toastTimer = null;
         function showToast(message, type = 'info') {
             if (!els.toastBox || !els.toastMessage || !els.toastIcon) return;
@@ -1668,6 +1737,7 @@
             }, 3500);
         }
 
+        // Helper: Escape HTML to prevent XSS
         function escapeHtml(str) {
             return String(str ?? '')
                 .replace(/&/g, '&amp;')
@@ -1677,6 +1747,7 @@
                 .replace(/'/g, '&#39;');
         }
 
+        // Helper: Normalize IDs & Equipment strings
         function normalizeValue(val, isId = false) {
             let s = String(val ?? '');
             if (els.optTrim && els.optTrim.checked) {
@@ -1702,6 +1773,7 @@
             return s;
         }
 
+        // Helper: Update Status Summary Banner
         function updateStatusBanner(res) {
             if (!els.statusBanner) return;
             const issuesCount = (res.mismatch?.length || 0) + (res.missing?.length || 0) + (res.extra?.length || 0);
@@ -1752,6 +1824,7 @@
             }
         }
 
+        // Helper: Populate Equipment Filter Dropdown
         function populateEquipmentFilter(breakdown) {
             if (!els.equipmentFilter) return;
             const prevVal = els.equipmentFilter.value;
@@ -1784,6 +1857,7 @@
             els.equipmentFilter.value = stillExists ? prevVal : '';
         }
 
+        // Tab Switching & Table Rendering
         function setActiveTab(tab) {
             state.activeTab = tab;
             document.querySelectorAll('#resultTabs .tab-btn').forEach(btn => {
@@ -1958,13 +2032,15 @@
                     els.dashDateCol.disabled = true;
                     els.dashDateCol.innerHTML = '<option value="">Upload Dashboard sheet first...</option>';
                 }
-                if (els.optFilterByDate) els.optFilterByDate.checked = false;
+                if (els.optFilterByDate) els.optFilterByDate.checked = true;
 
                 els.btnCompare.disabled = true;
                 if (els.searchInput) els.searchInput.value = '';
                 if (els.equipmentFilter) els.equipmentFilter.innerHTML = '<option value="">All Equipment</option>';
                 els.resultsSection.classList.add('hidden');
                 if (els.kpiMatchRateBar) els.kpiMatchRateBar.style.width = '0%';
+                if (els.dateErrorBanner) els.dateErrorBanner.classList.add('hidden');
+                if (els.singleDayNoticeBanner) els.singleDayNoticeBanner.classList.add('hidden');
                 if (els.statusBanner) els.statusBanner.classList.add('hidden');
                 if (els.dailyLogSection) els.dailyLogSection.classList.add('hidden');
                 if (els.mainView) els.mainView.classList.remove('hidden');
