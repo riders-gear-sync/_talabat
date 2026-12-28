@@ -2409,8 +2409,16 @@
                     els.statusBannerIcon.className = 'w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg bg-emerald-500 text-white';
                     els.statusBannerIcon.innerHTML = '<i class="fa-solid fa-circle-check"></i>';
                 }
-                if (els.statusBannerTitle) els.statusBannerTitle.textContent = isAr ? 'ممتاز! الشيتان متطابقان بنسبة 100%' : 'Great! Both sheets match 100%';
-                if (els.statusBannerSummary) els.statusBannerSummary.textContent = isAr ? 'جميع الـ IDs والمعدات متطابقة بدقة.' : 'All IDs and equipment items match accurately.';
+                if (els.statusBannerTitle) {
+                    els.statusBannerTitle.dir = isAr ? 'rtl' : 'ltr';
+                    els.statusBannerTitle.className = `text-sm sm:text-base font-extrabold ${isAr ? 'text-right' : 'text-left'}`;
+                    els.statusBannerTitle.textContent = isAr ? 'ممتاز! الشيتان متطابقان بنسبة 100%' : 'Great! Both sheets match 100%';
+                }
+                if (els.statusBannerSummary) {
+                    els.statusBannerSummary.dir = isAr ? 'rtl' : 'ltr';
+                    els.statusBannerSummary.className = `text-xs font-medium mt-0.5 ${isAr ? 'text-right' : 'text-left'}`;
+                    els.statusBannerSummary.textContent = isAr ? 'جميع الـ IDs والمعدات متطابقة بدقة.' : 'All IDs and equipment items match accurately.';
+                }
                 if (els.btnToggleStatusDetails) els.btnToggleStatusDetails.classList.add('hidden');
                 if (els.statusBannerSub) els.statusBannerSub.classList.add('hidden');
             } else {
