@@ -1343,23 +1343,17 @@
 
                 const btnHistoryCopyIds = document.getElementById('btnHistoryCopyIds');
                 if (btnHistoryCopyIds) {
-                    btnHistoryCopyIds.addEventListener('click', () => {
+                    btnHistoryCopyIds.addEventListener('click', async () => {
                         const isArNow = document.documentElement.lang === 'ar';
-                        const uniqueIds = Array.from(new Set(currentFilteredIssues.map(r => String(r['ID'] ?? '').trim()).filter(Boolean)));
-                        if (uniqueIds.length === 0) {
+                        const allIds = currentFilteredIssues.map(r => String(r['ID'] ?? '').trim()).filter(Boolean);
+                        if (allIds.length === 0) {
                             showToast(isArNow ? 'لا توجد IDs للنسخ' : 'No IDs to copy', 'info');
                             return;
                         }
-                        const textarea = document.createElement('textarea');
-                        textarea.value = uniqueIds.join('\n');
-                        textarea.style.position = 'fixed';
-                        textarea.style.opacity = '0';
-                        document.body.appendChild(textarea);
-                        textarea.select();
-                        try {
-                            const ok = document.execCommand('copy');
-                            if (!ok) throw new Error('Copy command failed');
-                            showToast(isArNow ? `تم نسخ ${uniqueIds.length} ID بنجاح!` : `Copied ${uniqueIds.length} unique IDs!`, 'success');
+                        const textToCopy = allIds.join('\n');
+                        const copied = await copyTextReliable(textToCopy);
+                        if (copied) {
+                            showToast(isArNow ? `تم نسخ ${allIds.length} ID بنجاح!` : `Copied ${allIds.length} IDs!`, 'success');
                             btnHistoryCopyIds.classList.remove('bg-[#FF5A00]', 'hover:bg-[#E04E00]');
                             btnHistoryCopyIds.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
                             btnHistoryCopyIds.innerHTML = `<i class="fa-solid fa-check"></i><span dir="${isArNow ? 'rtl' : 'ltr'}">${isArNow ? 'تم النسخ!' : 'Copied!'}</span>`;
@@ -1369,10 +1363,9 @@
                                 btnHistoryCopyIds.classList.add('bg-[#FF5A00]', 'hover:bg-[#E04E00]');
                                 btnHistoryCopyIds.innerHTML = `<i class="fa-solid fa-copy"></i><span dir="${langLater ? 'rtl' : 'ltr'}">${langLater ? 'نسخ الـ IDs' : 'Copy IDs'}</span>`;
                             }, 2000);
-                        } catch (err) {
+                        } else {
                             showToast(isArNow ? 'فشل نسخ الـ IDs' : 'Failed to copy IDs', 'error');
                         }
-                        document.body.removeChild(textarea);
                     });
                 }
 
@@ -2889,24 +2882,78 @@
         }
 
         // Helper: Quick copy a single Rider ID on click
-        window.copySingleId = function(idText) {
-            const text = String(idText ?? '').trim();
-            if (!text) return;
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed';
-            textarea.style.opacity = '0';
-            document.body.appendChild(textarea);
-            textarea.select();
+        async function copyTextReliable(text) {
+            const payload = String(text ?? '');
+            if (!payload) return false;
             try {
-                document.execCommand('copy');
-                const isAr = document.documentElement.lang === 'ar';
-                showToast(isAr ? `تم نسخ ID: ${text}` : `Copied ID: ${text}`, 'success');
+                if (navigator.clipboard && typeof navigator.clipboard.writeText === 'function') {
+                    await navigator.clipboard.writeText(payload);
+                    return true;
+                }
             } catch (err) {
-                const isAr = document.documentElement.lang === 'ar';
-                showToast(isAr ? 'فشل نسخ الـ ID' : 'Failed to copy ID', 'error');
+                // Fallback to execCommand below for restricted iFrames
+            }
+            const textarea = document.createElement('textarea');
+            textarea.value = payload;
+            textarea.setAttribute('readonly', '');
+            textarea.style.position = 'fixed';
+            textarea.style.top = '0';
+            textarea.style.left = '0';
+            textarea.style.width = '1px';
+            textarea.style.height = '1px';
+            textarea.style.opacity = '0.01';
+            document.body.appendChild(textarea);
+            textarea.focus();
+            textarea.select();
+            textarea.setSelectionRange(0, textarea.value.length);
+            let ok = false;
+            try {
+                ok = document.execCommand('copy');
+            } catch (err) {
+                ok = false;
             }
             document.body.removeChild(textarea);
+            return ok;
+        }
+
+        async function copyIdsWithFeedback(ids, buttonEl) {
+            const isAr = document.documentElement.lang === 'ar';
+            const allIds = (ids || []).map(v => String(v ?? '').trim()).filter(Boolean);
+            if (allIds.length === 0) {
+                showToast(isAr ? 'لا توجد IDs للنسخ' : 'No IDs to copy', 'info');
+                return;
+            }
+            const ok = await copyTextReliable(allIds.join('\n'));
+            if (!ok) {
+                showToast(isAr ? 'فشل نسخ الـ IDs' : 'Failed to copy IDs', 'error');
+                return;
+            }
+            showToast(isAr ? `تم نسخ ${allIds.length} ID بنجاح!` : `Copied ${allIds.length} IDs!`, 'success');
+            if (!buttonEl) return;
+            const prevTimer = Number(buttonEl.dataset.copyTimer || 0);
+            if (prevTimer) clearTimeout(prevTimer);
+            buttonEl.classList.remove('bg-[#FF5A00]', 'hover:bg-[#E04E00]');
+            buttonEl.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
+            buttonEl.innerHTML = `<i class="fa-solid fa-check"></i><span dir="${isAr ? 'rtl' : 'ltr'}">${isAr ? 'تم النسخ!' : 'Copied!'}</span>`;
+            const timerId = window.setTimeout(() => {
+                const langLater = document.documentElement.lang === 'ar';
+                buttonEl.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
+                buttonEl.classList.add('bg-[#FF5A00]', 'hover:bg-[#E04E00]');
+                buttonEl.innerHTML = `<i class="fa-solid fa-copy"></i><span dir="${langLater ? 'rtl' : 'ltr'}">${langLater ? 'نسخ الـ IDs' : 'Copy IDs'}</span>`;
+            }, 2000);
+            buttonEl.dataset.copyTimer = String(timerId);
+        }
+
+        window.copySingleId = async function(idText) {
+            const text = String(idText ?? '').trim();
+            if (!text) return;
+            const isAr = document.documentElement.lang === 'ar';
+            const ok = await copyTextReliable(text);
+            if (ok) {
+                showToast(isAr ? `تم نسخ ID: ${text}` : `Copied ID: ${text}`, 'success');
+            } else {
+                showToast(isAr ? 'فشل نسخ الـ ID' : 'Failed to copy ID', 'error');
+            }
         };
 
         if (els.btnCompare) {
@@ -2926,36 +2973,9 @@
         });
 
         if (els.btnCopyIds) {
-            els.btnCopyIds.addEventListener('click', () => {
-                const isAr = document.documentElement.lang === 'ar';
+            els.btnCopyIds.addEventListener('click', async () => {
                 const rows = getFilteredRows();
-                const uniqueIds = Array.from(new Set(rows.map(r => String(r['ID'] ?? '').trim()).filter(Boolean)));
-                if (uniqueIds.length === 0) {
-                    showToast(isAr ? 'لا توجد IDs للنسخ' : 'No IDs to copy', 'info');
-                    return;
-                }
-                const textarea = document.createElement('textarea');
-                textarea.value = uniqueIds.join('\n');
-                textarea.style.position = 'fixed';
-                textarea.style.opacity = '0';
-                document.body.appendChild(textarea);
-                textarea.select();
-                try {
-                    document.execCommand('copy');
-                    showToast(isAr ? `تم نسخ ${uniqueIds.length} ID بنجاح!` : `Copied ${uniqueIds.length} unique IDs!`, 'success');
-                    const origHtml = els.btnCopyIds.innerHTML;
-                    els.btnCopyIds.classList.remove('bg-[#FF5A00]', 'hover:bg-[#E04E00]');
-                    els.btnCopyIds.classList.add('bg-emerald-600', 'hover:bg-emerald-700');
-                    els.btnCopyIds.innerHTML = `<i class="fa-solid fa-check"></i><span>${isAr ? 'تم النسخ!' : 'Copied!'}</span>`;
-                    setTimeout(() => {
-                        els.btnCopyIds.classList.remove('bg-emerald-600', 'hover:bg-emerald-700');
-                        els.btnCopyIds.classList.add('bg-[#FF5A00]', 'hover:bg-[#E04E00]');
-                        els.btnCopyIds.innerHTML = origHtml;
-                    }, 2000);
-                } catch (err) {
-                    showToast(isAr ? 'فشل نسخ الـ IDs' : 'Failed to copy IDs', 'error');
-                }
-                document.body.removeChild(textarea);
+                await copyIdsWithFeedback(rows.map(r => r['ID']), els.btnCopyIds);
             });
         }
 
@@ -3064,11 +3084,11 @@
 
                 els.appKeyCol.disabled = true;
                 els.appKeyCol.innerHTML = '<option value="">Upload App sheet first...</option>';
-                els.appEquipCol.disabled = true;
-                els.appEquipCol.innerHTML = '<option value="">Upload App sheet first...</option>';
-                if (els.appQtyCol) {
-                    els.appQtyCol.disabled = true;
-                    els.appQtyCol.innerHTML = '<option value="">Upload App sheet first...</option>';
+                const btnHistoryCopyIds = document.getElementById('btnHistoryCopyIds');
+                if (btnHistoryCopyIds) {
+                    btnHistoryCopyIds.addEventListener('click', async () => {
+                        await copyIdsWithFeedback(currentFilteredIssues.map(r => r['ID']), btnHistoryCopyIds);
+                    });
                 }
                 if (els.appDateCol) {
                     els.appDateCol.disabled = true;
