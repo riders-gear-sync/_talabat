@@ -775,11 +775,11 @@
                     <div class="text-[11px] font-extrabold text-slate-700">History &amp; Action Permissions for this User:</div>
                     <div class="flex flex-wrap gap-3 text-[11px] font-bold text-slate-700">
                         <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                            <input id="permViewHistory" type="checkbox" checked class="accent-[#FF5A00]">
+                            <input id="permViewHistory" type="checkbox" class="accent-[#FF5A00]">
                             <span>View History</span>
                         </label>
                         <label class="inline-flex items-center gap-1.5 cursor-pointer">
-                            <input id="permExportHistory" type="checkbox" checked class="accent-[#FF5A00]">
+                            <input id="permExportHistory" type="checkbox" class="accent-[#FF5A00]">
                             <span>Export History</span>
                         </label>
                         <label class="inline-flex items-center gap-1.5 cursor-pointer">
@@ -1107,9 +1107,10 @@
             if (!rule) {
                 return {
                     email,
-                    authenticated: true,
-                    role: 'viewer',
-                    hubs: ['hub-1'],
+                    authenticated: false,
+                    revoked: true,
+                    role: 'guest',
+                    hubs: [],
                     canCompare: false,
                     canExport: false,
                     canViewHistory: false,
@@ -1134,10 +1135,26 @@
             };
         }
 
-        function applyPermissionsAndHubUI() {
+        let lastAccessSignature = '';
+        function computeAccessSignature() {
+            const email = getCurrentUserEmail();
+            const rules = getAccessRules();
+            const rule = email ? rules[email] : null;
+            return JSON.stringify({ email, rule: rule || null });
+        }
+
+        function applyPermissionsAndHubUI(options = {}) {
             const perms = getCurrentPermissions();
+            const isLiveSync = Boolean(options.liveSync);
 
             if (!perms.authenticated) {
+                if (perms.revoked) {
+                    try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+                    if (els.authEmailInput) els.authEmailInput.value = '';
+                    if (isLiveSync) {
+                        showToast('Access revoked — signed out automatically', 'warning');
+                    }
+                }
                 if (els.appShell) els.appShell.classList.add('hidden');
                 if (els.btnCloseAuthModal) els.btnCloseAuthModal.classList.add('hidden');
                 if (els.accessManagerBox) els.accessManagerBox.classList.add('hidden');
@@ -1150,6 +1167,10 @@
 
             if (!perms.hubs.includes(activeHubId)) {
                 activeHubId = perms.hubs[0] || 'hub-1';
+                try { localStorage.setItem(ACTIVE_HUB_KEY, activeHubId); } catch (e) {}
+                state.hasComparedOnce = false;
+                state.activeDateFilter = '';
+                if (els.resultsSection) els.resultsSection.classList.add('hidden');
             }
             if (els.currentUserBadge) {
                 els.currentUserBadge.textContent = `${perms.email.split('@')[0]} (${perms.role})`;
@@ -1161,6 +1182,10 @@
             }
             if (els.btnClearAllLogs) {
                 els.btnClearAllLogs.classList.toggle('hidden', !perms.canDeleteHistory || getDailyLogs().length === 0);
+            }
+            if (!perms.canViewHistory && els.dailyLogSection && !els.dailyLogSection.classList.contains('hidden')) {
+                els.dailyLogSection.classList.add('hidden');
+                if (els.mainView) els.mainView.classList.remove('hidden');
             }
             if (els.hubTabsBar) {
                 els.hubTabsBar.innerHTML = HUBS.map(h => {
@@ -1190,12 +1215,23 @@
             checkCompareReady();
         }
 
+        function syncAccessLive() {
+            const sig = computeAccessSignature();
+            if (sig === lastAccessSignature) return;
+            lastAccessSignature = sig;
+            applyPermissionsAndHubUI({ liveSync: true });
+            renderDailyLogs();
+            if (els.authModal && !els.authModal.classList.contains('hidden')) {
+                renderAccessManager();
+            }
+        }
+
         function renderAccessManager() {
             const perms = getCurrentPermissions();
             if (els.accessManagerBox) els.accessManagerBox.classList.toggle('hidden', !perms.canManage);
             if (els.ruleHubsCheckboxes) {
                 els.ruleHubsCheckboxes.innerHTML = HUBS.map(h => `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 cursor-pointer font-bold">
-                    <input type="checkbox" class="rule-hub-cb accent-[#FF5A00]" value="${h.id}" checked>
+                    <input type="checkbox" class="rule-hub-cb accent-[#FF5A00]" value="${h.id}">
                     <span>${h.name}</span>
                 </label>`).join('');
             }
@@ -1209,17 +1245,36 @@
                         (isMainAdmin || r.role === 'admin' || r.canDeleteHistory) ? 'Delete' : null
                     ].filter(Boolean).join('/');
                     return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
-                        <div class="truncate">
+                        <button type="button" data-edit-rule="${escapeHtml(email)}" class="truncate text-left flex-1 hover:text-[#FF5A00] transition" title="Click to load & edit permissions">
                             <span class="font-bold text-slate-800">${escapeHtml(email)}</span>
                             <span class="text-[10px] text-[#FF5A00] font-extrabold uppercase">${escapeHtml(r.role)}</span>
                             <span class="text-[10px] text-slate-500">· History: ${histFlags || 'None'}</span>
-                        </div>
+                        </button>
                         <div class="flex items-center gap-1.5 shrink-0">
                             <span class="text-[10px] text-slate-500">${(r.hubs || []).length} hubs</span>
                             ${!isMainAdmin ? `<button type="button" data-remove-rule="${escapeHtml(email)}" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold px-1" title="Remove">×</button>` : ''}
                         </div>
                     </div>`;
                 }).join('');
+                els.accessRulesList.querySelectorAll('[data-edit-rule]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = btn.getAttribute('data-edit-rule');
+                        const rules = getAccessRules();
+                        const rule = rules[target];
+                        if (!target || !rule) return;
+                        if (els.ruleEmailInput) els.ruleEmailInput.value = target;
+                        if (els.ruleRoleSelect) els.ruleRoleSelect.value = rule.role || 'viewer';
+                        const allowedSet = new Set(rule.hubs || []);
+                        document.querySelectorAll('.rule-hub-cb').forEach(cb => {
+                            cb.checked = allowedSet.has(cb.value);
+                        });
+                        const isAdminRule = target === ADMIN_EMAIL || rule.role === 'admin';
+                        if (els.permViewHistory) els.permViewHistory.checked = isAdminRule ? true : Boolean(rule.canViewHistory);
+                        if (els.permExportHistory) els.permExportHistory.checked = isAdminRule ? true : Boolean(rule.canExportHistory);
+                        if (els.permDeleteHistory) els.permDeleteHistory.checked = isAdminRule ? true : Boolean(rule.canDeleteHistory);
+                        showToast(`Loaded ${target} for editing`, 'info');
+                    });
+                });
                 els.accessRulesList.querySelectorAll('[data-remove-rule]').forEach(btn => {
                     btn.addEventListener('click', () => {
                         const target = btn.getAttribute('data-remove-rule');
@@ -1227,6 +1282,7 @@
                         const rules = getAccessRules();
                         delete rules[target];
                         saveAccessRules(rules);
+                        lastAccessSignature = computeAccessSignature();
                         renderAccessManager();
                         showToast(`Removed ${target}`, 'info');
                     });
@@ -1254,7 +1310,13 @@
                     showToast('Enter a valid email address', 'warning');
                     return;
                 }
+                const rules = getAccessRules();
+                if (email !== ADMIN_EMAIL && !rules[email]) {
+                    showToast('This email has no access assigned by Admin', 'error');
+                    return;
+                }
                 try { localStorage.setItem(AUTH_SESSION_KEY, email); } catch (e) {}
+                lastAccessSignature = computeAccessSignature();
                 applyPermissionsAndHubUI();
                 renderDailyLogs();
                 renderAccessManager();
@@ -1266,6 +1328,7 @@
             els.btnEmailSignOut.addEventListener('click', () => {
                 try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
                 if (els.authEmailInput) els.authEmailInput.value = '';
+                lastAccessSignature = computeAccessSignature();
                 applyPermissionsAndHubUI();
                 showToast('Signed out', 'info');
             });
@@ -1279,19 +1342,36 @@
                 }
                 const role = els.ruleRoleSelect?.value || 'viewer';
                 const checkedHubs = Array.from(document.querySelectorAll('.rule-hub-cb:checked')).map(cb => cb.value);
+                if (role !== 'admin' && checkedHubs.length === 0) {
+                    showToast('Select at least one Hub or choose Admin', 'warning');
+                    return;
+                }
                 const rules = getAccessRules();
                 rules[email] = {
                     role,
-                    hubs: role === 'admin' ? HUBS.map(h => h.id) : (checkedHubs.length ? checkedHubs : ['hub-1']),
+                    hubs: role === 'admin' ? HUBS.map(h => h.id) : checkedHubs,
                     canViewHistory: role === 'admin' ? true : Boolean(els.permViewHistory?.checked),
                     canExportHistory: role === 'admin' ? true : Boolean(els.permExportHistory?.checked),
                     canDeleteHistory: role === 'admin' ? true : Boolean(els.permDeleteHistory?.checked)
                 };
                 saveAccessRules(rules);
+                lastAccessSignature = computeAccessSignature();
+                if (els.ruleEmailInput) els.ruleEmailInput.value = '';
+                if (els.ruleRoleSelect) els.ruleRoleSelect.value = 'viewer';
+                if (els.permViewHistory) els.permViewHistory.checked = false;
+                if (els.permExportHistory) els.permExportHistory.checked = false;
+                if (els.permDeleteHistory) els.permDeleteHistory.checked = false;
                 renderAccessManager();
                 showToast(`Saved access for ${email}`, 'success');
             });
         }
+
+        window.addEventListener('storage', (e) => {
+            if (!e.key || e.key === ACCESS_RULES_KEY || e.key === AUTH_SESSION_KEY) {
+                syncAccessLive();
+            }
+        });
+        setInterval(syncAccessLive, 1500);
 
         function getDailyLogKey() {
             return `riders_gear_sync_daily_log_${activeHubId}`;
@@ -4526,6 +4606,7 @@
             }
         })();
         applyLanguage(savedLang);
+        lastAccessSignature = computeAccessSignature();
         applyPermissionsAndHubUI();
         renderDailyLogs();
     </script>
