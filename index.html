@@ -758,7 +758,7 @@
                     <span class="text-[10px] text-[#FF5A00] bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200">Admin Control</span>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-                    <input id="ruleEmailInput" type="email" placeholder="user@talabat.com" class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg">
+                    <input id="ruleEmailInput" type="email" placeholder="Enter any email (e.g. name@example.com)" class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg">
                     <select id="ruleRoleSelect" class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg font-bold">
                         <option value="admin">Admin (Full Access)</option>
                         <option value="operator">Operator (Compare + Export)</option>
@@ -1699,3 +1699,14 @@
             saveDailyLogs(logs);
             renderDailyLogs();
         }
+
+        // Initial Gate Boot (prevents white screen when signed out)
+        (function initAuthGateOnBoot() {
+            lastAccessSignature = computeAccessSignature();
+            applyPermissionsAndHubUI();
+            if (getSupabaseConfig().enabled) {
+                connectSupabaseRealtime();
+                pullAccessRulesFromSupabase({ silent: true });
+            }
+        })();
+    </script>
