@@ -1,8 +1,223 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Riders Gear Sync — Equipment Reconciliation</title>
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%23FF5900'/%3E%3Cpath d='M22 22v-3a10 10 0 0 1 20 0v3' fill='none' stroke='%2323120B' stroke-width='4.5' stroke-linecap='round'/%3E%3Crect x='14' y='22' width='36' height='29' rx='8' fill='%23FFFFFF'/%3E%3Cpath d='M30.5 27.5h4.2v6.2h4.2v3.6h-4.2v5.4c0 1.4.6 2.1 2 2.1.8 0 1.5-.2 2.2-.5v3.5c-1 .4-2.1.7-3.4.7-3.6 0-5.6-2-5.6-5.5v-6.6h-2.5v-3.6h2.5v-6.2z' fill='%23FF5900'/%3E%3C/svg%3E">
+<!-- Tailwind CSS -->
+<script src="https://cdn.tailwindcss.com"></script>
+<!-- Google Font: Inter -->
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<!-- SheetJS for Excel/CSV reading & exporting -->
+<script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+<!-- Chart.js for History Bar Chart -->
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+<!-- Font Awesome Icons -->
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<script>
+if (typeof tailwind !== 'undefined') {
+tailwind.config = {
+theme: {
+extend: {
+fontFamily: {
+sans: ['Inter', 'sans-serif']
+}
+}
+}
+};
+}
+</script>
+<style>
+body {
+font-family: 'Inter', sans-serif;
+background-color: #F7F3EE;
+}
+.drop-zone-active {
+border-color: #FF5900 !important;
+background-color: #FFF3EC !important;
+transform: scale(1.01);
+}
+::-webkit-scrollbar {
+width: 8px;
+height: 8px;
+}
+::-webkit-scrollbar-track {
+background: #EFE9E1;
+}
+::-webkit-scrollbar-thumb {
+background: #C9BFAF;
+border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+background: #A89A86;
+}
+/* Fallback styles for Access Gate & Hub Access Manager */
+.hidden { display: none !important; }
+#gasAuthGate {
+  position: fixed;
+  inset: 0;
+  z-index: 9990;
+  background: rgba(26, 12, 8, 0.72);
+  backdrop-filter: blur(6px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#gasAuthCard {
+  width: 100%;
+  max-width: 440px;
+  background: #FFFDFB;
+  border: 1px solid #EADFD3;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(26, 12, 8, 0.35);
+}
+#gasAccessModal {
+  position: fixed;
+  inset: 0;
+  z-index: 9995;
+  background: rgba(26, 12, 8, 0.65);
+  backdrop-filter: blur(4px);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 16px;
+}
+#gasAccessCard {
+  width: 100%;
+  max-width: 680px;
+  max-height: 90vh;
+  overflow-y: auto;
+  background: #FFFDFB;
+  border: 1px solid #EADFD3;
+  border-radius: 20px;
+  padding: 24px;
+  box-shadow: 0 24px 60px rgba(26, 12, 8, 0.35);
+}
+</style>
+</head>
+<body class="text-[#23120B] antialiased min-h-screen flex flex-col">
+<!-- ... existing code ... -->
+<!-- Access Gate Modal (Email + OTP + 24h Device Session) -->
+<div id="gasAuthGate" class="hidden" aria-modal="true" role="dialog">
+  <div id="gasAuthCard">
+    <div class="flex items-center gap-3 mb-4">
+      <div class="w-10 h-10 rounded-xl bg-[#FF5900] text-white flex items-center justify-center font-extrabold">
+        <i class="fa-solid fa-shield-halved"></i>
+      </div>
+      <div>
+        <h2 class="text-lg font-extrabold text-[#1A0C08]">Riders Gear Sync</h2>
+        <p class="text-xs text-[#6E5D53]">Sign in with an Admin-approved email</p>
+      </div>
+    </div>
+
+    <div id="gasStepEmail">
+      <label for="gasEmailInput" class="block text-xs font-bold text-[#23120B] mb-1.5">Email Address</label>
+      <input id="gasEmailInput" type="email" placeholder="name@talabat.com"
+        class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD0C2] bg-[#FFF8F3] text-sm focus:outline-none focus:border-[#FF5900] mb-3">
+      <button id="gasSendOtpBtn" type="button"
+        class="w-full py-2.5 rounded-xl bg-[#FF5900] hover:bg-[#E04E00] text-white font-bold text-sm transition">
+        Send Verification Code (OTP)
+      </button>
+    </div>
+
+    <div id="gasStepOtp" class="hidden">
+      <label for="gasOtpInput" class="block text-xs font-bold text-[#23120B] mb-1.5">6-Digit OTP Code</label>
+      <input id="gasOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456"
+        class="w-full px-3.5 py-2.5 rounded-xl border border-[#DDD0C2] bg-[#FFF8F3] text-sm tracking-widest font-bold focus:outline-none focus:border-[#FF5900] mb-3">
+      <div class="flex gap-2">
+        <button id="gasVerifyOtpBtn" type="button"
+          class="flex-1 py-2.5 rounded-xl bg-[#1A0C08] hover:bg-[#2E1710] text-white font-bold text-sm transition">
+          Verify &amp; Continue
+        </button>
+        <button id="gasBackEmailBtn" type="button"
+          class="px-3.5 py-2.5 rounded-xl border border-[#DDD0C2] text-[#23120B] font-semibold text-sm hover:bg-[#FFF8F3]">
+          Change
+        </button>
+      </div>
+    </div>
+
+    <p id="gasAuthStatus" class="text-xs font-semibold text-[#C2410C] mt-3 min-h-[18px]"></p>
+  </div>
+</div>
+
+<!-- Hub Access Manager Modal (Admin Only) -->
+<div id="gasAccessModal" class="hidden" aria-modal="true" role="dialog">
+  <div id="gasAccessCard">
+    <div class="flex items-center justify-between border-b border-[#EFE5DA] pb-3 mb-4">
+      <div>
+        <h3 class="text-base font-extrabold text-[#1A0C08]">Hub Access Manager</h3>
+        <p class="text-xs text-[#6E5D53]">Synced with Google Sheet tab: <span class="font-semibold">user access</span></p>
+      </div>
+      <button id="gasCloseAccessModalBtn" type="button"
+        class="w-8 h-8 rounded-lg border border-[#DDD0C2] text-[#23120B] hover:bg-[#FFF8F3] flex items-center justify-center">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+    </div>
+
+    <div class="bg-[#FFF8F3] border border-[#F0DEC9] rounded-2xl p-4 mb-4">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-3">
+        <div class="sm:col-span-2">
+          <label for="gasTargetEmail" class="block text-xs font-bold text-[#23120B] mb-1">User Email</label>
+          <input id="gasTargetEmail" type="email" placeholder="user@talabat.com"
+            class="w-full px-3 py-2 rounded-xl border border-[#DDD0C2] bg-white text-sm">
+        </div>
+        <div>
+          <label for="gasTargetRole" class="block text-xs font-bold text-[#23120B] mb-1">Role</label>
+          <select id="gasTargetRole" class="w-full px-3 py-2 rounded-xl border border-[#DDD0C2] bg-[#1A0C08] text-white text-sm font-semibold">
+            <option value="viewer">Viewer</option>
+            <option value="editor">Editor</option>
+            <option value="admin">Admin</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="mb-3">
+        <span class="block text-xs font-bold text-[#23120B] mb-1.5">Allowed Hubs (1–8)</span>
+        <div id="gasHubsCheckboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E6D8C8] text-xs font-semibold cursor-pointer"><input type="checkbox" value="hub-1"> Hub 1</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E6D8C8] text-xs font-semibold cursor-pointer"><input type="checkbox" value="hub-2"> Hub 2</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E6D8C8] text-xs font-semibold cursor-pointer"><input type="checkbox" value="hub-3"> Hub 3</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E6D8C8] text-xs font-semibold cursor-pointer"><input type="checkbox" value="hub-4"> Hub 4</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E6D8C8] text-xs font-semibold cursor-pointer"><input type="checkbox" value="hub-5"> Hub 5</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E6D8C8] text-xs font-semibold cursor-pointer"><input type="checkbox" value="hub-6"> Hub 6</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E6D8C8] text-xs font-semibold cursor-pointer"><input type="checkbox" value="hub-7"> Hub 7</label>
+          <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-[#E6D8C8] text-xs font-semibold cursor-pointer"><input type="checkbox" value="hub-8"> Hub 8</label>
+        </div>
+      </div>
+
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-4 text-xs font-semibold text-[#23120B]">
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="gasCanExport" type="checkbox"> Export Excel</label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="gasCanDeleteLog" type="checkbox"> Delete History</label>
+          <label class="flex items-center gap-1.5 cursor-pointer"><input id="gasIsActive" type="checkbox" checked> Active</label>
+        </div>
+        <button id="gasSaveUserBtn" type="button"
+          class="px-5 py-2 rounded-xl bg-[#FF5900] hover:bg-[#E04E00] text-white font-bold text-sm">
+          Save Access
+        </button>
+      </div>
+    </div>
+
+    <div>
+      <div class="flex items-center justify-between mb-2">
+        <h4 class="text-xs font-extrabold uppercase tracking-wider text-[#6E5D53]">Assigned Users</h4>
+        <button id="gasRefreshUsersBtn" type="button" class="text-xs font-bold text-[#FF5900] hover:underline">Refresh</button>
+      </div>
+      <div id="gasUsersList" class="space-y-2 text-xs"></div>
+    </div>
+    <p id="gasAccessStatus" class="text-xs font-semibold text-[#6E5D53] mt-3"></p>
+  </div>
+</div>
+
 <!-- ... existing code ... -->
 <script>
   // =========================================================================
   // GitHub Pages <-> Google Apps Script Auth & 24h Device Session Client
-  // Connected to your deployed Web App /exec endpoint.
   // =========================================================================
   const GAS_AUTH_CONFIG = {
     WEB_APP_URL: 'https://script.google.com/macros/s/AKfycbzY_VvylSEdeCZRAkymTKB4hLumhADfj2jJK-uXNlBjZ8YJxwaNpOYxMXImgQ-pQZL4_A/exec',
@@ -10,6 +225,9 @@
     SESSION_KEY: 'riders_gear_sync_gas_session',
     CHECK_INTERVAL_MS: 60000
   };
+
+  let gasCurrentUser = null;
+  let gasPendingEmail = '';
 
   function getOrCreateDeviceId() {
     try {
@@ -69,11 +287,7 @@
 
       window[cbName] = (data) => {
         cleanup();
-        try {
-          resolve(data);
-        } catch (err) {
-          reject(err);
-        }
+        try { resolve(data); } catch (err) { reject(err); }
       };
 
       script.onerror = () => {
@@ -94,18 +308,11 @@
   function getGasSessionAuthParams() {
     const saved = loadGasSession();
     if (!saved || !saved.email || !saved.token) return null;
-    return {
-      email: saved.email,
-      deviceId: getOrCreateDeviceId(),
-      token: saved.token
-    };
+    return { email: saved.email, deviceId: getOrCreateDeviceId(), token: saved.token };
   }
 
   async function gasRequestOtp(email) {
-    return callGasJsonp({
-      action: 'request_otp',
-      email: String(email || '').trim().toLowerCase()
-    });
+    return callGasJsonp({ action: 'request_otp', email: String(email || '').trim().toLowerCase() });
   }
 
   async function gasVerifyOtp(email, otp) {
@@ -114,12 +321,12 @@
       action: 'verify_otp',
       email: String(email || '').trim().toLowerCase(),
       otp: String(otp || '').trim(),
-      deviceId: deviceId
+      deviceId
     });
     if (res && res.ok && res.session && res.user) {
       saveGasSession({
         email: res.user.email,
-        deviceId: deviceId,
+        deviceId,
         token: res.session.token,
         expiresAt: res.session.expiresAt,
         user: res.user
@@ -139,7 +346,7 @@
     const res = await callGasJsonp({
       action: 'check_session',
       email: saved.email,
-      deviceId: deviceId,
+      deviceId,
       token: saved.token
     });
     if (!res || !res.ok) {
@@ -148,7 +355,7 @@
     }
     saveGasSession({
       email: res.user.email,
-      deviceId: deviceId,
+      deviceId,
       token: res.session.token,
       expiresAt: res.session.expiresAt,
       user: res.user
@@ -159,26 +366,19 @@
   async function gasLogoutSession() {
     const saved = loadGasSession();
     saveGasSession(null);
+    gasCurrentUser = null;
     if (saved && saved.email) {
       try {
-        await callGasJsonp({
-          action: 'logout_session',
-          email: saved.email,
-          deviceId: getOrCreateDeviceId()
-        });
+        await callGasJsonp({ action: 'logout_session', email: saved.email, deviceId: getOrCreateDeviceId() });
       } catch (_) {}
     }
+    showGasAuthGate('Signed out.');
   }
 
   async function gasListUsers() {
     const auth = getGasSessionAuthParams();
     if (!auth) return { ok: false, error: 'Active Admin session required.' };
-    return callGasJsonp({
-      action: 'list_users',
-      email: auth.email,
-      deviceId: auth.deviceId,
-      token: auth.token
-    });
+    return callGasJsonp({ action: 'list_users', ...auth });
   }
 
   async function gasUpsertUser(payload) {
@@ -186,9 +386,7 @@
     if (!auth) return { ok: false, error: 'Active Admin session required.' };
     return callGasJsonp({
       action: 'upsert_user',
-      email: auth.email,
-      deviceId: auth.deviceId,
-      token: auth.token,
+      ...auth,
       targetEmail: String(payload.email || '').trim().toLowerCase(),
       role: String(payload.role || 'viewer').trim().toLowerCase(),
       hubs: Array.isArray(payload.hubs) ? payload.hubs.join(',') : String(payload.hubs || ''),
@@ -201,44 +399,215 @@
   async function gasDeleteUser(targetEmail) {
     const auth = getGasSessionAuthParams();
     if (!auth) return { ok: false, error: 'Active Admin session required.' };
-    return callGasJsonp({
-      action: 'delete_user',
-      email: auth.email,
-      deviceId: auth.deviceId,
-      token: auth.token,
-      targetEmail: String(targetEmail || '').trim().toLowerCase()
+    return callGasJsonp({ action: 'delete_user', ...auth, targetEmail: String(targetEmail || '').trim().toLowerCase() });
+  }
+
+  function showGasAuthGate(message) {
+    const gate = document.getElementById('gasAuthGate');
+    const stepEmail = document.getElementById('gasStepEmail');
+    const stepOtp = document.getElementById('gasStepOtp');
+    const status = document.getElementById('gasAuthStatus');
+    if (gate) gate.classList.remove('hidden');
+    if (stepEmail) stepEmail.classList.remove('hidden');
+    if (stepOtp) stepOtp.classList.add('hidden');
+    if (status) status.textContent = message || '';
+  }
+
+  function hideGasAuthGate() {
+    const gate = document.getElementById('gasAuthGate');
+    if (gate) gate.classList.add('hidden');
+  }
+
+  function applyGasUserPermissions(user) {
+    gasCurrentUser = user;
+    window.CURRENT_ACCESS_USER = user;
+    const allowedHubs = Array.isArray(user.hubs) ? user.hubs : [];
+    document.querySelectorAll('[data-hub-id]').forEach((el) => {
+      const hubId = el.getAttribute('data-hub-id');
+      const allowed = user.role === 'admin' || allowedHubs.includes(hubId);
+      el.classList.toggle('opacity-40', !allowed);
+      el.classList.toggle('pointer-events-none', !allowed);
+    });
+    if (typeof window.onGasSessionReady === 'function') {
+      try { window.onGasSessionReady(user); } catch (_) {}
+    }
+  }
+
+  function renderGasUsersList(users) {
+    const container = document.getElementById('gasUsersList');
+    if (!container) return;
+    if (!Array.isArray(users) || !users.length) {
+      container.innerHTML = '<div class="text-[#6E5D53]">No users found.</div>';
+      return;
+    }
+    container.innerHTML = users.map((u) => `
+      <div class="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl border border-[#EADFD3] bg-white">
+        <div>
+          <div class="font-bold text-[#1A0C08]">${u.email} <span class="ml-1 px-2 py-0.5 rounded-full bg-[#1A0C08] text-[#B8FF2C] text-[10px] uppercase">${u.role}</span></div>
+          <div class="text-[#6E5D53] mt-0.5">${(u.hubs || []).join(', ') || 'No hubs'} · Export: ${u.canExport ? 'Yes' : 'No'} · Delete: ${u.canDeleteLog ? 'Yes' : 'No'}</div>
+        </div>
+        ${u.role !== 'admin' ? `<button type="button" data-delete-user="${u.email}" class="px-2.5 py-1 rounded-lg border border-red-200 text-red-700 font-semibold hover:bg-red-50">Remove</button>` : ''}
+      </div>
+    `).join('');
+
+    container.querySelectorAll('[data-delete-user]').forEach((btn) => {
+      btn.addEventListener('click', async () => {
+        const target = btn.getAttribute('data-delete-user');
+        const res = await gasDeleteUser(target);
+        const status = document.getElementById('gasAccessStatus');
+        if (res && res.ok) {
+          renderGasUsersList(res.users || []);
+          if (status) status.textContent = 'User removed.';
+        } else if (status) {
+          status.textContent = (res && res.error) || 'Failed to remove user.';
+        }
+      });
     });
   }
 
-  // Boot check on page load (GitHub Pages)
-  // Boot check on page load (GitHub Pages) - deferred until DOM is ready
+  window.openGasAccessManager = async function () {
+    const modal = document.getElementById('gasAccessModal');
+    const status = document.getElementById('gasAccessStatus');
+    if (modal) modal.classList.remove('hidden');
+    if (status) status.textContent = 'Loading users...';
+    const res = await gasListUsers();
+    if (res && res.ok) {
+      renderGasUsersList(res.users || []);
+      if (status) status.textContent = '';
+    } else if (status) {
+      status.textContent = (res && res.error) || 'Admin session required.';
+    }
+  };
+
   window.addEventListener('DOMContentLoaded', () => {
-    if (!GAS_AUTH_CONFIG.WEB_APP_URL) return;
-    const saved = loadGasSession();
-    if (!saved || !saved.email || !saved.token) return;
-    gasCheckSession().then((check) => {
-      if (check && check.ok && check.user) {
-        if (typeof window.onGasSessionReady === 'function') {
-          window.onGasSessionReady(check.user);
+    const sendBtn = document.getElementById('gasSendOtpBtn');
+    const verifyBtn = document.getElementById('gasVerifyOtpBtn');
+    const backBtn = document.getElementById('gasBackEmailBtn');
+    const closeModalBtn = document.getElementById('gasCloseAccessModalBtn');
+    const saveUserBtn = document.getElementById('gasSaveUserBtn');
+    const refreshUsersBtn = document.getElementById('gasRefreshUsersBtn');
+
+    if (sendBtn) {
+      sendBtn.addEventListener('click', async () => {
+        const emailInput = document.getElementById('gasEmailInput');
+        const status = document.getElementById('gasAuthStatus');
+        const email = String((emailInput && emailInput.value) || '').trim().toLowerCase();
+        if (!email) {
+          if (status) status.textContent = 'Please enter your email.';
+          return;
         }
-      } else if (typeof lockDashboard === 'function') {
-        lockDashboard();
-      }
-    }).catch(() => {});
+        sendBtn.disabled = true;
+        if (status) status.textContent = 'Sending OTP...';
+        try {
+          const res = await gasRequestOtp(email);
+          if (res && res.ok) {
+            gasPendingEmail = email;
+            document.getElementById('gasStepEmail').classList.add('hidden');
+            document.getElementById('gasStepOtp').classList.remove('hidden');
+            if (status) status.textContent = 'OTP sent. Check your inbox.';
+          } else if (status) {
+            status.textContent = (res && res.error) || 'Email not authorized.';
+          }
+        } catch (err) {
+          if (status) status.textContent = err.message || 'Network error.';
+        } finally {
+          sendBtn.disabled = false;
+        }
+      });
+    }
+
+    if (verifyBtn) {
+      verifyBtn.addEventListener('click', async () => {
+        const otpInput = document.getElementById('gasOtpInput');
+        const status = document.getElementById('gasAuthStatus');
+        const otp = String((otpInput && otpInput.value) || '').trim();
+        if (!gasPendingEmail || !otp) {
+          if (status) status.textContent = 'Enter the 6-digit OTP code.';
+          return;
+        }
+        verifyBtn.disabled = true;
+        if (status) status.textContent = 'Verifying...';
+        try {
+          const res = await gasVerifyOtp(gasPendingEmail, otp);
+          if (res && res.ok && res.user) {
+            hideGasAuthGate();
+            applyGasUserPermissions(res.user);
+          } else if (status) {
+            status.textContent = (res && res.error) || 'Invalid OTP.';
+          }
+        } catch (err) {
+          if (status) status.textContent = err.message || 'Verification failed.';
+        } finally {
+          verifyBtn.disabled = false;
+        }
+      });
+    }
+
+    if (backBtn) {
+      backBtn.addEventListener('click', () => showGasAuthGate(''));
+    }
+
+    if (closeModalBtn) {
+      closeModalBtn.addEventListener('click', () => {
+        const modal = document.getElementById('gasAccessModal');
+        if (modal) modal.classList.add('hidden');
+      });
+    }
+
+    if (saveUserBtn) {
+      saveUserBtn.addEventListener('click', async () => {
+        const email = String(document.getElementById('gasTargetEmail').value || '').trim().toLowerCase();
+        const role = document.getElementById('gasTargetRole').value;
+        const hubs = Array.from(document.querySelectorAll('#gasHubsCheckboxes input[type="checkbox"]:checked')).map((c) => c.value);
+        const canExport = document.getElementById('gasCanExport').checked;
+        const canDeleteLog = document.getElementById('gasCanDeleteLog').checked;
+        const isActive = document.getElementById('gasIsActive').checked;
+        const status = document.getElementById('gasAccessStatus');
+        if (!email) {
+          if (status) status.textContent = 'User email is required.';
+          return;
+        }
+        const res = await gasUpsertUser({ email, role, hubs, canExport, canDeleteLog, isActive });
+        if (res && res.ok) {
+          renderGasUsersList(res.users || []);
+          if (status) status.textContent = 'Access saved to user access tab.';
+        } else if (status) {
+          status.textContent = (res && res.error) || 'Failed to save access.';
+        }
+      });
+    }
+
+    if (refreshUsersBtn) {
+      refreshUsersBtn.addEventListener('click', () => window.openGasAccessManager());
+    }
+
+    // Initial session check
+    const saved = loadGasSession();
+    if (!saved || !saved.email || !saved.token) {
+      showGasAuthGate('');
+    } else {
+      gasCheckSession().then((check) => {
+        if (check && check.ok && check.user) {
+          hideGasAuthGate();
+          applyGasUserPermissions(check.user);
+        } else {
+          showGasAuthGate('Session expired or new device detected. Verify OTP.');
+        }
+      }).catch(() => showGasAuthGate(''));
+    }
   });
 
-  // Periodic 24h session + access revocation check
   setInterval(() => {
-    if (!GAS_AUTH_CONFIG.WEB_APP_URL) return;
-    const saved = loadGasSession();
-    if (!saved) return;
-    gasCheckSession().then((res) => {
-      if (!res || !res.ok) {
-        if (typeof lockDashboard === 'function') lockDashboard();
-      } else if (typeof applyAccessPermissionsUI === 'function') {
-        applyAccessPermissionsUI();
-      }
-    }).catch(() => {});
+    try {
+      const saved = loadGasSession();
+      if (!saved) return;
+      gasCheckSession().then((res) => {
+        if (!res || !res.ok) showGasAuthGate('Session expired or access revoked.');
+        else applyGasUserPermissions(res.user);
+      }).catch(() => {});
+    } catch (_) {}
   }, GAS_AUTH_CONFIG.CHECK_INTERVAL_MS);
 </script>
 <!-- ... existing code ... -->
+</body>
+</html>
