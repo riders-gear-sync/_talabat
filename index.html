@@ -69,7 +69,11 @@
 
       window[cbName] = (data) => {
         cleanup();
-        resolve(data);
+        try {
+          resolve(data);
+        } catch (err) {
+          reject(err);
+        }
       };
 
       script.onerror = () => {
@@ -77,8 +81,13 @@
         reject(new Error('Failed to reach Apps Script Web App.'));
       };
 
-      script.src = url.toString();
-      document.body.appendChild(script);
+      try {
+        script.src = url.toString();
+        document.body.appendChild(script);
+      } catch (err) {
+        cleanup();
+        reject(err);
+      }
     });
   }
 
@@ -202,10 +211,12 @@
   }
 
   // Boot check on page load (GitHub Pages)
-  (async function initGasAuthGate() {
+  // Boot check on page load (GitHub Pages) - deferred until DOM is ready
+  window.addEventListener('DOMContentLoaded', () => {
     if (!GAS_AUTH_CONFIG.WEB_APP_URL) return;
-    try {
-      const check = await gasCheckSession();
+    const saved = loadGasSession();
+    if (!saved || !saved.email || !saved.token) return;
+    gasCheckSession().then((check) => {
       if (check && check.ok && check.user) {
         if (typeof window.onGasSessionReady === 'function') {
           window.onGasSessionReady(check.user);
@@ -213,10 +224,8 @@
       } else if (typeof lockDashboard === 'function') {
         lockDashboard();
       }
-    } catch (_) {
-      if (typeof lockDashboard === 'function') lockDashboard();
-    }
-  })();
+    }).catch(() => {});
+  });
 
   // Periodic 24h session + access revocation check
   setInterval(() => {
