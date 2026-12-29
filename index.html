@@ -1073,12 +1073,16 @@
             }
         }
 
+        function normalizeEmailKey(email) {
+            return String(email || '').trim().toLowerCase();
+        }
+
         function saveAccessRules(rules) {
             try {
                 const cleaned = {};
                 if (rules && typeof rules === 'object') {
                     Object.entries(rules).forEach(([k, v]) => {
-                        const key = String(k || '').trim().toLowerCase();
+                        const key = normalizeEmailKey(k);
                         if (key && v && typeof v === 'object') {
                             cleaned[key] = v;
                         }
@@ -1092,7 +1096,17 @@
                     canDeleteHistory: true
                 };
                 localStorage.setItem(ACCESS_RULES_KEY, JSON.stringify(cleaned));
+                if (accessChannel) {
+                    try { accessChannel.postMessage({ type: 'access_updated' }); } catch (e) {}
+                }
             } catch (e) {}
+        }
+
+        const accessChannel = (typeof BroadcastChannel !== 'undefined')
+            ? new BroadcastChannel('riders_gear_sync_access_channel')
+            : null;
+        if (accessChannel) {
+            accessChannel.onmessage = () => syncAccessLive();
         }
 
         function getCurrentUserEmail() {
@@ -1256,7 +1270,7 @@
         function renderAccessManager() {
             const perms = getCurrentPermissions();
             if (els.accessManagerBox) els.accessManagerBox.classList.toggle('hidden', !perms.canManage);
-            if (els.ruleHubsCheckboxes) {
+            if (els.ruleHubsCheckboxes && els.ruleHubsCheckboxes.childElementCount === 0) {
                 els.ruleHubsCheckboxes.innerHTML = HUBS.map(h => `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 cursor-pointer font-bold">
                     <input type="checkbox" class="rule-hub-cb accent-[#FF5A00]" value="${h.id}">
                     <span>${h.name}</span>
@@ -1332,13 +1346,13 @@
         }
         if (els.btnEmailSignIn) {
             els.btnEmailSignIn.addEventListener('click', () => {
-                const email = (els.authEmailInput?.value || '').trim().toLowerCase();
+                const email = normalizeEmailKey(els.authEmailInput?.value || '');
                 if (!email || !email.includes('@')) {
                     showToast('Enter a valid email address', 'warning');
                     return;
                 }
                 const rules = getAccessRules();
-                const matchedKey = Object.keys(rules).find(k => k.trim().toLowerCase() === email);
+                const matchedKey = Object.keys(rules).find(k => normalizeEmailKey(k) === email);
                 if (email !== ADMIN_EMAIL && !matchedKey) {
                     showToast('This email has no access assigned by Admin', 'error');
                     return;
@@ -1364,7 +1378,11 @@
         }
         if (els.btnSaveAccessRule) {
             els.btnSaveAccessRule.addEventListener('click', () => {
-                const email = (els.ruleEmailInput?.value || '').trim().toLowerCase();
+                if (!getCurrentPermissions().canManage) {
+                    showToast('Sign in as Admin to save access rules', 'warning');
+                    return;
+                }
+                const email = normalizeEmailKey(els.ruleEmailInput?.value || '');
                 if (!email || !email.includes('@')) {
                     showToast('Enter a valid user email', 'warning');
                     return;
@@ -1387,6 +1405,7 @@
                 lastAccessSignature = computeAccessSignature();
                 if (els.ruleEmailInput) els.ruleEmailInput.value = '';
                 if (els.ruleRoleSelect) els.ruleRoleSelect.value = 'viewer';
+                document.querySelectorAll('.rule-hub-cb').forEach(cb => { cb.checked = false; });
                 if (els.permViewHistory) els.permViewHistory.checked = false;
                 if (els.permExportHistory) els.permExportHistory.checked = false;
                 if (els.permDeleteHistory) els.permDeleteHistory.checked = false;
