@@ -19,47 +19,31 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 <script>
 if (typeof tailwind !== 'undefined') {
-tailwind.config = {
-theme: {
-extend: {
-fontFamily: {
-sans: ['Inter', 'sans-serif']
-}
-}
-}
-};
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          sans: ['Inter', 'sans-serif']
+        }
+      }
+    }
+  };
 }
 </script>
 <style>
 body {
-font-family: 'Inter', sans-serif;
-background-color: #F7F3EE;
+  font-family: 'Inter', sans-serif;
+  background-color: #F7F3EE;
 }
 .drop-zone-active {
-border-color: #FF5900 !important;
-background-color: #FFF3EC !important;
-transform: scale(1.01);
+  border-color: #FF5900 !important;
+  background-color: #FFF3EC !important;
+  transform: scale(1.01);
 }
-::-webkit-scrollbar {
-width: 8px;
-height: 8px;
-}
-::-webkit-scrollbar-track {
-background: #EFE9E1;
-}
-::-webkit-scrollbar-thumb {
-background: #C9BFAF;
-border-radius: 4px;
-}
-::-webkit-scrollbar-thumb:hover {
-background: #A89A86;
-}
-/* Fallback styles for Access Gate & Hub Access Manager */
-.hidden { display: none !important; }
 #gasAuthGate {
   position: fixed;
   inset: 0;
-  z-index: 9990;
+  z-index: 9999;
   background: rgba(26, 12, 8, 0.72);
   backdrop-filter: blur(6px);
   display: flex;
@@ -67,9 +51,12 @@ background: #A89A86;
   justify-content: center;
   padding: 16px;
 }
+#gasAuthGate.hidden {
+  display: none;
+}
 #gasAuthCard {
   width: 100%;
-  max-width: 440px;
+  max-width: 420px;
   background: #FFFDFB;
   border: 1px solid #EADFD3;
   border-radius: 20px;
@@ -79,7 +66,7 @@ background: #A89A86;
 #gasAccessModal {
   position: fixed;
   inset: 0;
-  z-index: 9995;
+  z-index: 9998;
   background: rgba(26, 12, 8, 0.65);
   backdrop-filter: blur(4px);
   display: flex;
@@ -87,10 +74,13 @@ background: #A89A86;
   justify-content: center;
   padding: 16px;
 }
+#gasAccessModal.hidden {
+  display: none;
+}
 #gasAccessCard {
   width: 100%;
-  max-width: 680px;
-  max-height: 90vh;
+  max-width: 720px;
+  max-height: 88vh;
   overflow-y: auto;
   background: #FFFDFB;
   border: 1px solid #EADFD3;
@@ -98,39 +88,159 @@ background: #A89A86;
   padding: 24px;
   box-shadow: 0 24px 60px rgba(26, 12, 8, 0.35);
 }
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #EFE9E1;
+}
+::-webkit-scrollbar-thumb {
+  background: #C9BFAF;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #A89A86;
+}
 </style>
 </head>
 <body class="text-[#23120B] antialiased min-h-screen flex flex-col">
-
-<!-- Dashboard App Shell (Restore full app markup here when replacing your local file) -->
-<div id="appShell" class="flex-1 flex flex-col">
-  <header class="bg-[#1A0C08] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#2E1710]">
-    <div class="flex items-center gap-3">
-      <div class="w-9 h-9 rounded-xl bg-[#FF5900] text-white flex items-center justify-center font-extrabold">
-        <i class="fa-solid fa-boxes-stacked"></i>
+  <!-- Top Header -->
+  <header class="bg-[#1A0C08] text-white border-b border-[#2E1710] sticky top-0 z-40">
+    <div class="max-w-6xl mx-auto px-5 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="w-9 h-9 rounded-xl bg-[#FF5900] text-white flex items-center justify-center font-extrabold">
+          <i class="fa-solid fa-boxes-stacked"></i>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold leading-tight">Riders Gear Sync</h1>
+          <p id="gasSessionBadge" class="text-[11px] text-[#E6D8C8]">Not signed in</p>
+        </div>
       </div>
-      <div>
-        <h1 class="text-sm sm:text-base font-extrabold tracking-tight">Riders Gear Sync</h1>
-        <p id="gasSessionBadge" class="text-[11px] text-[#E6D8C8]">Equipment Reconciliation</p>
+      <div class="flex items-center gap-2">
+        <button id="gasOpenAccessBtn" type="button" onclick="window.openGasAccessManager()"
+          class="hidden px-3 py-1.5 rounded-xl bg-[#FF5900] hover:bg-[#E04E00] text-white text-xs font-bold transition">
+          <i class="fa-solid fa-user-shield mr-1"></i> Access
+        </button>
+        <button id="gasSignOutBtn" type="button" onclick="window.gasLogoutSession()"
+          class="px-3 py-1.5 rounded-xl border border-[#4B2B20] text-[#E6D8C8] hover:bg-[#2E1710] text-xs font-semibold transition">
+          Sign Out
+        </button>
       </div>
-    </div>
-    <div class="flex items-center gap-2">
-      <button id="gasOpenAccessBtn" type="button" onclick="window.openGasAccessManager()"
-        class="hidden px-3 py-1.5 rounded-lg bg-[#FF5900] hover:bg-[#E04E00] text-white text-xs font-bold">
-        <i class="fa-solid fa-user-shield mr-1"></i> Access
-      </button>
-      <button id="gasLogoutBtn" type="button" onclick="gasLogoutSession()"
-        class="px-3 py-1.5 rounded-lg border border-white/20 hover:bg-white/10 text-white text-xs font-semibold">
-        Sign Out
-      </button>
     </div>
   </header>
 
-  <main class="flex-1 max-w-6xl w-full mx-auto p-5">
-    <div class="bg-white border border-[#EADFD3] rounded-2xl p-6 text-center">
-      <p class="text-sm font-bold text-[#1A0C08]">Dashboard shell restored with Access Gate.</p>
-      <p class="text-xs text-[#6E5D53] mt-1">Paste your full original dashboard body &amp; reconciliation script below the Access Gate modals if you are editing GitHub directly.</p>
-    </div>
+theme: {
+extend: {
+  <main class="flex-1 max-w-6xl w-full mx-auto p-5 space-y-5">
+    <!-- Hub Tabs Bar (1–8) -->
+    <section class="bg-white border border-[#EADFD3] rounded-2xl p-4 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+        <div>
+          <h2 class="text-sm font-extrabold text-[#1A0C08]">Hubs Workspace</h2>
+          <p class="text-[11px] text-[#6E5D53]">Select a Hub to reconcile equipment sheets &amp; daily logs</p>
+        </div>
+        <span id="activeHubBadge" class="px-3 py-1 rounded-full bg-[#FFF3EC] text-[#FF5900] text-xs font-bold border border-[#F0DEC9]">Hub 1</span>
+      </div>
+      <div id="hubTabsBar" class="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-8 gap-2"></div>
+    </section>
+
+    <!-- Upload & Reconciliation Controls -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div id="dropZoneMaster" data-drop="master"
+        class="bg-white border-2 border-dashed border-[#DDD0C2] rounded-2xl p-5 text-center cursor-pointer transition hover:border-[#FF5900]">
+        <input id="fileMasterInput" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+        <div class="w-10 h-10 rounded-xl bg-[#FFF3EC] text-[#FF5900] flex items-center justify-center mx-auto mb-2">
+          <i class="fa-solid fa-file-excel"></i>
+        </div>
+        <p class="text-xs font-extrabold text-[#1A0C08]">Master Sheet</p>
+        <p id="masterFileName" class="text-[11px] text-[#6E5D53] mt-1 truncate">Drop .xlsx / .csv or click</p>
+      </div>
+
+      <div id="dropZoneSubmitted" data-drop="submitted"
+        class="bg-white border-2 border-dashed border-[#DDD0C2] rounded-2xl p-5 text-center cursor-pointer transition hover:border-[#FF5900]">
+        <input id="fileSubmittedInput" type="file" accept=".xlsx,.xls,.csv" class="hidden">
+        <div class="w-10 h-10 rounded-xl bg-[#FFF3EC] text-[#FF5900] flex items-center justify-center mx-auto mb-2">
+          <i class="fa-solid fa-file-import"></i>
+        </div>
+        <p class="text-xs font-extrabold text-[#1A0C08]">Submitted Sheet</p>
+        <p id="submittedFileName" class="text-[11px] text-[#6E5D53] mt-1 truncate">Drop .xlsx / .csv or click</p>
+      </div>
+
+      <div class="bg-white border border-[#EADFD3] rounded-2xl p-5 flex flex-col justify-between gap-3">
+        <div>
+          <p class="text-xs font-extrabold text-[#1A0C08]">Actions</p>
+          <p id="reconcileSummary" class="text-[11px] text-[#6E5D53] mt-1">Upload both files to compare riders.</p>
+        </div>
+        <div class="flex flex-wrap gap-2">
+          <button id="runReconcileBtn" type="button"
+            class="flex-1 py-2 px-3 rounded-xl bg-[#FF5900] hover:bg-[#E04E00] text-white text-xs font-bold transition">
+            Compare
+          </button>
+          <button id="exportResultBtn" type="button" data-requires-export="true"
+            class="py-2 px-3 rounded-xl bg-[#1A0C08] hover:bg-[#2E1710] text-white text-xs font-bold transition">
+            Export
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- KPI Cards -->
+    <section class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+      <div class="bg-white border border-[#EADFD3] rounded-2xl p-4">
+        <p class="text-[11px] font-semibold text-[#6E5D53]">Matched</p>
+        <p id="kpiMatched" class="text-xl font-extrabold text-emerald-700 mt-1">0</p>
+      </div>
+      <div class="bg-white border border-[#EADFD3] rounded-2xl p-4">
+        <p class="text-[11px] font-semibold text-[#6E5D53]">Missing / Pending</p>
+        <p id="kpiMissing" class="text-xl font-extrabold text-[#FF5900] mt-1">0</p>
+      </div>
+      <div class="bg-white border border-[#EADFD3] rounded-2xl p-4">
+        <p class="text-[11px] font-semibold text-[#6E5D53]">Extra / Unknown</p>
+        <p id="kpiExtra" class="text-xl font-extrabold text-amber-700 mt-1">0</p>
+      </div>
+      <div class="bg-white border border-[#EADFD3] rounded-2xl p-4">
+        <p class="text-[11px] font-semibold text-[#6E5D53]">Daily Logs</p>
+        <p id="kpiLogs" class="text-xl font-extrabold text-[#1A0C08] mt-1">0</p>
+      </div>
+    </section>
+
+    <!-- Results Table & History Chart -->
+    <section class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+      <div class="lg:col-span-2 bg-white border border-[#EADFD3] rounded-2xl p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h3 class="text-sm font-extrabold text-[#1A0C08]">Reconciliation Results</h3>
+          <input id="searchResultsInput" type="text" placeholder="Search rider / ID..."
+            class="px-3 py-1.5 rounded-lg border border-[#DDD0C2] bg-[#FFF8F3] text-xs w-44 sm:w-56">
+        </div>
+        <div class="overflow-x-auto max-h-80">
+          <table class="w-full text-left text-xs border-collapse">
+            <thead class="bg-[#FFF8F3] text-[#6E5D53] sticky top-0">
+              <tr>
+                <th class="p-2.5 border-b border-[#EADFD3]">Rider / Key</th>
+                <th class="p-2.5 border-b border-[#EADFD3]">Status</th>
+                <th class="p-2.5 border-b border-[#EADFD3]">Details</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody" class="divide-y divide-[#F2EAE1]">
+              <tr><td colspan="3" class="p-4 text-center text-[#6E5D53]">No comparison run yet.</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="bg-white border border-[#EADFD3] rounded-2xl p-4 flex flex-col">
+        <div class="flex items-center justify-between mb-2">
+          <h3 class="text-sm font-extrabold text-[#1A0C08]">Daily Log History</h3>
+          <button id="clearLogsBtn" type="button" data-requires-delete="true"
+            class="text-[11px] font-bold text-red-700 hover:underline">Clear</button>
+        </div>
+        <div class="relative flex-1 min-h-[180px]">
+          <canvas id="historyChartCanvas"></canvas>
+        </div>
+        <div id="dailyLogsList" class="mt-3 space-y-1.5 max-h-36 overflow-y-auto text-[11px]"></div>
+      </div>
+    </section>
   </main>
 </div>
 
@@ -455,8 +565,20 @@ background: #A89A86;
     window.CURRENT_ACCESS_USER = user;
     const badge = document.getElementById('gasSessionBadge');
     const accessBtn = document.getElementById('gasOpenAccessBtn');
+    const exportBtn = document.getElementById('exportResultBtn');
+    const clearLogsBtn = document.getElementById('clearLogsBtn');
     if (badge) badge.textContent = `${user.email} · ${String(user.role || '').toUpperCase()}`;
     if (accessBtn) accessBtn.classList.toggle('hidden', user.role !== 'admin');
+    if (exportBtn) {
+      const canExport = user.role === 'admin' || Boolean(user.canExport);
+      exportBtn.classList.toggle('opacity-40', !canExport);
+      exportBtn.classList.toggle('pointer-events-none', !canExport);
+    }
+    if (clearLogsBtn) {
+      const canDelete = user.role === 'admin' || Boolean(user.canDeleteLog);
+      clearLogsBtn.classList.toggle('opacity-40', !canDelete);
+      clearLogsBtn.classList.toggle('pointer-events-none', !canDelete);
+    }
     const allowedHubs = Array.isArray(user.hubs) ? user.hubs : [];
     document.querySelectorAll('[data-hub-id]').forEach((el) => {
       const hubId = el.getAttribute('data-hub-id');
@@ -464,6 +586,9 @@ background: #A89A86;
       el.classList.toggle('opacity-40', !allowed);
       el.classList.toggle('pointer-events-none', !allowed);
     });
+    if (typeof window.initReconcilerDashboard === 'function') {
+      try { window.initReconcilerDashboard(user); } catch (_) {}
+    }
     if (typeof window.onGasSessionReady === 'function') {
       try { window.onGasSessionReady(user); } catch (_) {}
     }
@@ -643,7 +768,265 @@ background: #A89A86;
       }).catch(() => {});
     } catch (_) {}
   }, GAS_AUTH_CONFIG.CHECK_INTERVAL_MS);
+
+  // =========================================================================
+  // Equipment Reconciliation Engine (8 Hubs, XLSX/CSV, Daily Logs, Chart)
+  // =========================================================================
+  (() => {
+    const HUBS = [1, 2, 3, 4, 5, 6, 7, 8].map((n) => ({ id: `hub-${n}`, label: `Hub ${n}` }));
+    const state = {
+      activeHub: 'hub-1',
+      masterRows: [],
+      submittedRows: [],
+      lastResults: [],
+      logsByHub: {}
+    };
+    let historyChart = null;
+
+    try {
+      const savedLogs = localStorage.getItem('riders_gear_sync_logs_v1');
+      if (savedLogs) state.logsByHub = JSON.parse(savedLogs) || {};
+    } catch (_) {}
+
+    function persistLogs() {
+      try { localStorage.setItem('riders_gear_sync_logs_v1', JSON.stringify(state.logsByHub)); } catch (_) {}
+    }
+
+    function renderHubTabs(user) {
+      const bar = document.getElementById('hubTabsBar');
+      if (!bar) return;
+      const role = (user && user.role) || 'viewer';
+      const allowed = Array.isArray(user && user.hubs) ? user.hubs : [];
+      const firstAllowed = role === 'admin' ? 'hub-1' : (allowed[0] || 'hub-1');
+      if (role !== 'admin' && allowed.length && !allowed.includes(state.activeHub)) {
+        state.activeHub = firstAllowed;
+      }
+
+      bar.innerHTML = HUBS.map((h) => {
+        const isAllowed = role === 'admin' || allowed.includes(h.id);
+        const isActive = state.activeHub === h.id;
+        return `
+          <button type="button" data-hub-id="${h.id}"
+            class="px-3 py-2 rounded-xl text-xs font-bold border transition ${
+              isActive
+                ? 'bg-[#1A0C08] text-white border-[#1A0C08]'
+                : 'bg-[#FFF8F3] text-[#23120B] border-[#E6D8C8] hover:border-[#FF5900]'
+            } ${!isAllowed ? 'opacity-40 pointer-events-none' : ''}">
+            ${h.label}
+          </button>
+        `;
+      }).join('');
+
+      bar.querySelectorAll('[data-hub-id]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.activeHub = btn.getAttribute('data-hub-id');
+          renderHubTabs(window.CURRENT_ACCESS_USER || user);
+          renderLogsAndChart();
+        });
+      });
+
+      const badge = document.getElementById('activeHubBadge');
+      if (badge) badge.textContent = state.activeHub.replace('hub-', 'Hub ');
+    }
+
+    function parseSheetFile(file) {
+      return new Promise((resolve, reject) => {
+        if (typeof XLSX === 'undefined') {
+          reject(new Error('SheetJS not loaded.'));
+          return;
+        }
+        const reader = new FileReader();
+        reader.onload = (e) => {
+          try {
+            const wb = XLSX.read(e.target.result, { type: 'array' });
+            const ws = wb.Sheets[wb.SheetNames[0]];
+            const rows = XLSX.utils.sheet_to_json(ws, { defval: '' });
+            resolve(rows);
+          } catch (err) { reject(err); }
+        };
+        reader.onerror = () => reject(new Error('Failed to read file.'));
+        reader.readAsArrayBuffer(file);
+      });
+    }
+
+    function extractKey(row) {
+      const keys = Object.keys(row || {});
+      const matchKey = keys.find((k) => /rider|id|code|email|phone|name/i.test(k)) || keys[0];
+      return matchKey ? String(row[matchKey] || '').trim() : '';
+    }
+
+    function runReconcile() {
+      const masterMap = new Map();
+      state.masterRows.forEach((r) => {
+        const k = extractKey(r).toLowerCase();
+        if (k) masterMap.set(k, r);
+      });
+
+      const subMap = new Map();
+      state.submittedRows.forEach((r) => {
+        const k = extractKey(r).toLowerCase();
+        if (k) subMap.set(k, r);
+      });
+
+      const results = [];
+      let matched = 0, missing = 0, extra = 0;
+
+      masterMap.forEach((row, k) => {
+        if (subMap.has(k)) {
+          matched++;
+          results.push({ key: extractKey(row) || k, status: 'Matched', details: 'Present in both sheets' });
+        } else {
+          missing++;
+          results.push({ key: extractKey(row) || k, status: 'Missing', details: 'In Master only' });
+        }
+      });
+
+      subMap.forEach((row, k) => {
+        if (!masterMap.has(k)) {
+          extra++;
+          results.push({ key: extractKey(row) || k, status: 'Extra', details: 'In Submitted only' });
+        }
+      });
+
+      state.lastResults = results;
+      document.getElementById('kpiMatched').textContent = String(matched);
+      document.getElementById('kpiMissing').textContent = String(missing);
+      document.getElementById('kpiExtra').textContent = String(extra);
+      document.getElementById('reconcileSummary').textContent =
+        `${state.activeHub.toUpperCase()}: ${matched} matched, ${missing} missing, ${extra} extra.`;
+
+      renderResultsTable();
+
+      const hubLogs = state.logsByHub[state.activeHub] || [];
+      hubLogs.unshift({
+        time: new Date().toLocaleString(),
+        by: (window.CURRENT_ACCESS_USER && window.CURRENT_ACCESS_USER.email) || 'user',
+        matched,
+        missing,
+        extra
+      });
+      state.logsByHub[state.activeHub] = hubLogs.slice(0, 30);
+      persistLogs();
+      renderLogsAndChart();
+    }
+
+    function renderResultsTable() {
+      const tbody = document.getElementById('resultsTableBody');
+      const q = String((document.getElementById('searchResultsInput') || {}).value || '').trim().toLowerCase();
+      if (!tbody) return;
+      const filtered = state.lastResults.filter((r) => !q || r.key.toLowerCase().includes(q) || r.status.toLowerCase().includes(q));
+      if (!filtered.length) {
+        tbody.innerHTML = '<tr><td colspan="3" class="p-4 text-center text-[#6E5D53]">No matching rows.</td></tr>';
+        return;
+      }
+      tbody.innerHTML = filtered.slice(0, 200).map((r) => {
+        const badge = r.status === 'Matched'
+          ? 'bg-emerald-100 text-emerald-800'
+          : r.status === 'Missing'
+            ? 'bg-orange-100 text-[#C2410C]'
+            : 'bg-amber-100 text-amber-800';
+        return `<tr>
+          <td class="p-2.5 font-semibold text-[#1A0C08]">${r.key}</td>
+          <td class="p-2.5"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${badge}">${r.status}</span></td>
+          <td class="p-2.5 text-[#6E5D53]">${r.details}</td>
+        </tr>`;
+      }).join('');
+    }
+
+    function renderLogsAndChart() {
+      const hubLogs = state.logsByHub[state.activeHub] || [];
+      const kpiLogs = document.getElementById('kpiLogs');
+      const list = document.getElementById('dailyLogsList');
+      if (kpiLogs) kpiLogs.textContent = String(hubLogs.length);
+      if (list) {
+        list.innerHTML = hubLogs.length
+          ? hubLogs.map((l) => `<div class="p-2 rounded-lg bg-[#FFF8F3] border border-[#EADFD3] flex justify-between"><span>${l.time}</span><span class="font-bold">${l.matched}M / ${l.missing}X</span></div>`).join('')
+          : '<div class="text-[#6E5D53]">No logs for this hub yet.</div>';
+      }
+
+      const canvas = document.getElementById('historyChartCanvas');
+      if (!canvas || typeof Chart === 'undefined') return;
+      const recent = hubLogs.slice(0, 7).reverse();
+      const labels = recent.map((l, i) => `#${i + 1}`);
+      const data = recent.map((l) => l.matched);
+      if (historyChart) historyChart.destroy();
+      historyChart = new Chart(canvas, {
+        type: 'bar',
+        data: {
+          labels,
+          datasets: [{ label: 'Matched', data, backgroundColor: '#FF5900', borderRadius: 6 }]
+        },
+        options: { responsive: true, maintainAspectRatio: false, plugins: { legend: { display: false } } }
+      });
+    }
+
+    function bindDropZone(zoneId, inputId, targetKey, labelId) {
+      const zone = document.getElementById(zoneId);
+      const input = document.getElementById(inputId);
+      const label = document.getElementById(labelId);
+      if (!zone || !input) return;
+
+      const handleFile = async (file) => {
+        if (!file) return;
+        try {
+          state[targetKey] = await parseSheetFile(file);
+          if (label) label.textContent = `${file.name} (${state[targetKey].length} rows)`;
+        } catch (err) {
+          if (label) label.textContent = err.message || 'Invalid file';
+        }
+      };
+
+      zone.addEventListener('click', () => input.click());
+      input.addEventListener('change', () => handleFile(input.files && input.files[0]));
+      ['dragenter', 'dragover'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.add('drop-zone-active'); }));
+      ['dragleave', 'drop'].forEach((ev) => zone.addEventListener(ev, (e) => { e.preventDefault(); zone.classList.remove('drop-zone-active'); }));
+      zone.addEventListener('drop', (e) => handleFile(e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0]));
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      bindDropZone('dropZoneMaster', 'fileMasterInput', 'masterRows', 'masterFileName');
+      bindDropZone('dropZoneSubmitted', 'fileSubmittedInput', 'submittedRows', 'submittedFileName');
+
+      const runBtn = document.getElementById('runReconcileBtn');
+      if (runBtn) runBtn.addEventListener('click', runReconcile);
+
+      const searchInput = document.getElementById('searchResultsInput');
+      if (searchInput) searchInput.addEventListener('input', renderResultsTable);
+
+      const exportBtn = document.getElementById('exportResultBtn');
+      if (exportBtn) {
+        exportBtn.addEventListener('click', () => {
+          const u = window.CURRENT_ACCESS_USER;
+          if (!u || (u.role !== 'admin' && !u.canExport)) return;
+          if (!state.lastResults.length || typeof XLSX === 'undefined') return;
+          const ws = XLSX.utils.json_to_sheet(state.lastResults);
+          const wb = XLSX.utils.book_new();
+          XLSX.utils.book_append_sheet(wb, ws, state.activeHub);
+          XLSX.writeFile(wb, `${state.activeHub}_reconciliation.xlsx`);
+        });
+      }
+
+      const clearLogsBtn = document.getElementById('clearLogsBtn');
+      if (clearLogsBtn) {
+        clearLogsBtn.addEventListener('click', () => {
+          const u = window.CURRENT_ACCESS_USER;
+          if (!u || (u.role !== 'admin' && !u.canDeleteLog)) return;
+          state.logsByHub[state.activeHub] = [];
+          persistLogs();
+          renderLogsAndChart();
+        });
+      }
+
+      renderHubTabs(window.CURRENT_ACCESS_USER || { role: 'viewer', hubs: [] });
+      renderLogsAndChart();
+    });
+
+    window.initReconcilerDashboard = function (user) {
+      renderHubTabs(user);
+      renderLogsAndChart();
+    };
+    window.gasLogoutSession = gasLogoutSession;
+  })();
 </script>
-<!-- ... existing code ... -->
 </body>
 </html>
