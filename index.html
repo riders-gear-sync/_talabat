@@ -101,7 +101,39 @@ background: #A89A86;
 </style>
 </head>
 <body class="text-[#23120B] antialiased min-h-screen flex flex-col">
-<!-- ... existing code ... -->
+
+<!-- Dashboard App Shell (Restore full app markup here when replacing your local file) -->
+<div id="appShell" class="flex-1 flex flex-col">
+  <header class="bg-[#1A0C08] text-white px-5 py-3.5 flex flex-wrap items-center justify-between gap-3 border-b border-[#2E1710]">
+    <div class="flex items-center gap-3">
+      <div class="w-9 h-9 rounded-xl bg-[#FF5900] text-white flex items-center justify-center font-extrabold">
+        <i class="fa-solid fa-boxes-stacked"></i>
+      </div>
+      <div>
+        <h1 class="text-sm sm:text-base font-extrabold tracking-tight">Riders Gear Sync</h1>
+        <p id="gasSessionBadge" class="text-[11px] text-[#E6D8C8]">Equipment Reconciliation</p>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="gasOpenAccessBtn" type="button" onclick="window.openGasAccessManager()"
+        class="hidden px-3 py-1.5 rounded-lg bg-[#FF5900] hover:bg-[#E04E00] text-white text-xs font-bold">
+        <i class="fa-solid fa-user-shield mr-1"></i> Access
+      </button>
+      <button id="gasLogoutBtn" type="button" onclick="gasLogoutSession()"
+        class="px-3 py-1.5 rounded-lg border border-white/20 hover:bg-white/10 text-white text-xs font-semibold">
+        Sign Out
+      </button>
+    </div>
+  </header>
+
+  <main class="flex-1 max-w-6xl w-full mx-auto p-5">
+    <div class="bg-white border border-[#EADFD3] rounded-2xl p-6 text-center">
+      <p class="text-sm font-bold text-[#1A0C08]">Dashboard shell restored with Access Gate.</p>
+      <p class="text-xs text-[#6E5D53] mt-1">Paste your full original dashboard body &amp; reconciliation script below the Access Gate modals if you are editing GitHub directly.</p>
+    </div>
+  </main>
+</div>
+
 <!-- Access Gate Modal (Email + OTP + 24h Device Session) -->
 <div id="gasAuthGate" class="hidden" aria-modal="true" role="dialog">
   <div id="gasAuthCard">
@@ -421,6 +453,10 @@ background: #A89A86;
   function applyGasUserPermissions(user) {
     gasCurrentUser = user;
     window.CURRENT_ACCESS_USER = user;
+    const badge = document.getElementById('gasSessionBadge');
+    const accessBtn = document.getElementById('gasOpenAccessBtn');
+    if (badge) badge.textContent = `${user.email} · ${String(user.role || '').toUpperCase()}`;
+    if (accessBtn) accessBtn.classList.toggle('hidden', user.role !== 'admin');
     const allowedHubs = Array.isArray(user.hubs) ? user.hubs : [];
     document.querySelectorAll('[data-hub-id]').forEach((el) => {
       const hubId = el.getAttribute('data-hub-id');
