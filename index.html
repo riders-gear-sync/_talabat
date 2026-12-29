@@ -79,6 +79,18 @@
                             <i class="fa-solid fa-globe text-[10px]"></i>
                             <span id="langToggleLabel">AR</span>
                         </button>
+                        <button id="btnOpenAccessModal" type="button" class="hidden px-3 py-1 bg-white/15 hover:bg-white/25 text-white border border-white/30 text-[11px] font-extrabold rounded-full shadow-sm transition flex items-center gap-1.5 backdrop-blur-sm">
+                            <i class="fa-solid fa-shield-halved text-[#B8FF2C]"></i>
+                            <span data-i18n="accessBtn">Access</span>
+                        </button>
+                        <button id="btnSignOut" type="button" class="hidden px-2.5 py-1 bg-[#1A0C08]/70 hover:bg-[#1A0C08] text-white border border-white/20 text-[11px] font-extrabold rounded-full shadow-sm transition flex items-center gap-1">
+                            <i class="fa-solid fa-right-from-bracket text-[10px]"></i>
+                            <span data-i18n="signOut">Sign out</span>
+                        </button>
+                    </div>
+                    <div id="activeUserBar" class="hidden mt-2 flex flex-wrap items-center gap-2 text-[11px] text-white/95 font-semibold">
+                        <span id="activeUserEmail" class="px-2.5 py-0.5 rounded-full bg-[#1A0C08]/60 border border-white/15"></span>
+                        <span id="activeUserRoleBadge" class="px-2 py-0.5 rounded-full bg-[#B8FF2C] text-[#23120B] font-extrabold uppercase"></span>
                     </div>
                 </div>
 
@@ -117,7 +129,18 @@
     </div>
 
     <!-- Main Container -->
-    <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
+    <main id="appShell" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6 hidden">
+
+        <!-- 8 Hubs Selector Bar -->
+        <section class="bg-white rounded-2xl border border-slate-200 shadow-sm px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-2">
+                <span class="w-7 h-7 rounded-lg bg-[#FF5900]/15 text-[#FF5900] flex items-center justify-center text-xs font-extrabold">
+                    <i class="fa-solid fa-warehouse"></i>
+                </span>
+                <span data-i18n="hubsLabel" class="text-xs font-extrabold text-slate-800">Hubs (8):</span>
+            </div>
+            <div id="hubTabsBar" class="flex flex-wrap items-center gap-1.5 flex-1"></div>
+        </section>
 
         <!-- Toast / Notification Container (Visible in both Main View and History View) -->
         <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-3 text-sm font-semibold transition-all duration-300">
@@ -714,7 +737,536 @@
         <div class="mt-0.5 text-[10px] opacity-60">by Waheed Hesham</div>
     </footer>
 
+    <!-- Mandatory Email Sign-In Modal -->
+    <div id="authModal" class="fixed inset-0 z-50 bg-[#1A0C08]/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-center gap-3">
+                <span class="w-10 h-10 rounded-xl bg-[#FF5900] text-white flex items-center justify-center text-lg shadow">
+                    <i class="fa-solid fa-lock"></i>
+                </span>
+                <div>
+                    <h2 class="text-base font-extrabold text-slate-900">Sign in with Email</h2>
+                    <p class="text-xs text-slate-500">Enter an email assigned access by Admin</p>
+                </div>
+            </div>
+            <div class="space-y-2">
+                <label for="authEmailInput" class="block text-xs font-bold text-slate-700">Email Address</label>
+                <input id="authEmailInput" type="email" placeholder="Enter any email (e.g. name@example.com)" class="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5900]">
+            </div>
+            <p id="authErrorMsg" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+            <button id="btnEmailSignIn" type="button" class="w-full py-2.5 bg-[#FF5900] hover:bg-[#E04E00] text-white text-sm font-extrabold rounded-xl shadow transition">
+                Continue
+            </button>
+            <details class="text-xs text-slate-500 border-t border-slate-100 pt-3">
+                <summary class="cursor-pointer font-bold text-slate-700">Have an Access Share Code from Admin?</summary>
+                <div class="mt-2 space-y-2">
+                    <textarea id="authImportCodeInput" rows="2" placeholder="Paste share code here..." class="w-full p-2 text-xs font-mono bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5900]"></textarea>
+                    <button id="btnAuthApplyCode" type="button" class="px-3 py-1.5 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-lg transition">
+                        Apply Share Code
+                    </button>
+                </div>
+            </details>
+        </div>
+    </div>
+
+    <!-- Owner/Admin Access Manager Modal -->
+    <div id="accessModal" class="hidden fixed inset-0 z-50 bg-[#1A0C08]/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto p-6 space-y-5">
+            <div class="flex items-center justify-between border-b border-slate-100 pb-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-[#3A140F] text-[#B8FF2C] flex items-center justify-center">
+                        <i class="fa-solid fa-shield-halved"></i>
+                    </span>
+                    <div>
+                        <h2 class="text-base font-extrabold text-slate-900">Access Manager (Owner)</h2>
+                        <p class="text-xs text-slate-500">Assign any email, choose its Hubs (1–8), and control permissions</p>
+                    </div>
+                </div>
+                <button id="btnCloseAccessModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div class="sm:col-span-2">
+                    <label for="ruleEmailInput" class="block text-xs font-bold text-slate-700 mb-1">User Email</label>
+                    <input id="ruleEmailInput" type="email" placeholder="Enter any email (e.g. name@example.com)" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5900]">
+                </div>
+                <div>
+                    <label for="ruleRoleSelect" class="block text-xs font-bold text-slate-700 mb-1">Role</label>
+                    <select id="ruleRoleSelect" class="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl font-semibold">
+                        <option value="operator">Operator</option>
+                        <option value="viewer">Viewer</option>
+                        <option value="admin">Admin</option>
+                    </select>
+                </div>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <span class="text-xs font-bold text-slate-700">Allowed Hubs</span>
+                    <button id="btnSelectAllHubs" type="button" class="text-[11px] font-bold text-[#FF5900] hover:underline">Select All 8</button>
+                </div>
+                <div id="ruleHubsCheckboxes" class="grid grid-cols-2 sm:grid-cols-4 gap-2"></div>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-700 bg-slate-50 p-3 rounded-xl border border-slate-200">
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="ruleCanViewHistory" type="checkbox" class="accent-[#FF5900]">
+                    <span>View History</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="ruleCanExportHistory" type="checkbox" class="accent-[#FF5900]">
+                    <span>Export History</span>
+                </label>
+                <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                    <input id="ruleCanDeleteHistory" type="checkbox" class="accent-[#FF5900]">
+                    <span>Delete History</span>
+                </label>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <button id="btnSaveEmailRule" type="button" class="px-4 py-2 bg-[#FF5900] hover:bg-[#E04E00] text-white text-xs font-extrabold rounded-xl transition">
+                    Save Email Access
+                </button>
+                <button id="btnCopyShareCode" type="button" class="px-3.5 py-2 bg-slate-800 hover:bg-slate-900 text-white text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-share-nodes"></i>
+                    <span>Copy Share Code (for other browsers)</span>
+                </button>
+            </div>
+
+            <div class="space-y-2">
+                <h3 class="text-xs font-extrabold text-slate-700">Assigned Emails</h3>
+                <div id="accessRulesList" class="space-y-2"></div>
+            </div>
+        </div>
+    </div>
+
     <script>
+        // 8 Hubs & Email Access Control (Owner + Shareable Access Code)
+        const OWNER_EMAIL = 'waheed.hesham.389520_ibs.ext@talabat.com';
+        const HUBS = [
+            { id: 'hub-1', name: 'Hub 1' },
+            { id: 'hub-2', name: 'Hub 2' },
+            { id: 'hub-3', name: 'Hub 3' },
+            { id: 'hub-4', name: 'Hub 4' },
+            { id: 'hub-5', name: 'Hub 5' },
+            { id: 'hub-6', name: 'Hub 6' },
+            { id: 'hub-7', name: 'Hub 7' },
+            { id: 'hub-8', name: 'Hub 8' }
+        ];
+        const ACCESS_RULES_KEY = 'riders_gear_sync_access_rules_v1';
+        const SESSION_EMAIL_KEY = 'riders_gear_sync_session_email_v1';
+        const ACTIVE_HUB_KEY = 'riders_gear_sync_active_hub_v1';
+        const ACCESS_CHANNEL_NAME = 'riders_gear_sync_access_channel';
+        const accessChannel = (typeof BroadcastChannel !== 'undefined') ? new BroadcastChannel(ACCESS_CHANNEL_NAME) : null;
+
+        let activeHubId = (() => {
+            try {
+                const saved = localStorage.getItem(ACTIVE_HUB_KEY);
+                return HUBS.some(h => h.id === saved) ? saved : HUBS[0].id;
+            } catch (e) {
+                return HUBS[0].id;
+            }
+        })();
+
+        function normalizeEmailKey(email) {
+            return String(email || '').trim().toLowerCase();
+        }
+
+        function canonicalGmailKey(email) {
+            const norm = normalizeEmailKey(email);
+            const parts = norm.split('@');
+            if (parts.length !== 2) return norm;
+            const [local, domain] = parts;
+            if (domain === 'gmail.com' || domain === 'googlemail.com') {
+                const base = local.split('+')[0].replace(/\./g, '');
+                return `${base}@gmail.com`;
+            }
+            return norm;
+        }
+
+        function getDefaultRules() {
+            const allHubIds = HUBS.map(h => h.id);
+            return {
+                [normalizeEmailKey(OWNER_EMAIL)]: {
+                    email: OWNER_EMAIL,
+                    role: 'admin',
+                    hubs: allHubIds,
+                    canViewHistory: true,
+                    canExportHistory: true,
+                    canDeleteHistory: true,
+                    lockedAdmin: true
+                }
+            };
+        }
+
+        function getAccessRules() {
+            const defaults = getDefaultRules();
+            try {
+                const raw = localStorage.getItem(ACCESS_RULES_KEY);
+                if (!raw) return defaults;
+                const parsed = JSON.parse(raw);
+                const merged = { ...defaults };
+                Object.entries(parsed || {}).forEach(([k, v]) => {
+                    const key = normalizeEmailKey(v?.email || k);
+                    if (!key) return;
+                    merged[key] = {
+                        email: v?.email || key,
+                        role: v?.role || 'operator',
+                        hubs: Array.isArray(v?.hubs) ? v.hubs : [],
+                        canViewHistory: Boolean(v?.canViewHistory),
+                        canExportHistory: Boolean(v?.canExportHistory),
+                        canDeleteHistory: Boolean(v?.canDeleteHistory),
+                        lockedAdmin: key === normalizeEmailKey(OWNER_EMAIL)
+                    };
+                });
+                merged[normalizeEmailKey(OWNER_EMAIL)] = defaults[normalizeEmailKey(OWNER_EMAIL)];
+                return merged;
+            } catch (e) {
+                return defaults;
+            }
+        }
+
+        function saveAccessRules(rules) {
+            const normalized = { ...getDefaultRules() };
+            Object.entries(rules || {}).forEach(([k, v]) => {
+                const key = normalizeEmailKey(v?.email || k);
+                if (!key) return;
+                normalized[key] = {
+                    email: v?.email || key,
+                    role: v?.role || 'operator',
+                    hubs: Array.isArray(v?.hubs) ? v.hubs : [],
+                    canViewHistory: Boolean(v?.canViewHistory),
+                    canExportHistory: Boolean(v?.canExportHistory),
+                    canDeleteHistory: Boolean(v?.canDeleteHistory),
+                    lockedAdmin: key === normalizeEmailKey(OWNER_EMAIL)
+                };
+            });
+            try {
+                localStorage.setItem(ACCESS_RULES_KEY, JSON.stringify(normalized));
+                if (accessChannel) accessChannel.postMessage({ type: 'rules_updated' });
+            } catch (e) {
+                showToast('Unable to save access rules in browser storage', 'error');
+            }
+        }
+
+        function findRuleForEmail(email) {
+            const norm = normalizeEmailKey(email);
+            if (!norm) return null;
+            const rules = getAccessRules();
+            if (rules[norm]) return rules[norm];
+            const canon = canonicalGmailKey(norm);
+            const match = Object.values(rules).find(r => canonicalGmailKey(r.email) === canon);
+            return match || null;
+        }
+
+        function getCurrentSessionEmail() {
+            try {
+                return normalizeEmailKey(localStorage.getItem(SESSION_EMAIL_KEY) || '');
+            } catch (e) {
+                return '';
+            }
+        }
+
+        function setCurrentSessionEmail(email) {
+            try {
+                if (email) localStorage.setItem(SESSION_EMAIL_KEY, normalizeEmailKey(email));
+                else localStorage.removeItem(SESSION_EMAIL_KEY);
+            } catch (e) {}
+        }
+
+        // Isolate Daily Log storage per Hub while preserving backward compatibility
+        const BASE_DAILY_LOG_KEY = 'riders_gear_sync_daily_log';
+        const DAILY_LOG_KEY = `${BASE_DAILY_LOG_KEY}_${activeHubId}`;
+        function getHubLogKey(hubId = activeHubId) {
+            return `${BASE_DAILY_LOG_KEY}_${hubId || HUBS[0].id}`;
+        }
+
+        function getDailyLogs() {
+            try {
+                const key = getHubLogKey(activeHubId);
+                let raw = localStorage.getItem(key);
+                if (!raw && activeHubId === HUBS[0].id) {
+                    raw = localStorage.getItem(BASE_DAILY_LOG_KEY);
+                }
+                return raw ? JSON.parse(raw) : [];
+            } catch (err) {
+                return [];
+            }
+        }
+
+        function saveDailyLogs(logs) {
+            try {
+                localStorage.setItem(getHubLogKey(activeHubId), JSON.stringify(logs));
+            } catch (err) {
+                console.warn('localStorage quota reached, trimming older logs...');
+                if (logs.length > 1) {
+                    saveDailyLogs(logs.slice(0, logs.length - 1));
+                }
+            }
+        }
+
+        function renderHubTabs() {
+            const bar = document.getElementById('hubTabsBar');
+            if (!bar) return;
+            const rule = findRuleForEmail(getCurrentSessionEmail());
+            const allowedHubs = rule ? (rule.role === 'admin' ? HUBS.map(h => h.id) : (rule.hubs || [])) : [];
+
+            if (allowedHubs.length > 0 && !allowedHubs.includes(activeHubId)) {
+                activeHubId = allowedHubs[0];
+                try { localStorage.setItem(ACTIVE_HUB_KEY, activeHubId); } catch (e) {}
+            }
+
+            bar.innerHTML = HUBS.map(hub => {
+                const allowed = allowedHubs.includes(hub.id);
+                const isActive = hub.id === activeHubId;
+                return `
+                    <button type="button" data-hub-id="${hub.id}" ${allowed ? '' : 'disabled'}
+                        class="hub-tab-btn px-3 py-1.5 rounded-xl text-xs font-extrabold transition flex items-center gap-1.5 border ${
+                            isActive
+                                ? 'bg-[#FF5900] text-white border-[#FF5900] shadow-sm'
+                                : allowed
+                                    ? 'bg-slate-50 text-slate-700 border-slate-200 hover:bg-orange-50 hover:border-orange-300'
+                                    : 'bg-slate-100 text-slate-400 border-slate-200 opacity-60 cursor-not-allowed'
+                        }">
+                        <i class="fa-solid ${allowed ? 'fa-location-dot' : 'fa-lock'} text-[10px]"></i>
+                        <span>${escapeHtml(hub.name)}</span>
+                    </button>
+                `;
+            }).join('');
+
+            bar.querySelectorAll('.hub-tab-btn').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const id = btn.getAttribute('data-hub-id');
+                    if (!id || !allowedHubs.includes(id)) return;
+                    activeHubId = id;
+                    try { localStorage.setItem(ACTIVE_HUB_KEY, activeHubId); } catch (e) {}
+                    renderHubTabs();
+                    renderDailyLogs();
+                    if (typeof checkCompareReady === 'function') checkCompareReady();
+                });
+            });
+        }
+
+        function applyAuthGateUI() {
+            const appShell = document.getElementById('appShell');
+            const authModal = document.getElementById('authModal');
+            const authErrorMsg = document.getElementById('authErrorMsg');
+            const btnOpenAccessModal = document.getElementById('btnOpenAccessModal');
+            const btnSignOut = document.getElementById('btnSignOut');
+            const activeUserBar = document.getElementById('activeUserBar');
+            const activeUserEmail = document.getElementById('activeUserEmail');
+            const activeUserRoleBadge = document.getElementById('activeUserRoleBadge');
+
+            const sessionEmail = getCurrentSessionEmail();
+            const rule = findRuleForEmail(sessionEmail);
+
+            if (!sessionEmail || !rule) {
+                if (appShell) appShell.classList.add('hidden');
+                if (authModal) authModal.classList.remove('hidden');
+                if (btnOpenAccessModal) btnOpenAccessModal.classList.add('hidden');
+                if (btnSignOut) btnSignOut.classList.add('hidden');
+                if (activeUserBar) activeUserBar.classList.add('hidden');
+                if (sessionEmail && authErrorMsg) {
+                    authErrorMsg.textContent = 'This email has no access assigned by Admin';
+                    authErrorMsg.classList.remove('hidden');
+                }
+                return;
+            }
+
+            if (authModal) authModal.classList.add('hidden');
+            if (authErrorMsg) authErrorMsg.classList.add('hidden');
+            if (appShell) appShell.classList.remove('hidden');
+            if (btnSignOut) btnSignOut.classList.remove('hidden');
+
+            const isAdmin = rule.role === 'admin' || normalizeEmailKey(sessionEmail) === normalizeEmailKey(OWNER_EMAIL);
+            if (btnOpenAccessModal) btnOpenAccessModal.classList.toggle('hidden', !isAdmin);
+
+            if (activeUserBar) activeUserBar.classList.remove('hidden');
+            if (activeUserEmail) activeUserEmail.textContent = rule.email;
+            if (activeUserRoleBadge) activeUserRoleBadge.textContent = rule.role.toUpperCase();
+
+            // History permissions
+            const canView = isAdmin || Boolean(rule.canViewHistory);
+            const canExport = isAdmin || Boolean(rule.canExportHistory);
+            const canDelete = isAdmin || Boolean(rule.canDeleteHistory);
+            if (els.btnOpenDailyLog) els.btnOpenDailyLog.classList.toggle('hidden', !canView);
+            if (els.btnClearAllLogs) els.btnClearAllLogs.classList.toggle('hidden', !canDelete || getDailyLogs().length === 0);
+            if (els.btnExport) els.btnExport.disabled = !canExport;
+
+            renderHubTabs();
+            renderDailyLogs();
+        }
+
+        function renderAccessManager() {
+            const hubsWrap = document.getElementById('ruleHubsCheckboxes');
+            const listEl = document.getElementById('accessRulesList');
+            if (hubsWrap && hubsWrap.children.length === 0) {
+                hubsWrap.innerHTML = HUBS.map(h => `
+                    <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200 text-xs font-bold text-slate-700 cursor-pointer">
+                        <input type="checkbox" class="rule-hub-cb accent-[#FF5900]" value="${h.id}">
+                        <span>${escapeHtml(h.name)}</span>
+                    </label>
+                `).join('');
+            }
+            if (!listEl) return;
+            const rules = getAccessRules();
+            listEl.innerHTML = Object.values(rules).map(r => {
+                const isOwner = normalizeEmailKey(r.email) === normalizeEmailKey(OWNER_EMAIL);
+                const hubCount = r.role === 'admin' ? HUBS.length : (r.hubs || []).length;
+                const histFlags = [
+                    r.canViewHistory ? 'View' : null,
+                    r.canExportHistory ? 'Export' : null,
+                    r.canDeleteHistory ? 'Delete' : null
+                ].filter(Boolean).join('/') || 'None';
+                return `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200 text-xs">
+                        <div class="min-w-0">
+                            <span class="font-extrabold text-slate-900">${escapeHtml(r.email)}</span>
+                            <span class="ml-1.5 px-1.5 py-0.5 rounded bg-orange-100 text-[#C94400] font-extrabold uppercase">${escapeHtml(r.role)}</span>
+                            <span class="ml-1.5 text-slate-500">· History: ${histFlags}</span>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            <span class="text-slate-600 font-bold">${hubCount} hubs</span>
+                            ${isOwner ? '' : `<button type="button" data-remove-email="${escapeHtml(r.email)}" class="text-rose-600 hover:text-rose-800 font-extrabold px-1.5">✕</button>`}
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            listEl.querySelectorAll('[data-remove-email]').forEach(btn => {
+                btn.addEventListener('click', () => {
+                    const target = normalizeEmailKey(btn.getAttribute('data-remove-email'));
+                    const rulesNow = getAccessRules();
+                    delete rulesNow[target];
+                    saveAccessRules(rulesNow);
+                    renderAccessManager();
+                    applyAuthGateUI();
+                });
+            });
+        }
+
+        // Auth & Access Modal Listeners
+        const btnEmailSignIn = document.getElementById('btnEmailSignIn');
+        const authEmailInput = document.getElementById('authEmailInput');
+        if (btnEmailSignIn && authEmailInput) {
+            btnEmailSignIn.addEventListener('click', () => {
+                const email = normalizeEmailKey(authEmailInput.value);
+                const errEl = document.getElementById('authErrorMsg');
+                if (!email) {
+                    if (errEl) { errEl.textContent = 'Please enter an email address'; errEl.classList.remove('hidden'); }
+                    return;
+                }
+                const rule = findRuleForEmail(email);
+                if (!rule) {
+                    if (errEl) { errEl.textContent = 'This email has no access assigned by Admin'; errEl.classList.remove('hidden'); }
+                    return;
+                }
+                setCurrentSessionEmail(rule.email);
+                applyAuthGateUI();
+                showToast(`Signed in as ${rule.email}`, 'success');
+            });
+        }
+
+        const btnAuthApplyCode = document.getElementById('btnAuthApplyCode');
+        const authImportCodeInput = document.getElementById('authImportCodeInput');
+        if (btnAuthApplyCode && authImportCodeInput) {
+            btnAuthApplyCode.addEventListener('click', () => {
+                try {
+                    const raw = authImportCodeInput.value.trim();
+                    const jsonStr = decodeURIComponent(escape(atob(raw)));
+                    const parsed = JSON.parse(jsonStr);
+                    saveAccessRules(parsed);
+                    showToast('Access rules applied! Now enter your email.', 'success');
+                } catch (e) {
+                    showToast('Invalid share code', 'error');
+                }
+            });
+        }
+
+        const btnSaveEmailRule = document.getElementById('btnSaveEmailRule');
+        if (btnSaveEmailRule) {
+            btnSaveEmailRule.addEventListener('click', () => {
+                const email = normalizeEmailKey(document.getElementById('ruleEmailInput')?.value);
+                if (!email) {
+                    showToast('Enter an email first', 'warning');
+                    return;
+                }
+                const role = document.getElementById('ruleRoleSelect')?.value || 'operator';
+                const hubs = Array.from(document.querySelectorAll('.rule-hub-cb:checked')).map(cb => cb.value);
+                const canViewHistory = Boolean(document.getElementById('ruleCanViewHistory')?.checked);
+                const canExportHistory = Boolean(document.getElementById('ruleCanExportHistory')?.checked);
+                const canDeleteHistory = Boolean(document.getElementById('ruleCanDeleteHistory')?.checked);
+
+                const rules = getAccessRules();
+                rules[email] = {
+                    email,
+                    role,
+                    hubs: role === 'admin' ? HUBS.map(h => h.id) : hubs,
+                    canViewHistory,
+                    canExportHistory,
+                    canDeleteHistory,
+                    lockedAdmin: email === normalizeEmailKey(OWNER_EMAIL)
+                };
+                saveAccessRules(rules);
+                renderAccessManager();
+                document.getElementById('ruleEmailInput').value = '';
+                document.querySelectorAll('.rule-hub-cb').forEach(cb => { cb.checked = false; });
+                showToast(`Saved access for ${email}`, 'success');
+            });
+        }
+
+        const btnSelectAllHubs = document.getElementById('btnSelectAllHubs');
+        if (btnSelectAllHubs) {
+            btnSelectAllHubs.addEventListener('click', () => {
+                document.querySelectorAll('.rule-hub-cb').forEach(cb => { cb.checked = true; });
+            });
+        }
+
+        const btnCopyShareCode = document.getElementById('btnCopyShareCode');
+        if (btnCopyShareCode) {
+            btnCopyShareCode.addEventListener('click', async () => {
+                const rules = getAccessRules();
+                const code = btoa(unescape(encodeURIComponent(JSON.stringify(rules))));
+                const ok = await copyTextReliable(code);
+                showToast(ok ? 'Share code copied! Send it to user to paste on any browser.' : 'Failed to copy code', ok ? 'success' : 'error');
+            });
+        }
+
+        const btnOpenAccessModal = document.getElementById('btnOpenAccessModal');
+        const accessModal = document.getElementById('accessModal');
+        const btnCloseAccessModal = document.getElementById('btnCloseAccessModal');
+        if (btnOpenAccessModal && accessModal) {
+            btnOpenAccessModal.addEventListener('click', () => {
+                renderAccessManager();
+                accessModal.classList.remove('hidden');
+            });
+        }
+        if (btnCloseAccessModal && accessModal) {
+            btnCloseAccessModal.addEventListener('click', () => accessModal.classList.add('hidden'));
+        }
+
+        const btnSignOut = document.getElementById('btnSignOut');
+        if (btnSignOut) {
+            btnSignOut.addEventListener('click', () => {
+                setCurrentSessionEmail('');
+                applyAuthGateUI();
+            });
+        }
+
+        window.addEventListener('storage', (e) => {
+            if (e.key === ACCESS_RULES_KEY || e.key === SESSION_EMAIL_KEY) {
+                applyAuthGateUI();
+            }
+        });
+        if (accessChannel) {
+            accessChannel.onmessage = () => applyAuthGateUI();
+        }
+
+        // Boot auth gate
+        applyAuthGateUI();
+
         // Application State
         const state = {
             appWorkbook: null,
@@ -933,76 +1485,7 @@
 
         setDefaultComparisonDate();
 
-        // Daily Log Storage Helpers (localStorage)
-        const DAILY_LOG_KEY = 'riders_gear_sync_daily_log';
-
-        function getDailyLogs() {
-            try {
-                const raw = localStorage.getItem(DAILY_LOG_KEY);
-                return raw ? JSON.parse(raw) : [];
-            } catch (err) {
-                return [];
-            }
-        }
-
-        function saveDailyLogs(logs) {
-            try {
-                localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(logs));
-            } catch (err) {
-                console.warn('localStorage quota reached, trimming older logs...');
-                if (logs.length > 1) {
-                    saveDailyLogs(logs.slice(0, logs.length - 1));
-                } else if (logs.length === 1) {
-                    const e = logs[0];
-                    const trimList = (arr, max) => (arr || []).slice(0, max);
-                    const trimmed = [{
-                        id: e.id,
-                        date: e.date,
-                        time: e.time,
-                        runsCount: e.runsCount || 1,
-                        matchRate: e.matchRate,
-                        matched: e.matched,
-                        mismatch: e.mismatch,
-                        missing: e.missing,
-                        extra: e.extra,
-                        duplicates: e.duplicates,
-                        dateNotice: e.dateNotice || null,
-                        equipmentBreakdown: e.equipmentBreakdown || [],
-                        results: e.results ? {
-                            mismatch: trimList(e.results.mismatch, 500),
-                            missing: trimList(e.results.missing, 500),
-                            extra: trimList(e.results.extra, 500),
-                            matched: trimList(e.results.matched, 1000),
-                            duplicates: trimList(e.results.duplicates, 500)
-                        } : null
-                    }];
-                    try {
-                        localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(trimmed));
-                    } catch (e2) {
-                        const compact = [{
-                            id: e.id,
-                            date: e.date,
-                            time: e.time,
-                            runsCount: e.runsCount || 1,
-                            matchRate: e.matchRate,
-                            matched: e.matched,
-                            mismatch: e.mismatch,
-                            missing: e.missing,
-                            extra: e.extra,
-                            duplicates: e.duplicates,
-                            dateNotice: e.dateNotice || null,
-                            equipmentBreakdown: e.equipmentBreakdown || []
-                        }];
-                        try {
-                            localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(compact));
-                        } catch (e3) {
-                            console.warn('Unable to save daily logs:', e3);
-                        }
-                    }
-                }
-            }
-        }
-
+        // Daily Log Storage Helpers (localStorage) — uses per-hub definitions above
         function addDailyLogEntry(entry) {
             const incomingResults = entry.results ? {
                 mismatch: entry.results.mismatch || [],
@@ -4103,7 +4586,10 @@
                 chartMatchedLabel: 'المطابق',
                 chartIssuesLabel: 'المشاكل',
                 backToHistoryList: 'رجوع للسجل',
-                searchPlaceholder: 'ابحث بالـ ID أو المعدة...'
+                searchPlaceholder: 'ابحث بالـ ID أو المعدة...',
+                accessBtn: 'الصلاحيات',
+                signOut: 'خروج',
+                hubsLabel: 'الفروع (8):'
             }
         };
 
