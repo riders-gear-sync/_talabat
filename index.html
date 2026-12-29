@@ -58,6 +58,9 @@
 </head>
 <body class="text-[#23120B] antialiased min-h-screen flex flex-col">
 
+    <!-- Locked App Shell (Hidden until signed in with Email) -->
+    <div id="appShell" class="hidden min-h-screen flex flex-col">
+
     <!-- Navbar / Header (Talabat Logistics Style, aligned with content width) -->
     <div dir="ltr" class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8">
         <header class="bg-[#FF5900] shadow-md overflow-hidden rounded-b-2xl">
@@ -74,6 +77,10 @@
                             <i class="fa-solid fa-clock-rotate-left text-[#B8FF2C]"></i>
                             <span data-i18n="history">History</span>
                             <span id="headerLogCount" class="px-1.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold text-white leading-none">0</span>
+                        </button>
+                        <button id="btnOpenAccessModal" type="button" class="px-3.5 py-1.5 bg-[#1A0C08]/85 hover:bg-[#2E1610] text-orange-100 text-xs font-extrabold rounded-full shadow-sm transition flex items-center gap-1.5 border border-white/15">
+                            <i class="fa-solid fa-user-shield text-[#B8FF2C]"></i>
+                            <span id="currentUserBadge">Access</span>
                         </button>
                         <button id="btnLangToggle" type="button" class="px-2.5 py-1 bg-white/15 hover:bg-white/25 text-white border border-white/30 text-[11px] font-extrabold rounded-full shadow-sm transition flex items-center gap-1 backdrop-blur-sm">
                             <i class="fa-solid fa-globe text-[10px]"></i>
@@ -113,17 +120,13 @@
                     </svg>
                 </div>
             </div>
+            <!-- 8 Hubs Isolation Bar -->
+            <div id="hubTabsBar" class="bg-[#23120B] px-4 py-2 flex items-center gap-1.5 overflow-x-auto border-t border-white/10"></div>
         </header>
     </div>
 
     <!-- Main Container -->
     <main class="max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 flex-1 space-y-6">
-
-        <!-- Toast / Notification Container (Visible in both Main View and History View) -->
-        <div id="toastBox" class="hidden fixed bottom-5 right-5 z-50 max-w-sm bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-3 text-sm font-semibold transition-all duration-300">
-            <i id="toastIcon" class="fa-solid fa-circle-info text-indigo-400 text-lg"></i>
-            <span id="toastMessage"></span>
-        </div>
 
         <!-- Main Reconciler View -->
         <div id="mainView" class="space-y-6">
@@ -337,7 +340,6 @@
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-4 border-t border-slate-100">
                 <div id="matchingOptionsBar" class="flex flex-wrap items-center gap-2 relative">
-                    <!-- Grouped All Options Pill + Dropdown Popover -->
                     <div id="allOptionsPopoverWrap" class="relative inline-flex items-center">
                         <div id="allOptionsPill" class="inline-flex items-center rounded-full text-[11px] font-bold border transition whitespace-nowrap bg-[#FF5A00] text-white border-[#FF5A00] shadow-sm overflow-hidden">
                             <button id="btnToggleAllOptions" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 hover:bg-[#E04E00] transition">
@@ -375,7 +377,6 @@
                         </div>
                     </div>
 
-                    <!-- Standalone Date Filter Pill -->
                     <label data-option-pill class="inline-flex items-center gap-1.5 cursor-pointer select-none px-3 py-1.5 rounded-full text-[11px] font-bold border transition whitespace-nowrap bg-orange-50 text-[#C94400] border-[#FF5A00]/40">
                         <input id="optFilterByDate" type="checkbox" checked class="w-3.5 h-3.5 accent-[#FF5A00] rounded cursor-pointer">
                         <i class="fa-regular fa-calendar-check text-[11px]"></i>
@@ -390,16 +391,16 @@
             </div>
         </section>
 
-        <!-- Date Validation Error Banner (Slim bar, shown when comparison stops due to date error) -->
+        <!-- Date Validation Error Banner -->
         <div id="dateErrorBanner" class="hidden rounded-2xl px-4 py-3 bg-[#2B0C0A] border border-[#5A1D18] text-white flex items-center gap-3 text-xs sm:text-sm font-medium shadow-md">
             <i class="fa-solid fa-circle-exclamation text-[#B8FF2C] text-base shrink-0"></i>
             <span id="dateErrorText" class="leading-relaxed"></span>
         </div>
 
-        <!-- Step 3: Results Dashboard (Hidden until comparison runs) -->
+        <!-- Step 3: Results Dashboard -->
         <section id="resultsSection" class="hidden space-y-6 transition-all duration-500">
 
-            <!-- Single-Day Data Notice Banner (Slim bar above Status Banner) -->
+            <!-- Single-Day Data Notice Banner -->
             <div id="singleDayNoticeBanner" class="hidden rounded-2xl px-4 py-3 bg-[#2B0C0A] border border-[#5A1D18] text-white shadow-md text-xs sm:text-sm">
                 <div class="flex flex-wrap items-center justify-between gap-2">
                     <div class="flex items-center gap-2.5 font-semibold min-w-0">
@@ -714,6 +715,86 @@
         <div class="mt-0.5 text-[10px] opacity-60">by Waheed Hesham</div>
     </footer>
 
+    </div><!-- End #appShell -->
+
+    <!-- Toast / Notification Container (Always accessible) -->
+    <div id="toastBox" class="hidden fixed bottom-5 right-5 z-[60] max-w-sm bg-slate-900 text-white px-5 py-3.5 rounded-xl shadow-xl flex items-center gap-3 text-sm font-semibold transition-all duration-300">
+        <i id="toastIcon" class="fa-solid fa-circle-info text-indigo-400 text-lg"></i>
+        <span id="toastMessage"></span>
+    </div>
+
+    <!-- Email Sign-In & RBAC Modal (Mandatory Gate when signed out) -->
+    <div id="authModal" class="hidden fixed inset-0 z-50 bg-[#1A0C08]/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl border border-slate-200 shadow-2xl max-w-lg w-full p-6 space-y-4 my-auto">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-xl bg-[#FF5A00]/15 text-[#FF5A00] flex items-center justify-center">
+                        <i class="fa-solid fa-envelope-circle-check"></i>
+                    </span>
+                    <div>
+                        <h3 id="authModalTitle" class="text-base font-extrabold text-slate-900">Sign in with Email</h3>
+                        <p id="authModalSub" class="text-xs text-slate-500">Hub access &amp; history permissions</p>
+                    </div>
+                </div>
+                <button id="btnCloseAuthModal" type="button" class="w-8 h-8 rounded-lg hover:bg-slate-100 text-slate-500 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="space-y-3">
+                <div>
+                    <label for="authEmailInput" class="block text-xs font-bold text-slate-700 mb-1">Email</label>
+                    <input id="authEmailInput" type="email" placeholder="waheed.hesham.389520_ibs.ext@talabat.com" class="w-full px-3.5 py-2 text-sm border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
+                </div>
+                <div class="flex items-center gap-2">
+                    <button id="btnEmailSignIn" type="button" class="flex-1 py-2.5 bg-[#FF5A00] hover:bg-[#E04E00] text-white text-xs font-extrabold rounded-xl transition">Continue</button>
+                    <button id="btnEmailSignOut" type="button" class="px-3.5 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl transition">Sign out</button>
+                </div>
+            </div>
+
+            <div id="accessManagerBox" class="hidden pt-4 border-t border-slate-200 space-y-3">
+                <div class="text-xs font-extrabold text-slate-800 flex items-center justify-between">
+                    <span>Email Access &amp; History Permissions</span>
+                    <span class="text-[10px] text-[#FF5A00] bg-orange-50 px-2 py-0.5 rounded-full border border-orange-200">Admin Control</span>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                    <input id="ruleEmailInput" type="email" placeholder="user@talabat.com" class="px-3 py-1.5 text-xs border border-slate-200 rounded-lg">
+                    <select id="ruleRoleSelect" class="px-2.5 py-1.5 text-xs border border-slate-200 rounded-lg font-bold">
+                        <option value="admin">Admin (Full Access)</option>
+                        <option value="operator">Operator (Compare + Export)</option>
+                        <option value="viewer">Viewer (Read Only)</option>
+                    </select>
+                </div>
+
+                <div>
+                    <div class="text-[11px] font-bold text-slate-600 mb-1">Allowed Hubs (1–8):</div>
+                    <div id="ruleHubsCheckboxes" class="flex flex-wrap gap-1.5 text-[11px]"></div>
+                </div>
+
+                <div class="p-2.5 rounded-xl bg-slate-50 border border-slate-200 space-y-1.5">
+                    <div class="text-[11px] font-extrabold text-slate-700">History &amp; Action Permissions for this User:</div>
+                    <div class="flex flex-wrap gap-3 text-[11px] font-bold text-slate-700">
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input id="permViewHistory" type="checkbox" checked class="accent-[#FF5A00]">
+                            <span>View History</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input id="permExportHistory" type="checkbox" checked class="accent-[#FF5A00]">
+                            <span>Export History</span>
+                        </label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer">
+                            <input id="permDeleteHistory" type="checkbox" class="accent-[#FF5A00]">
+                            <span>Delete History</span>
+                        </label>
+                    </div>
+                </div>
+
+                <button id="btnSaveAccessRule" type="button" class="w-full py-2 bg-[#23120B] hover:bg-[#3A140F] text-[#B8FF2C] text-xs font-extrabold rounded-xl transition">Save Email Access</button>
+                <div id="accessRulesList" class="space-y-1.5 max-h-40 overflow-y-auto text-xs"></div>
+            </div>
+        </div>
+    </div>
+
     <script>
         // Application State
         const state = {
@@ -737,7 +818,7 @@
             activeDate: '',
             activeDateFilter: '',
             dateNotice: null,
-            dateSortOrder: 'none', // 'none' | 'asc' | 'desc'
+            dateSortOrder: 'none',
             appKeyCol: '',
             dashKeyCol: '',
             appEquipCol: '',
@@ -747,9 +828,27 @@
 
         // Cached DOM Element References
         const els = {
+            appShell: document.getElementById('appShell'),
             btnRefresh: document.getElementById('btnRefresh'),
             btnOpenDailyLog: document.getElementById('btnOpenDailyLog'),
             headerLogCount: document.getElementById('headerLogCount'),
+            btnOpenAccessModal: document.getElementById('btnOpenAccessModal'),
+            currentUserBadge: document.getElementById('currentUserBadge'),
+            hubTabsBar: document.getElementById('hubTabsBar'),
+            authModal: document.getElementById('authModal'),
+            btnCloseAuthModal: document.getElementById('btnCloseAuthModal'),
+            authEmailInput: document.getElementById('authEmailInput'),
+            btnEmailSignIn: document.getElementById('btnEmailSignIn'),
+            btnEmailSignOut: document.getElementById('btnEmailSignOut'),
+            accessManagerBox: document.getElementById('accessManagerBox'),
+            ruleEmailInput: document.getElementById('ruleEmailInput'),
+            ruleRoleSelect: document.getElementById('ruleRoleSelect'),
+            ruleHubsCheckboxes: document.getElementById('ruleHubsCheckboxes'),
+            permViewHistory: document.getElementById('permViewHistory'),
+            permExportHistory: document.getElementById('permExportHistory'),
+            permDeleteHistory: document.getElementById('permDeleteHistory'),
+            btnSaveAccessRule: document.getElementById('btnSaveAccessRule'),
+            accessRulesList: document.getElementById('accessRulesList'),
             btnLangToggle: document.getElementById('btnLangToggle'),
             langToggleLabel: document.getElementById('langToggleLabel'),
             toastBox: document.getElementById('toastBox'),
@@ -761,23 +860,23 @@
             appEmptyState: document.getElementById('appEmptyState'),
             appLoadedState: document.getElementById('appLoadedState'),
             appBadge: document.getElementById('appBadge'),
-            btnRemoveAppSheet: document.getElementById('btnRemoveAppSheet'),
             appFileName: document.getElementById('appFileName'),
             appRowCount: document.getElementById('appRowCount'),
             appDateRangeInfo: document.getElementById('appDateRangeInfo'),
             appSheetSelectorWrap: document.getElementById('appSheetSelectorWrap'),
             appSheetSelect: document.getElementById('appSheetSelect'),
+            btnRemoveAppSheet: document.getElementById('btnRemoveAppSheet'),
             dashDropZone: document.getElementById('dashDropZone'),
             dashFileInput: document.getElementById('dashFileInput'),
             dashEmptyState: document.getElementById('dashEmptyState'),
             dashLoadedState: document.getElementById('dashLoadedState'),
             dashBadge: document.getElementById('dashBadge'),
-            btnRemoveDashSheet: document.getElementById('btnRemoveDashSheet'),
             dashFileName: document.getElementById('dashFileName'),
             dashRowCount: document.getElementById('dashRowCount'),
             dashDateRangeInfo: document.getElementById('dashDateRangeInfo'),
             dashSheetSelectorWrap: document.getElementById('dashSheetSelectorWrap'),
             dashSheetSelect: document.getElementById('dashSheetSelect'),
+            btnRemoveDashSheet: document.getElementById('btnRemoveDashSheet'),
             comparisonDateFrom: document.getElementById('comparisonDateFrom'),
             comparisonDateTo: document.getElementById('comparisonDateTo'),
             availableCompareDateHint: document.getElementById('availableCompareDateHint'),
@@ -808,16 +907,16 @@
             statusBannerIcon: document.getElementById('statusBannerIcon'),
             statusBannerTitle: document.getElementById('statusBannerTitle'),
             statusBannerSummary: document.getElementById('statusBannerSummary'),
-            statusBannerSub: document.getElementById('statusBannerSub'),
             btnToggleStatusDetails: document.getElementById('btnToggleStatusDetails'),
             btnToggleStatusDetailsLabel: document.getElementById('btnToggleStatusDetailsLabel'),
             btnToggleStatusDetailsIcon: document.getElementById('btnToggleStatusDetailsIcon'),
+            statusBannerSub: document.getElementById('statusBannerSub'),
             kpiMatched: document.getElementById('kpiMatched'),
             kpiMismatch: document.getElementById('kpiMismatch'),
-            kpiMissing: document.getElementById('kpiMissing'),
-            kpiExtra: document.getElementById('kpiExtra'),
             kpiMismatchEquipList: document.getElementById('kpiMismatchEquipList'),
+            kpiMissing: document.getElementById('kpiMissing'),
             kpiMissingEquipList: document.getElementById('kpiMissingEquipList'),
+            kpiExtra: document.getElementById('kpiExtra'),
             kpiExtraEquipList: document.getElementById('kpiExtraEquipList'),
             kpiMatchRate: document.getElementById('kpiMatchRate'),
             kpiMatchRateBar: document.getElementById('kpiMatchRateBar'),
@@ -825,10 +924,10 @@
             equipmentBreakdownList: document.getElementById('equipmentBreakdownList'),
             bagDupCountBadge: document.getElementById('bagDupCountBadge'),
             bagDuplicatesList: document.getElementById('bagDuplicatesList'),
-            dailyIssuesCountBadge: document.getElementById('dailyIssuesCountBadge'),
-            dailyIssuesList: document.getElementById('dailyIssuesList'),
             btnExportSelectedDay: document.getElementById('btnExportSelectedDay'),
             btnClearDateFilter: document.getElementById('btnClearDateFilter'),
+            dailyIssuesCountBadge: document.getElementById('dailyIssuesCountBadge'),
+            dailyIssuesList: document.getElementById('dailyIssuesList'),
             equipmentFilter: document.getElementById('equipmentFilter'),
             searchInput: document.getElementById('searchInput'),
             btnCopyIssueIds: document.getElementById('btnCopyIssueIds'),
@@ -842,10 +941,10 @@
             btnBackToMain: document.getElementById('btnBackToMain'),
             btnClearAllLogs: document.getElementById('btnClearAllLogs'),
             historyChartCard: document.getElementById('historyChartCard'),
-            historyMatchChart: document.getElementById('historyMatchChart'),
             chartTotalRuns: document.getElementById('chartTotalRuns'),
             chartTotalMatched: document.getElementById('chartTotalMatched'),
             chartTotalIssues: document.getElementById('chartTotalIssues'),
+            historyMatchChart: document.getElementById('historyMatchChart'),
             dailyLogList: document.getElementById('dailyLogList'),
             historyDetailView: document.getElementById('historyDetailView'),
             btnBackToHistoryList: document.getElementById('btnBackToHistoryList'),
@@ -855,28 +954,28 @@
             historyDetailBody: document.getElementById('historyDetailBody')
         };
 
-        // Shared Utility Helpers
         let toastTimer = null;
         function showToast(message, type = 'info') {
-            if (!els.toastBox || !els.toastMessage || !els.toastIcon) return;
-            const iconMap = {
-                success: 'fa-solid fa-circle-check text-emerald-400 text-lg',
-                error: 'fa-solid fa-circle-exclamation text-rose-400 text-lg',
-                warning: 'fa-solid fa-triangle-exclamation text-amber-400 text-lg',
-                info: 'fa-solid fa-circle-info text-indigo-400 text-lg'
-            };
-            els.toastIcon.className = iconMap[type] || iconMap.info;
-            els.toastMessage.textContent = message;
-            els.toastMessage.dir = document.documentElement.lang === 'ar' ? 'rtl' : 'ltr';
+            if (!els.toastBox || !els.toastMessage) return;
+            els.toastMessage.textContent = String(message ?? '');
+            if (els.toastIcon) {
+                const iconMap = {
+                    success: 'fa-solid fa-circle-check text-emerald-400 text-lg',
+                    error: 'fa-solid fa-circle-xmark text-rose-400 text-lg',
+                    warning: 'fa-solid fa-triangle-exclamation text-amber-400 text-lg',
+                    info: 'fa-solid fa-circle-info text-orange-400 text-lg'
+                };
+                els.toastIcon.className = iconMap[type] || iconMap.info;
+            }
             els.toastBox.classList.remove('hidden');
             if (toastTimer) clearTimeout(toastTimer);
             toastTimer = setTimeout(() => {
-                els.toastBox.classList.add('hidden');
+                if (els.toastBox) els.toastBox.classList.add('hidden');
             }, 3000);
         }
 
-        function escapeHtml(str) {
-            return String(str ?? '')
+        function escapeHtml(value) {
+            return String(value ?? '')
                 .replace(/&/g, '&amp;')
                 .replace(/</g, '&lt;')
                 .replace(/>/g, '&gt;')
@@ -884,40 +983,9 @@
                 .replace(/'/g, '&#39;');
         }
 
-        function normalizeValue(val, isId = false) {
-            let s = String(val ?? '');
-            if (!els.optTrim || els.optTrim.checked) {
-                s = s.replace(/\s+/g, ' ').trim();
-            }
-            if (!els.optIgnoreCase || els.optIgnoreCase.checked) {
-                s = s.toLowerCase();
-            }
-            if (isId) {
-                if (els.optLeadingZeros && els.optLeadingZeros.checked) {
-                    s = s.replace(/^0+/, '') || (s.length > 0 ? '0' : '');
-                }
-                return s;
-            }
-            if (els.optIgnoreSizes && els.optIgnoreSizes.checked) {
-                s = s.replace(/\b(xxxl|xxl|xl|xs|xxs|3xl|2xl|4xl|5xl|s|m|l)\b/gi, '').replace(/\s+/g, ' ').trim();
-            }
-            return s;
-        }
-
-        function setDefaultComparisonDate() {
-            const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            const today = `${yyyy}-${mm}-${dd}`;
-            if (els.comparisonDateFrom) els.comparisonDateFrom.value = today;
-            if (els.comparisonDateTo) els.comparisonDateTo.value = today;
-        }
-
         function formatYMDtoDMY(ymd) {
-            if (!ymd) return '';
-            const [y, m, d] = ymd.split('-');
-            return (y && m && d) ? `${d}/${m}/${y}` : ymd;
+            const m = String(ymd || '').match(/^(\d{4})-(\d{2})-(\d{2})$/);
+            return m ? `${m[3]}/${m[2]}/${m[1]}` : String(ymd || '');
         }
 
         function getFormattedSelectedDate() {
@@ -928,17 +996,310 @@
             }
             if (fromVal) return formatYMDtoDMY(fromVal);
             if (toVal) return formatYMDtoDMY(toVal);
-            return new Date().toLocaleDateString('en-GB');
+            const now = new Date();
+            return `${String(now.getDate()).padStart(2, '0')}/${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
         }
 
+        function setDefaultComparisonDate() {
+            const today = new Date().toISOString().slice(0, 10);
+            if (els.comparisonDateFrom && !els.comparisonDateFrom.value) els.comparisonDateFrom.value = today;
+            if (els.comparisonDateTo && !els.comparisonDateTo.value) els.comparisonDateTo.value = today;
+        }
         setDefaultComparisonDate();
 
-        // Daily Log Storage Helpers (localStorage)
-        const DAILY_LOG_KEY = 'riders_gear_sync_daily_log';
+        function normalizeValue(val, isId = false) {
+            let s = String(val ?? '');
+            if (!els.optTrim || els.optTrim.checked) {
+                s = s.trim().replace(/\s+/g, ' ');
+            }
+            if (!els.optIgnoreCase || els.optIgnoreCase.checked) {
+                s = s.toLowerCase();
+            }
+            if (!isId && (!els.optIgnoreSizes || els.optIgnoreSizes.checked)) {
+                s = s
+                    .replace(/\b(xxxl|xxl|xl|xs|s|m|l)\b/gi, '')
+                    .replace(/\s+/g, ' ')
+                    .trim();
+            }
+            if (isId && (!els.optLeadingZeros || els.optLeadingZeros.checked)) {
+                s = s.replace(/^0+(?=\d)/, '');
+            }
+            return s;
+        }
+
+        const HUBS = [
+            { id: 'hub-1', name: 'Hub 1' },
+            { id: 'hub-2', name: 'Hub 2' },
+            { id: 'hub-3', name: 'Hub 3' },
+            { id: 'hub-4', name: 'Hub 4' },
+            { id: 'hub-5', name: 'Hub 5' },
+            { id: 'hub-6', name: 'Hub 6' },
+            { id: 'hub-7', name: 'Hub 7' },
+            { id: 'hub-8', name: 'Hub 8' }
+        ];
+        const ADMIN_EMAIL = 'waheed.hesham.389520_ibs.ext@talabat.com';
+        const AUTH_SESSION_KEY = 'riders_gear_sync_auth_email';
+        const ACCESS_RULES_KEY = 'riders_gear_sync_access_rules';
+        const ACTIVE_HUB_KEY = 'riders_gear_sync_active_hub';
+        let activeHubId = (() => {
+            try { return localStorage.getItem(ACTIVE_HUB_KEY) || 'hub-1'; } catch (e) { return 'hub-1'; }
+        })();
+
+        function getAccessRules() {
+            const defaults = {
+                [ADMIN_EMAIL]: {
+                    role: 'admin',
+                    hubs: HUBS.map(h => h.id),
+                    canViewHistory: true,
+                    canExportHistory: true,
+                    canDeleteHistory: true
+                }
+            };
+            try {
+                const raw = localStorage.getItem(ACCESS_RULES_KEY);
+                const parsed = raw ? JSON.parse(raw) : {};
+                return { ...defaults, ...parsed };
+            } catch (e) {
+                return defaults;
+            }
+        }
+
+        function saveAccessRules(rules) {
+            try { localStorage.setItem(ACCESS_RULES_KEY, JSON.stringify(rules)); } catch (e) {}
+        }
+
+        function getCurrentUserEmail() {
+            try { return (localStorage.getItem(AUTH_SESSION_KEY) || '').trim().toLowerCase(); } catch (e) { return ''; }
+        }
+
+        function getCurrentPermissions() {
+            const email = getCurrentUserEmail();
+            const rules = getAccessRules();
+            if (!email) {
+                return {
+                    email: '',
+                    authenticated: false,
+                    role: 'guest',
+                    hubs: [],
+                    canCompare: false,
+                    canExport: false,
+                    canViewHistory: false,
+                    canExportHistory: false,
+                    canDeleteHistory: false,
+                    canManage: false
+                };
+            }
+            if (email === ADMIN_EMAIL) {
+                return {
+                    email,
+                    authenticated: true,
+                    role: 'admin',
+                    hubs: HUBS.map(h => h.id),
+                    canCompare: true,
+                    canExport: true,
+                    canViewHistory: true,
+                    canExportHistory: true,
+                    canDeleteHistory: true,
+                    canManage: true
+                };
+            }
+            const rule = rules[email];
+            if (!rule) {
+                return {
+                    email,
+                    authenticated: true,
+                    role: 'viewer',
+                    hubs: ['hub-1'],
+                    canCompare: false,
+                    canExport: false,
+                    canViewHistory: false,
+                    canExportHistory: false,
+                    canDeleteHistory: false,
+                    canManage: false
+                };
+            }
+            const isAdminRole = rule.role === 'admin';
+            const isOpRole = rule.role === 'operator';
+            return {
+                email,
+                authenticated: true,
+                role: rule.role || 'viewer',
+                hubs: isAdminRole ? HUBS.map(h => h.id) : (Array.isArray(rule.hubs) && rule.hubs.length ? rule.hubs : ['hub-1']),
+                canCompare: isAdminRole || isOpRole,
+                canExport: isAdminRole || isOpRole,
+                canViewHistory: isAdminRole ? true : Boolean(rule.canViewHistory),
+                canExportHistory: isAdminRole ? true : Boolean(rule.canExportHistory),
+                canDeleteHistory: isAdminRole ? true : Boolean(rule.canDeleteHistory),
+                canManage: isAdminRole
+            };
+        }
+
+        function applyPermissionsAndHubUI() {
+            const perms = getCurrentPermissions();
+
+            if (!perms.authenticated) {
+                if (els.appShell) els.appShell.classList.add('hidden');
+                if (els.btnCloseAuthModal) els.btnCloseAuthModal.classList.add('hidden');
+                if (els.accessManagerBox) els.accessManagerBox.classList.add('hidden');
+                if (els.authModal) els.authModal.classList.remove('hidden');
+                return;
+            }
+
+            if (els.appShell) els.appShell.classList.remove('hidden');
+            if (els.btnCloseAuthModal) els.btnCloseAuthModal.classList.remove('hidden');
+
+            if (!perms.hubs.includes(activeHubId)) {
+                activeHubId = perms.hubs[0] || 'hub-1';
+            }
+            if (els.currentUserBadge) {
+                els.currentUserBadge.textContent = `${perms.email.split('@')[0]} (${perms.role})`;
+            }
+            if (els.btnExport) els.btnExport.disabled = !perms.canExport;
+            if (els.btnOpenDailyLog) {
+                els.btnOpenDailyLog.disabled = !perms.canViewHistory;
+                els.btnOpenDailyLog.classList.toggle('opacity-50', !perms.canViewHistory);
+            }
+            if (els.btnClearAllLogs) {
+                els.btnClearAllLogs.classList.toggle('hidden', !perms.canDeleteHistory || getDailyLogs().length === 0);
+            }
+            if (els.hubTabsBar) {
+                els.hubTabsBar.innerHTML = HUBS.map(h => {
+                    const allowed = perms.hubs.includes(h.id);
+                    const isActive = activeHubId === h.id;
+                    return `<button type="button" data-hub-id="${h.id}" ${allowed ? '' : 'disabled'} class="hub-tab-btn px-3 py-1 rounded-lg text-[11px] font-extrabold whitespace-nowrap transition flex items-center gap-1.5 ${isActive ? 'bg-[#FF5A00] text-white shadow-xs' : allowed ? 'bg-white/10 hover:bg-white/20 text-orange-50' : 'bg-white/5 text-white/35 cursor-not-allowed'}">
+                        <i class="fa-solid ${allowed ? 'fa-warehouse' : 'fa-lock'} text-[10px]"></i>
+                        <span>${h.name}</span>
+                    </button>`;
+                }).join('');
+                els.hubTabsBar.querySelectorAll('.hub-tab-btn').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const nextHub = btn.getAttribute('data-hub-id');
+                        if (!nextHub || !perms.hubs.includes(nextHub)) return;
+                        activeHubId = nextHub;
+                        try { localStorage.setItem(ACTIVE_HUB_KEY, activeHubId); } catch (e) {}
+                        state.hasComparedOnce = false;
+                        state.activeDateFilter = '';
+                        if (els.resultsSection) els.resultsSection.classList.add('hidden');
+                        renderDailyLogs();
+                        applyPermissionsAndHubUI();
+                        checkCompareReady();
+                        showToast(`Switched to ${HUBS.find(x => x.id === activeHubId)?.name || activeHubId}`, 'info');
+                    });
+                });
+            }
+            checkCompareReady();
+        }
+
+        function renderAccessManager() {
+            const perms = getCurrentPermissions();
+            if (els.accessManagerBox) els.accessManagerBox.classList.toggle('hidden', !perms.canManage);
+            if (els.ruleHubsCheckboxes) {
+                els.ruleHubsCheckboxes.innerHTML = HUBS.map(h => `<label class="inline-flex items-center gap-1 px-2 py-1 rounded-md bg-slate-100 cursor-pointer font-bold">
+                    <input type="checkbox" class="rule-hub-cb accent-[#FF5A00]" value="${h.id}" checked>
+                    <span>${h.name}</span>
+                </label>`).join('');
+            }
+            if (els.accessRulesList) {
+                const rules = getAccessRules();
+                els.accessRulesList.innerHTML = Object.entries(rules).map(([email, r]) => {
+                    const isMainAdmin = email === ADMIN_EMAIL;
+                    const histFlags = [
+                        (isMainAdmin || r.role === 'admin' || r.canViewHistory) ? 'View' : null,
+                        (isMainAdmin || r.role === 'admin' || r.canExportHistory) ? 'Export' : null,
+                        (isMainAdmin || r.role === 'admin' || r.canDeleteHistory) ? 'Delete' : null
+                    ].filter(Boolean).join('/');
+                    return `<div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-lg bg-slate-50 border border-slate-200">
+                        <div class="truncate">
+                            <span class="font-bold text-slate-800">${escapeHtml(email)}</span>
+                            <span class="text-[10px] text-[#FF5A00] font-extrabold uppercase">${escapeHtml(r.role)}</span>
+                            <span class="text-[10px] text-slate-500">· History: ${histFlags || 'None'}</span>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <span class="text-[10px] text-slate-500">${(r.hubs || []).length} hubs</span>
+                            ${!isMainAdmin ? `<button type="button" data-remove-rule="${escapeHtml(email)}" class="text-rose-500 hover:text-rose-700 text-[11px] font-bold px-1" title="Remove">×</button>` : ''}
+                        </div>
+                    </div>`;
+                }).join('');
+                els.accessRulesList.querySelectorAll('[data-remove-rule]').forEach(btn => {
+                    btn.addEventListener('click', () => {
+                        const target = btn.getAttribute('data-remove-rule');
+                        if (!target || target === ADMIN_EMAIL) return;
+                        const rules = getAccessRules();
+                        delete rules[target];
+                        saveAccessRules(rules);
+                        renderAccessManager();
+                        showToast(`Removed ${target}`, 'info');
+                    });
+                });
+            }
+        }
+
+        if (els.btnOpenAccessModal && els.authModal) {
+            els.btnOpenAccessModal.addEventListener('click', () => {
+                if (els.authEmailInput) els.authEmailInput.value = getCurrentUserEmail();
+                renderAccessManager();
+                els.authModal.classList.remove('hidden');
+            });
+        }
+        if (els.btnCloseAuthModal && els.authModal) {
+            els.btnCloseAuthModal.addEventListener('click', () => {
+                if (!getCurrentPermissions().authenticated) return;
+                els.authModal.classList.add('hidden');
+            });
+        }
+        if (els.btnEmailSignIn) {
+            els.btnEmailSignIn.addEventListener('click', () => {
+                const email = (els.authEmailInput?.value || '').trim().toLowerCase();
+                if (!email || !email.includes('@')) {
+                    showToast('Enter a valid email address', 'warning');
+                    return;
+                }
+                try { localStorage.setItem(AUTH_SESSION_KEY, email); } catch (e) {}
+                applyPermissionsAndHubUI();
+                renderDailyLogs();
+                renderAccessManager();
+                if (els.authModal) els.authModal.classList.add('hidden');
+                showToast(`Signed in as ${email}`, 'success');
+            });
+        }
+        if (els.btnEmailSignOut) {
+            els.btnEmailSignOut.addEventListener('click', () => {
+                try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) {}
+                if (els.authEmailInput) els.authEmailInput.value = '';
+                applyPermissionsAndHubUI();
+                showToast('Signed out', 'info');
+            });
+        }
+        if (els.btnSaveAccessRule) {
+            els.btnSaveAccessRule.addEventListener('click', () => {
+                const email = (els.ruleEmailInput?.value || '').trim().toLowerCase();
+                if (!email || !email.includes('@')) {
+                    showToast('Enter a valid user email', 'warning');
+                    return;
+                }
+                const role = els.ruleRoleSelect?.value || 'viewer';
+                const checkedHubs = Array.from(document.querySelectorAll('.rule-hub-cb:checked')).map(cb => cb.value);
+                const rules = getAccessRules();
+                rules[email] = {
+                    role,
+                    hubs: role === 'admin' ? HUBS.map(h => h.id) : (checkedHubs.length ? checkedHubs : ['hub-1']),
+                    canViewHistory: role === 'admin' ? true : Boolean(els.permViewHistory?.checked),
+                    canExportHistory: role === 'admin' ? true : Boolean(els.permExportHistory?.checked),
+                    canDeleteHistory: role === 'admin' ? true : Boolean(els.permDeleteHistory?.checked)
+                };
+                saveAccessRules(rules);
+                renderAccessManager();
+                showToast(`Saved access for ${email}`, 'success');
+            });
+        }
+
+        function getDailyLogKey() {
+            return `riders_gear_sync_daily_log_${activeHubId}`;
+        }
 
         function getDailyLogs() {
             try {
-                const raw = localStorage.getItem(DAILY_LOG_KEY);
+                const raw = localStorage.getItem(getDailyLogKey());
                 return raw ? JSON.parse(raw) : [];
             } catch (err) {
                 return [];
@@ -947,65 +1308,32 @@
 
         function saveDailyLogs(logs) {
             try {
-                localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(logs));
+                localStorage.setItem(getDailyLogKey(), JSON.stringify(logs));
             } catch (err) {
                 console.warn('localStorage quota reached, trimming older logs...');
                 if (logs.length > 1) {
                     saveDailyLogs(logs.slice(0, logs.length - 1));
-                } else if (logs.length === 1) {
-                    const e = logs[0];
-                    const trimList = (arr, max) => (arr || []).slice(0, max);
-                    const trimmed = [{
-                        id: e.id,
-                        date: e.date,
-                        time: e.time,
-                        matchRate: e.matchRate,
-                        matched: e.matched,
-                        mismatch: e.mismatch,
-                        missing: e.missing,
-                        extra: e.extra,
-                        duplicates: e.duplicates,
-                        dateNotice: e.dateNotice || null,
-                        equipmentBreakdown: e.equipmentBreakdown || [],
-                        results: e.results ? {
-                            mismatch: trimList(e.results.mismatch, 500),
-                            missing: trimList(e.results.missing, 500),
-                            extra: trimList(e.results.extra, 500),
-                            matched: trimList(e.results.matched, 1000),
-                            duplicates: trimList(e.results.duplicates, 500)
-                        } : null
-                    }];
-                    try {
-                        localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(trimmed));
-                    } catch (e2) {
-                        const compact = [{
-                            id: e.id,
-                            date: e.date,
-                            time: e.time,
-                            matchRate: e.matchRate,
-                            matched: e.matched,
-                            mismatch: e.mismatch,
-                            missing: e.missing,
-                            extra: e.extra,
-                            duplicates: e.duplicates,
-                            dateNotice: e.dateNotice || null,
-                            equipmentBreakdown: e.equipmentBreakdown || []
-                        }];
-                        try {
-                            localStorage.setItem(DAILY_LOG_KEY, JSON.stringify(compact));
-                        } catch (e3) {
-                            console.warn('Unable to save daily logs:', e3);
-                        }
-                    }
                 }
             }
         }
 
         function addDailyLogEntry(entry) {
-            const compactEntry = {
-                id: entry.id,
+            const incomingResults = entry.results ? {
+                mismatch: entry.results.mismatch || [],
+                missing: entry.results.missing || [],
+                extra: entry.results.extra || [],
+                matched: entry.results.matched || [],
+                duplicates: entry.results.duplicates || []
+            } : null;
+
+            const logs = getDailyLogs();
+            const existingIdx = logs.findIndex(item => String(item.date || '').trim() === String(entry.date || '').trim());
+
+            const latestEntry = {
+                id: existingIdx !== -1 ? logs[existingIdx].id : entry.id,
                 date: entry.date,
                 time: entry.time,
+                runsCount: 1,
                 matchRate: entry.matchRate,
                 matched: entry.matched,
                 mismatch: entry.mismatch,
@@ -1014,17 +1342,15 @@
                 duplicates: entry.duplicates,
                 dateNotice: entry.dateNotice || null,
                 equipmentBreakdown: entry.equipmentBreakdown || [],
-                results: entry.results ? {
-                    mismatch: entry.results.mismatch || [],
-                    missing: entry.results.missing || [],
-                    extra: entry.results.extra || [],
-                    matched: entry.results.matched || [],
-                    duplicates: entry.results.duplicates || []
-                } : null
+                results: incomingResults
             };
-            const logs = getDailyLogs();
-            logs.unshift(compactEntry);
-            saveDailyLogs(logs.slice(0, 15));
+
+            if (existingIdx !== -1) {
+                logs.splice(existingIdx, 1);
+            }
+            logs.unshift(latestEntry);
+
+            saveDailyLogs(logs);
             renderDailyLogs();
         }
 
@@ -1132,6 +1458,11 @@
         };
 
         window.openDailyLogEntry = function(id) {
+            const perms = getCurrentPermissions();
+            if (!perms.canViewHistory) {
+                showToast('History access denied for this email', 'warning');
+                return;
+            }
             const entry = getDailyLogs().find(item => item.id === id);
             if (!entry) return;
             const isAr = document.documentElement.lang === 'ar';
@@ -1616,10 +1947,11 @@
                                     <i class="fa-solid fa-copy"></i>
                                     <span dir="${isAr ? 'rtl' : 'ltr'}">${isAr ? 'نسخ الـ IDs' : 'Copy IDs'}</span>
                                 </button>` : ''}
+                                ${perms.canExportHistory ? `
                                 <button id="btnHistoryExportExcel" type="button" class="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
                                     <i class="fa-solid fa-file-arrow-down"></i>
                                     <span dir="${isAr ? 'rtl' : 'ltr'}">${isAr ? 'تصدير Excel' : 'Export Excel'}</span>
-                                </button>
+                                </button>` : ''}
                             </div>
                         </div>
                         ${issuesHtml}
@@ -1874,6 +2206,10 @@
                 const btnHistoryExportExcel = document.getElementById('btnHistoryExportExcel');
                 if (btnHistoryExportExcel) {
                     btnHistoryExportExcel.addEventListener('click', () => {
+                        if (!getCurrentPermissions().canExportHistory) {
+                            showToast('History export denied for this email', 'warning');
+                            return;
+                        }
                         const isArExport = document.documentElement.lang === 'ar';
                         const wb = XLSX.utils.book_new();
                         const reportDate = entry.date || (isArExport ? 'تقرير_السجل' : 'History_Report');
@@ -1953,6 +2289,11 @@
         };
 
         window.deleteDailyLogEntry = function(id) {
+            const perms = getCurrentPermissions();
+            if (!perms.canDeleteHistory) {
+                showToast('Delete history permission denied', 'warning');
+                return;
+            }
             const isAr = document.documentElement.lang === 'ar';
             const logs = getDailyLogs().filter(item => item.id !== id);
             saveDailyLogs(logs);
@@ -1962,6 +2303,7 @@
 
         function renderDailyLogs() {
             if (!els.dailyLogList) return;
+            const perms = getCurrentPermissions();
             const isAr = document.documentElement.lang === 'ar';
             const logs = getDailyLogs();
 
@@ -1969,11 +2311,17 @@
             if (els.dailyLogList) els.dailyLogList.classList.remove('hidden');
 
             if (els.headerLogCount) {
-                els.headerLogCount.textContent = logs.length;
+                els.headerLogCount.textContent = perms.canViewHistory ? logs.length : '—';
             }
 
             if (els.btnClearAllLogs) {
-                els.btnClearAllLogs.classList.toggle('hidden', logs.length === 0);
+                els.btnClearAllLogs.classList.toggle('hidden', !perms.canDeleteHistory || logs.length === 0);
+            }
+
+            if (!perms.canViewHistory) {
+                if (els.historyChartCard) els.historyChartCard.classList.add('hidden');
+                els.dailyLogList.innerHTML = `<p class="text-xs text-rose-600 font-bold text-center py-6">${isAr ? 'ليس لديك صلاحية عرض السجل لهذا الإيميل.' : 'You do not have permission to view history for this email.'}</p>`;
+                return;
             }
 
             renderHistoryChart(logs);
@@ -1992,7 +2340,7 @@
 
                 return `
                     <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-50 border border-slate-200 transition text-xs">
-                        <div class="flex items-center gap-2.5">
+                        <div class="flex items-center gap-2.5 flex-wrap">
                             <span class="px-2 py-0.5 rounded-md font-extrabold ${rateColor}">${entry.matchRate}%</span>
                             <span class="font-bold text-slate-800">${escapeHtml(entry.date)}</span>
                             <span class="text-slate-400">${escapeHtml(entry.time)}</span>
@@ -2006,9 +2354,10 @@
                                 <i class="fa-solid fa-folder-open text-[11px]"></i>
                                 ${isAr ? 'عرض' : 'View'}
                             </button>
+                            ${perms.canDeleteHistory ? `
                             <button type="button" onclick="event.stopPropagation(); deleteDailyLogEntry('${entry.id}')" title="${isAr ? 'حذف هذا اليوم' : 'Delete this day'}" class="w-7 h-7 rounded-lg bg-white hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 transition flex items-center justify-center">
                                 <i class="fa-solid fa-trash text-[11px]"></i>
-                            </button>
+                            </button>` : ''}
                         </div>
                     </div>
                 `;
@@ -2106,8 +2455,6 @@
                 }
             });
         }
-
-        renderDailyLogs();
 
         // Load data from a workbook sheet into state
         function loadSheetData(wb, sheetName, side) {
@@ -2314,7 +2661,9 @@
         }
 
         function checkCompareReady() {
-            const ready = state.appData.length > 0
+            const perms = getCurrentPermissions();
+            const ready = perms.canCompare
+                && state.appData.length > 0
                 && state.dashData.length > 0
                 && els.appKeyCol.value
                 && els.dashKeyCol.value
@@ -2505,8 +2854,12 @@
         if (els.appDateCol) els.appDateCol.addEventListener('change', updateSheetDateBounds);
         if (els.dashDateCol) els.dashDateCol.addEventListener('change', updateSheetDateBounds);
 
-        // Core Dual Reconciliation Logic (1-to-1 Matching for ID + Equipment + Qty)
+        // Core Dual Reconciliation Logic
         function runComparison() {
+            if (!getCurrentPermissions().canCompare) {
+                showToast('Compare permission denied for this email', 'warning');
+                return;
+            }
             const appKey = els.appKeyCol.value;
             const dashKey = els.dashKeyCol.value;
             const appEquip = els.appEquipCol.value;
@@ -3806,6 +4159,10 @@
 
         if (els.btnExport) {
             els.btnExport.addEventListener('click', () => {
+                if (!getCurrentPermissions().canExport) {
+                    showToast('Export permission denied for this email', 'warning');
+                    return;
+                }
                 exportReportWorkbook({ dayFilter: '' });
             });
         }
@@ -3901,6 +4258,10 @@
 
         if (els.btnOpenDailyLog && els.dailyLogSection && els.mainView) {
             els.btnOpenDailyLog.addEventListener('click', () => {
+                if (!getCurrentPermissions().canViewHistory) {
+                    showToast('History access denied for this email', 'warning');
+                    return;
+                }
                 els.mainView.classList.add('hidden');
                 els.dailyLogSection.classList.remove('hidden');
                 renderDailyLogs();
@@ -3924,6 +4285,10 @@
 
         if (els.btnClearAllLogs) {
             els.btnClearAllLogs.addEventListener('click', () => {
+                if (!getCurrentPermissions().canDeleteHistory) {
+                    showToast('Delete history permission denied', 'warning');
+                    return;
+                }
                 const isAr = document.documentElement.lang === 'ar';
                 saveDailyLogs([]);
                 renderDailyLogs();
@@ -4161,6 +4526,8 @@
             }
         })();
         applyLanguage(savedLang);
+        applyPermissionsAndHubUI();
+        renderDailyLogs();
     </script>
 </body>
 </html>
