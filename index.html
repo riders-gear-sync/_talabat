@@ -795,8 +795,8 @@
                 <label for="gasOtpInput" class="block text-xs font-extrabold text-slate-700">6-Digit OTP Code</label>
                 <input id="gasOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full px-4 py-2.5 text-center tracking-[0.35em] text-lg font-mono font-extrabold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
                 <div class="flex items-center gap-2">
-                    <button id="btnGasVerifyOtp" type="button" class="flex-1 py-3 bg-[#1A0C08] hover:bg-[#2E1610] text-white font-extrabold text-sm rounded-xl transition">
-                        Verify &amp; Enter
+                    <button id="btnGasVerifyOtp" type="button" class="flex-1 py-3 bg-[#1A0C08] hover:bg-[#2E1610] text-white font-extrabold text-sm rounded-xl transition flex items-center justify-center gap-2">
+                        <span>Verify &amp; Enter</span>
                     </button>
                     <button id="btnGasBackEmail" type="button" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
                         Change
@@ -4492,6 +4492,24 @@
             }
         }
 
+        function setButtonLoading(btn, isLoading, loadingText, defaultHtml) {
+            if (!btn) return;
+            if (isLoading) {
+                if (!btn.dataset.defaultHtml) {
+                    btn.dataset.defaultHtml = defaultHtml || btn.innerHTML;
+                }
+                btn.disabled = true;
+                btn.classList.add('opacity-75', 'cursor-wait');
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> <span>${escapeHtml(loadingText)}</span>`;
+            } else {
+                btn.disabled = false;
+                btn.classList.remove('opacity-75', 'cursor-wait');
+                if (btn.dataset.defaultHtml) {
+                    btn.innerHTML = btn.dataset.defaultHtml;
+                }
+            }
+        }
+
         function applyGasPermissionsToUI() {
             const gate = document.getElementById('gasAuthGate');
             const badge = document.getElementById('headerUserBadge');
@@ -4649,11 +4667,15 @@
                     return;
                 }
                 setGasAuthError('');
-                btnGasSendOtp.disabled = true;
+                setButtonLoading(btnGasSendOtp, true, 'Sending code...');
                 const res = await callGasJsonp({ action: 'request_otp', email });
-                btnGasSendOtp.disabled = false;
+                setButtonLoading(btnGasSendOtp, false);
                 if (!res || !res.ok) {
-                    setGasAuthError((res && res.error) || 'This email is not authorized.');
+                    const rawErr = String((res && res.error) || '').toLowerCase();
+                    const friendlyErr = (rawErr.includes('not found') || rawErr.includes('disabled') || rawErr.includes('user access'))
+                        ? 'Your email does not have access. Please contact the admin.'
+                        : ((res && res.error) || 'Your email does not have access. Please contact the admin.');
+                    setGasAuthError(friendlyErr);
                     return;
                 }
                 const lbl = document.getElementById('gasOtpEmailLabel');
@@ -4673,14 +4695,14 @@
                     return;
                 }
                 setGasAuthError('');
-                btnGasVerifyOtp.disabled = true;
+                setButtonLoading(btnGasVerifyOtp, true, 'Verifying...');
                 const res = await callGasJsonp({
                     action: 'verify_otp',
                     email,
                     otp,
                     deviceId: getOrCreateDeviceId()
                 });
-                btnGasVerifyOtp.disabled = false;
+                setButtonLoading(btnGasVerifyOtp, false);
                 if (!res || !res.ok || !res.user) {
                     setGasAuthError((res && res.error) || 'Invalid verification code.');
                     return;
@@ -4707,6 +4729,7 @@
         if (btnGasSignOut) {
             btnGasSignOut.addEventListener('click', async () => {
                 const saved = loadGasSession();
+                setButtonLoading(btnGasSignOut, true, 'Signing out...');
                 if (saved) {
                     await callGasJsonp({
                         action: 'logout_session',
@@ -4718,6 +4741,7 @@
                 saveGasSession(null);
                 document.getElementById('gasStepOtp').classList.add('hidden');
                 document.getElementById('gasStepEmail').classList.remove('hidden');
+                setButtonLoading(btnGasSignOut, false);
                 applyGasPermissionsToUI();
                 showToast('Signed out', 'info');
             });
