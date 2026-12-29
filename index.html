@@ -965,6 +965,7 @@
                         missing: e.missing,
                         extra: e.extra,
                         duplicates: e.duplicates,
+                        dateNotice: e.dateNotice || null,
                         equipmentBreakdown: e.equipmentBreakdown || [],
                         results: e.results ? {
                             mismatch: trimList(e.results.mismatch, 500),
@@ -987,6 +988,7 @@
                             missing: e.missing,
                             extra: e.extra,
                             duplicates: e.duplicates,
+                            dateNotice: e.dateNotice || null,
                             equipmentBreakdown: e.equipmentBreakdown || []
                         }];
                         try {
@@ -1010,6 +1012,7 @@
                 missing: entry.missing,
                 extra: entry.extra,
                 duplicates: entry.duplicates,
+                dateNotice: entry.dateNotice || null,
                 equipmentBreakdown: entry.equipmentBreakdown || [],
                 results: entry.results ? {
                     mismatch: entry.results.mismatch || [],
@@ -1023,6 +1026,97 @@
             logs.unshift(compactEntry);
             saveDailyLogs(logs.slice(0, 15));
             renderDailyLogs();
+        }
+
+        function buildDateNoticeViewModel(notice, isAr) {
+            if (!notice) return null;
+            const sep = isAr ? '، ' : ', ';
+            const formatDaysLabel = (daysArr = []) => {
+                if (!daysArr.length) return isAr ? 'لا يوجد' : 'None';
+                if (daysArr.length === 1) return isAr ? `${daysArr[0]} فقط` : `${daysArr[0]} only`;
+                return daysArr.join(sep);
+            };
+
+            const commonArr = notice.commonInRange || [];
+            const commonText = commonArr.length === 0
+                ? (isAr ? 'لا توجد أيام مشتركة' : 'No common dates')
+                : commonArr.length === 1
+                    ? (isAr ? `حتى ${formatYMDtoDMY(commonArr[0])}` : `Only ${formatYMDtoDMY(commonArr[0])}`)
+                    : `${formatYMDtoDMY(commonArr[0])} ← ${formatYMDtoDMY(commonArr[commonArr.length - 1])}`;
+
+            const lines = [
+                {
+                    text: isAr
+                        ? `شيت الأبلكيشن: ${formatDaysLabel(notice.appInRange)}`
+                        : `App Sheet: ${formatDaysLabel(notice.appInRange)}`,
+                    cls: 'text-orange-50/95'
+                },
+                {
+                    text: isAr
+                        ? `شيت الداشبورد: ${formatDaysLabel(notice.dashInRange)}`
+                        : `Dashboard Sheet: ${formatDaysLabel(notice.dashInRange)}`,
+                    cls: 'text-orange-50/95'
+                }
+            ];
+
+            if ((notice.missingInDash || []).length > 0) {
+                lines.push({
+                    text: isAr
+                        ? `يوم ${notice.missingInDash.join(sep)} غير موجود في شيت الداشبورد — تم عرض بيانات الأبلكيشن كـ (ناقص في الداشبورد).`
+                        : `Date ${notice.missingInDash.join(sep)} is not in Dashboard Sheet — App rows shown as Missing in Dashboard.`,
+                    cls: 'text-rose-300 font-bold'
+                });
+            }
+            if ((notice.missingInApp || []).length > 0) {
+                lines.push({
+                    text: isAr
+                        ? `يوم ${notice.missingInApp.join(sep)} غير موجود في شيت الأبلكيشن — تم عرض بيانات الداشبورد كـ (زيادة في الداشبورد).`
+                        : `Date ${notice.missingInApp.join(sep)} is not in App Sheet — Dashboard rows shown as Extra in Dashboard.`,
+                    cls: 'text-rose-300 font-bold'
+                });
+            }
+            if ((notice.missingInBoth || []).length > 0) {
+                lines.push({
+                    text: isAr
+                        ? `لا توجد بيانات في الشيتين: ${notice.missingInBoth.join(sep)}`
+                        : `No data in both sheets: ${notice.missingInBoth.join(sep)}`,
+                    cls: 'text-amber-300 font-semibold'
+                });
+            }
+            if (notice.partialSheet === 'app') {
+                lines.push({
+                    text: isAr
+                        ? `المتاح للمقارنة: بيانات شيت الداشبورد فقط ليوم ${notice.partialLabel || notice.selectedDate}`
+                        : `Available: Dashboard Sheet rows only for ${notice.partialLabel || notice.selectedDate}`,
+                    cls: 'text-[#B8FF2C] font-bold'
+                });
+            } else if (notice.partialSheet === 'dash') {
+                lines.push({
+                    text: isAr
+                        ? `المتاح للمقارنة: بيانات شيت الأبلكيشن فقط ليوم ${notice.partialLabel || notice.selectedDate}`
+                        : `Available: App Sheet rows only for ${notice.partialLabel || notice.selectedDate}`,
+                    cls: 'text-[#B8FF2C] font-bold'
+                });
+            } else {
+                lines.push({
+                    text: isAr ? `المتاح معاً: ${commonText}` : `Available together: ${commonText}`,
+                    cls: 'text-[#B8FF2C] font-bold'
+                });
+            }
+
+            const summary = notice.partialSheet === 'app'
+                ? (isAr
+                    ? `ملاحظة: يوم ${notice.partialLabel || notice.selectedDate} غير موجود في شيت الأبلكيشن — تم إكمال المقارنة.`
+                    : `Notice: ${notice.partialLabel || notice.selectedDate} is missing in App Sheet — comparison completed.`)
+                : notice.partialSheet === 'dash'
+                    ? (isAr
+                        ? `ملاحظة: يوم ${notice.partialLabel || notice.selectedDate} غير موجود في شيت الداشبورد — تم إكمال المقارنة.`
+                        : `Notice: ${notice.partialLabel || notice.selectedDate} is missing in Dashboard Sheet — comparison completed.`)
+                    : (isAr
+                        ? `ملاحظة: توجد أيام ناقصة في الفترة ${notice.selectedDate} — تم إكمال المقارنة.`
+                        : `Notice: Missing dates in ${notice.selectedDate} — comparison completed.`);
+
+            return { summary, lines };
         }
 
         window.copySingleId = async function(id) {
@@ -1058,6 +1152,24 @@
                 els.historyDetailRateBadge.textContent = `${entry.matchRate}%`;
                 els.historyDetailRateBadge.className = `px-3 py-1 rounded-full text-sm font-extrabold ${rateColor}`;
             }
+
+            const noticeModel = buildDateNoticeViewModel(entry.dateNotice, isAr);
+            const historyNoticeBannerHtml = noticeModel ? `
+                <div class="rounded-2xl px-4 py-3 bg-[#2B0C0A] border border-[#5A1D18] text-white shadow-md text-xs sm:text-sm">
+                    <div class="flex flex-wrap items-center justify-between gap-2">
+                        <div ${isAr ? 'dir="rtl"' : 'dir="ltr"'} class="flex items-center gap-2.5 font-semibold min-w-0">
+                            <i class="fa-solid fa-circle-info text-[#B8FF2C] text-base shrink-0"></i>
+                            <span class="leading-relaxed">${escapeHtml(noticeModel.summary)}</span>
+                        </div>
+                        <button id="btnToggleHistoryNoticeDetails" type="button" class="px-3 py-1 rounded-lg bg-[#3D1411] hover:bg-[#4E1B17] text-[#B8FF2C] border border-[#732822] font-bold text-[11px] transition flex items-center gap-1.5 shrink-0">
+                            <span id="btnToggleHistoryNoticeDetailsLabel">${isAr ? 'عرض التفاصيل' : 'Show details'}</span>
+                            <i id="btnToggleHistoryNoticeDetailsIcon" class="fa-solid fa-chevron-down text-[10px]"></i>
+                        </button>
+                    </div>
+                    <div id="historyNoticeDetails" ${isAr ? 'dir="rtl"' : 'dir="ltr"'} class="hidden mt-3 pt-2.5 border-t border-[#5A1D18] space-y-1 text-xs font-medium text-orange-50/95">
+                        ${noticeModel.lines.map(l => `<div class="${l.cls}">${escapeHtml(l.text)}</div>`).join('')}
+                    </div>
+                </div>` : '';
 
             const breakdown = entry.equipmentBreakdown || [];
             const duplicatesList = (entry.results && entry.results.duplicates) ? entry.results.duplicates : [];
@@ -1388,6 +1500,7 @@
 
             if (els.historyDetailBody) {
                 els.historyDetailBody.innerHTML = `
+                    ${historyNoticeBannerHtml}
                     ${statusBannerHtml}
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
                         <div class="bg-white rounded-2xl border-2 border-emerald-200 border-t-4 border-t-emerald-500 p-5 shadow-sm">
@@ -1515,6 +1628,19 @@
                         </div>
                     </div>
                 `;
+
+                const btnToggleHistoryNoticeDetails = document.getElementById('btnToggleHistoryNoticeDetails');
+                const historyNoticeDetails = document.getElementById('historyNoticeDetails');
+                if (btnToggleHistoryNoticeDetails && historyNoticeDetails) {
+                    btnToggleHistoryNoticeDetails.addEventListener('click', () => {
+                        const willOpen = historyNoticeDetails.classList.contains('hidden');
+                        historyNoticeDetails.classList.toggle('hidden', !willOpen);
+                        const lbl = document.getElementById('btnToggleHistoryNoticeDetailsLabel');
+                        const ico = document.getElementById('btnToggleHistoryNoticeDetailsIcon');
+                        if (lbl) lbl.textContent = willOpen ? (isAr ? 'إخفاء التفاصيل' : 'Hide details') : (isAr ? 'عرض التفاصيل' : 'Show details');
+                        if (ico) ico.className = willOpen ? 'fa-solid fa-chevron-up text-[10px]' : 'fa-solid fa-chevron-down text-[10px]';
+                    });
+                }
 
                 const btnToggleHistoryStatusDetails = document.getElementById('btnToggleHistoryStatusDetails');
                 const historyStatusBannerDetails = document.getElementById('historyStatusBannerDetails');
@@ -2489,22 +2615,44 @@
                         : `No rows found for ${selectedDate} in BOTH App Sheet & Dashboard Sheet!`);
                     return;
                 }
+
+                const singleRangeDay = (fromYMD && toYMD && fromYMD === toYMD) ? formatYMDtoDMY(fromYMD) : '';
+
                 if (activeAppData.length === 0) {
                     const dashNote = getMissingDaysNote(dashSetErr, isAr ? 'شيت الداشبورد' : 'Dashboard Sheet');
-                    showDateError(isAr
-                        ? `لا توجد صفوف للفترة ${selectedDate} في شيت الأبلكيشن!${dashNote}`
-                        : `No rows found for ${selectedDate} in App Sheet!${dashNote}`);
-                    return;
-                }
-                if (activeDashData.length === 0) {
+                    const missingAppLabel = singleRangeDay || selectedDate;
+                    state.dateNotice = {
+                        selectedDate,
+                        appInRange: [],
+                        dashInRange: rangeDaysErr.length > 0
+                            ? rangeDaysErr.filter(d => dashSetErr.has(d)).map(formatYMDtoDMY)
+                            : allDashDatesErr.map(formatYMDtoDMY),
+                        missingInDash: [],
+                        missingInApp: [missingAppLabel],
+                        missingInBoth: [],
+                        commonInRange: [],
+                        partialSheet: 'app',
+                        partialLabel: missingAppLabel,
+                        extraNote: dashNote
+                    };
+                } else if (activeDashData.length === 0) {
                     const appNote = getMissingDaysNote(appSetErr, isAr ? 'شيت الأبلكيشن' : 'App Sheet');
-                    showDateError(isAr
-                        ? `لا توجد صفوف للفترة ${selectedDate} في شيت الداشبورد!${appNote}`
-                        : `No rows found for ${selectedDate} in Dashboard Sheet!${appNote}`);
-                    return;
-                }
-
-                if (rangeDaysErr.length > 0) {
+                    const missingDashLabel = singleRangeDay || selectedDate;
+                    state.dateNotice = {
+                        selectedDate,
+                        appInRange: rangeDaysErr.length > 0
+                            ? rangeDaysErr.filter(d => appSetErr.has(d)).map(formatYMDtoDMY)
+                            : allAppDatesErr.map(formatYMDtoDMY),
+                        dashInRange: [],
+                        missingInDash: [missingDashLabel],
+                        missingInApp: [],
+                        missingInBoth: [],
+                        commonInRange: [],
+                        partialSheet: 'dash',
+                        partialLabel: missingDashLabel,
+                        extraNote: appNote
+                    };
+                } else if (rangeDaysErr.length > 0) {
                     const appInRange = rangeDaysErr.filter(d => appSetErr.has(d)).map(formatYMDtoDMY);
                     const dashInRange = rangeDaysErr.filter(d => dashSetErr.has(d)).map(formatYMDtoDMY);
                     const missingInDashErr = rangeDaysErr
@@ -2716,6 +2864,7 @@
                 missing: missing.length,
                 extra: extra.length,
                 duplicates: duplicates.length,
+                dateNotice: state.dateNotice,
                 equipmentBreakdown,
                 results: state.results
             });
@@ -3210,86 +3359,25 @@
                 return;
             }
             const isAr = document.documentElement.lang === 'ar';
-            const sep = isAr ? '، ' : ', ';
-            const formatDaysLabel = (daysArr = []) => {
-                if (!daysArr.length) return isAr ? 'لا يوجد' : 'None';
-                if (daysArr.length === 1) return isAr ? `${daysArr[0]} فقط` : `${daysArr[0]} only`;
-                return daysArr.join(sep);
-            };
+            const model = buildDateNoticeViewModel(notice, isAr);
 
-            const commonArr = notice.commonInRange || [];
-            const commonText = commonArr.length === 0
-                ? (isAr ? 'لا توجد أيام مشتركة' : 'No common dates')
-                : commonArr.length === 1
-                    ? (isAr ? `حتى ${formatYMDtoDMY(commonArr[0])}` : `Only ${formatYMDtoDMY(commonArr[0])}`)
-                    : `${formatYMDtoDMY(commonArr[0])} ← ${formatYMDtoDMY(commonArr[commonArr.length - 1])}`;
-
-            const lines = [
-                {
-                    text: isAr
-                        ? `شيت الأبلكيشن: ${formatDaysLabel(notice.appInRange)}`
-                        : `App Sheet: ${formatDaysLabel(notice.appInRange)}`,
-                    cls: 'text-orange-50/95'
-                },
-                {
-                    text: isAr
-                        ? `شيت الداشبورد: ${formatDaysLabel(notice.dashInRange)}`
-                        : `Dashboard Sheet: ${formatDaysLabel(notice.dashInRange)}`,
-                    cls: 'text-orange-50/95'
-                }
-            ];
-
-            if ((notice.missingInDash || []).length > 0) {
-                lines.push({
-                    text: isAr
-                        ? `ناقص في الداشبورد: ${notice.missingInDash.join(sep)}`
-                        : `Missing in Dashboard: ${notice.missingInDash.join(sep)}`,
-                    cls: 'text-rose-300 font-bold'
-                });
-            }
-            if ((notice.missingInApp || []).length > 0) {
-                lines.push({
-                    text: isAr
-                        ? `ناقص في الأبلكيشن: ${notice.missingInApp.join(sep)}`
-                        : `Missing in App: ${notice.missingInApp.join(sep)}`,
-                    cls: 'text-rose-300 font-bold'
-                });
-            }
-            if ((notice.missingInBoth || []).length > 0) {
-                lines.push({
-                    text: isAr
-                        ? `لا توجد بيانات في الشيتين: ${notice.missingInBoth.join(sep)}`
-                        : `No data in both sheets: ${notice.missingInBoth.join(sep)}`,
-                    cls: 'text-amber-300 font-semibold'
-                });
-            }
-            lines.push({
-                text: isAr ? `المتاح معاً: ${commonText}` : `Available together: ${commonText}`,
-                cls: 'text-[#B8FF2C] font-bold'
-            });
-
-            const summary = isAr
-                ? `ملاحظة: توجد أيام ناقصة في الفترة ${notice.selectedDate} — تم إكمال المقارنة.`
-                : `Notice: Missing dates in ${notice.selectedDate} — comparison completed.`;
-
-            els.singleDayNoticeBanner.dir = 'ltr';
             els.singleDayNoticeText.dir = isAr ? 'rtl' : 'ltr';
-            els.singleDayNoticeText.className = 'text-left';
-            els.singleDayNoticeText.textContent = summary;
+            els.singleDayNoticeText.textContent = model.summary;
 
             if (els.singleDayNoticeDetails) {
                 els.singleDayNoticeDetails.dir = isAr ? 'rtl' : 'ltr';
-                els.singleDayNoticeDetails.innerHTML = lines
-                    .map(line => `<div class="text-left ${escapeHtml(line.cls || '')}">${escapeHtml(line.text || '')}</div>`)
+                els.singleDayNoticeDetails.innerHTML = model.lines
+                    .map(l => `<div class="${l.cls}">${escapeHtml(l.text)}</div>`)
                     .join('');
-                els.singleDayNoticeDetails.classList.add('hidden');
             }
+
             if (els.btnToggleNoticeDetailsLabel) {
-                els.btnToggleNoticeDetailsLabel.textContent = isAr ? 'عرض التفاصيل' : 'Show details';
+                const isOpen = els.singleDayNoticeDetails && !els.singleDayNoticeDetails.classList.contains('hidden');
+                els.btnToggleNoticeDetailsLabel.textContent = isOpen
+                    ? (isAr ? 'إخفاء التفاصيل' : 'Hide details')
+                    : (isAr ? 'عرض التفاصيل' : 'Show details');
             }
-            if (els.btnToggleNoticeDetailsIcon) {
-                els.btnToggleNoticeDetailsIcon.className = 'fa-solid fa-chevron-down text-[10px]';
-            }
+
             els.singleDayNoticeBanner.classList.remove('hidden');
         }
 
@@ -3534,7 +3622,6 @@
             const payload = String(text ?? '');
             if (!payload) return false;
 
-            // Try execCommand first inside sandboxed/iframe previews, then Clipboard API
             const textarea = document.createElement('textarea');
             textarea.value = payload;
             textarea.setAttribute('readonly', '');
