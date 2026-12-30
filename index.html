@@ -767,44 +767,46 @@
     </footer>
 
     <!-- Access Gate Modal (Email + OTP via Google Apps Script) -->
-    <div id="gasAuthGate" class="fixed inset-0 z-50 bg-[#1A0C08]/90 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-md bg-white rounded-2xl border border-orange-200 shadow-2xl p-6 space-y-5">
-            <div class="flex items-center gap-3">
-                <span class="w-11 h-11 rounded-xl bg-[#FF5900] text-white flex items-center justify-center text-xl shadow-sm">
-                    <i class="fa-solid fa-shield-halved"></i>
+    <div id="gasAuthGate" class="fixed inset-0 z-50 bg-[#1A0C08]/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
+        <div class="w-full max-w-xl bg-white rounded-3xl border border-orange-200 shadow-2xl p-7 sm:p-9 space-y-6">
+            <div class="flex items-center gap-4">
+                <span class="w-14 h-14 rounded-2xl bg-[#FF5900] text-white flex items-center justify-center shadow-md shrink-0">
+                    <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                        <path d="M30.5 14.5h5.2v12.8h8.6v6.2h-8.6v9.8c0 2.6 1.2 3.9 4 1.6.9-.4 1.8-.9 2.6-1.5v6.2c-1.8.9-3.9 1.4-6.4 1.4-6.8 0-10.6-3.8-10.6-10.4V33.5h-5v-6.2h5V14.5z" fill="#FFFFFF"/>
+                    </svg>
                 </span>
                 <div>
-                    <h2 class="text-lg font-extrabold text-[#23120B]">Riders Gear Sync</h2>
-                    <p class="text-xs text-slate-500 font-medium">Sign in with an Admin-approved email</p>
+                    <h2 class="text-2xl font-extrabold text-[#23120B] tracking-tight">Riders Gear Sync</h2>
+                    <p class="text-sm text-slate-500 font-medium mt-0.5">Sign in with an Admin-approved email</p>
                 </div>
             </div>
 
-            <div id="gasStepEmail" class="space-y-3">
-                <label for="gasEmailInput" class="block text-xs font-extrabold text-slate-700">Email Address</label>
-                <input id="gasEmailInput" type="email" placeholder="name@talabat.com" class="w-full px-4 py-2.5 text-sm bg-[#FFF8F3] border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5900] font-semibold">
-                <button id="btnGasSendOtp" type="button" class="w-full py-3 bg-[#FF5900] hover:bg-[#E04E00] text-white font-extrabold text-sm rounded-xl shadow-md transition flex items-center justify-center gap-2">
+            <div id="gasStepEmail" class="space-y-4">
+                <label for="gasEmailInput" class="block text-sm font-extrabold text-slate-700">Email Address</label>
+                <input id="gasEmailInput" type="email" placeholder="name@talabat.com" class="w-full px-5 py-3.5 text-base bg-[#FFF8F3] border border-orange-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#FF5900] font-semibold">
+                <button id="btnGasSendOtp" type="button" class="w-full py-3.5 bg-[#FF5900] hover:bg-[#E04E00] text-white font-extrabold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2.5">
                     <i class="fa-solid fa-paper-plane"></i>
                     <span>Send Verification Code (OTP)</span>
                 </button>
             </div>
 
-            <div id="gasStepOtp" class="hidden space-y-3">
-                <div class="text-xs text-slate-600 bg-orange-50 border border-orange-200 rounded-xl p-3">
+            <div id="gasStepOtp" class="hidden space-y-4">
+                <div class="text-sm text-slate-600 bg-orange-50 border border-orange-200 rounded-2xl p-3.5">
                     Code sent to <strong id="gasOtpEmailLabel" class="text-[#23120B]"></strong>
                 </div>
-                <label for="gasOtpInput" class="block text-xs font-extrabold text-slate-700">6-Digit OTP Code</label>
-                <input id="gasOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full px-4 py-2.5 text-center tracking-[0.35em] text-lg font-mono font-extrabold bg-slate-50 border border-slate-300 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
-                <div class="flex items-center gap-2">
-                    <button id="btnGasVerifyOtp" type="button" class="flex-1 py-3 bg-[#1A0C08] hover:bg-[#2E1610] text-white font-extrabold text-sm rounded-xl transition flex items-center justify-center gap-2">
+                <label for="gasOtpInput" class="block text-sm font-extrabold text-slate-700">6-Digit OTP Code</label>
+                <input id="gasOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full px-5 py-3.5 text-center tracking-[0.35em] text-2xl font-mono font-extrabold bg-slate-50 border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
+                <div class="flex items-center gap-2.5">
+                    <button id="btnGasVerifyOtp" type="button" class="flex-1 py-3.5 bg-[#1A0C08] hover:bg-[#2E1610] text-white font-extrabold text-base rounded-2xl transition flex items-center justify-center gap-2">
                         <span>Verify &amp; Enter</span>
                     </button>
-                    <button id="btnGasBackEmail" type="button" class="px-4 py-3 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition">
+                    <button id="btnGasBackEmail" type="button" class="px-5 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-2xl transition">
                         Change
                     </button>
                 </div>
             </div>
 
-            <p id="gasAuthError" class="hidden text-xs font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-xl px-3 py-2"></p>
+            <p id="gasAuthError" class="hidden text-sm font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-2xl px-4 py-2.5"></p>
         </div>
     </div>
 
