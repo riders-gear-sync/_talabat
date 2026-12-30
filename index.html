@@ -340,6 +340,24 @@
                             <option value="">Upload App sheet first...</option>
                         </select>
                     </div>
+                    <div>
+                        <label for="appCityCol" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            <i class="fa-solid fa-city text-[#FF5A00] mr-1"></i>
+                            <span>App City / Center Column</span> <span data-i18n="optional" class="text-xs font-normal text-slate-400">(Optional)</span>
+                        </label>
+                        <select id="appCityCol" disabled class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00] font-semibold disabled:opacity-60">
+                            <option value="">Upload App sheet first...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="appZoneSelect" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            <i class="fa-solid fa-location-dot text-[#FF5A00] mr-1"></i>
+                            <span>App Zone / Center</span>
+                        </label>
+                        <select id="appZoneSelect" disabled class="w-full px-4 py-2.5 text-sm bg-white border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00] font-semibold disabled:opacity-60">
+                            <option value="">All App Zones</option>
+                        </select>
+                    </div>
                 </div>
 
                 <!-- Dashboard Columns -->
@@ -382,6 +400,24 @@
                         </label>
                         <select id="dashDateCol" disabled class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold disabled:opacity-60">
                             <option value="">Upload Dashboard sheet first...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="dashCityCol" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            <i class="fa-solid fa-city text-slate-500 mr-1"></i>
+                            <span>Dashboard City / Center Column</span> <span data-i18n="optional" class="text-xs font-normal text-slate-400">(Optional)</span>
+                        </label>
+                        <select id="dashCityCol" disabled class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold disabled:opacity-60">
+                            <option value="">Upload Dashboard sheet first...</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label for="dashZoneSelect" class="block text-sm font-bold text-slate-700 mb-1.5">
+                            <i class="fa-solid fa-location-dot text-slate-500 mr-1"></i>
+                            <span>Dashboard Zone / Center</span>
+                        </label>
+                        <select id="dashZoneSelect" disabled class="w-full px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 font-semibold disabled:opacity-60">
+                            <option value="">All Dashboard Zones</option>
                         </select>
                     </div>
                 </div>
@@ -955,10 +991,14 @@
             appEquipCol: document.getElementById('appEquipCol'),
             appQtyCol: document.getElementById('appQtyCol'),
             appDateCol: document.getElementById('appDateCol'),
+            appCityCol: document.getElementById('appCityCol'),
+            appZoneSelect: document.getElementById('appZoneSelect'),
             dashKeyCol: document.getElementById('dashKeyCol'),
             dashEquipCol: document.getElementById('dashEquipCol'),
             dashQtyCol: document.getElementById('dashQtyCol'),
             dashDateCol: document.getElementById('dashDateCol'),
+            dashCityCol: document.getElementById('dashCityCol'),
+            dashZoneSelect: document.getElementById('dashZoneSelect'),
             optFilterByDate: document.getElementById('optFilterByDate'),
             optTrim: document.getElementById('optTrim'),
             optIgnoreCase: document.getElementById('optIgnoreCase'),
@@ -1074,14 +1114,73 @@
             return s;
         }
 
-        function setDefaultComparisonDate() {
-            const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            const today = `${yyyy}-${mm}-${dd}`;
-            if (els.comparisonDateFrom) els.comparisonDateFrom.value = today;
-            if (els.comparisonDateTo) els.comparisonDateTo.value = today;
+        function findHeaderByName(headers, targetName) {
+            const target = String(targetName || '').trim().toLowerCase();
+            return (headers || []).find(h => String(h || '').trim().toLowerCase() === target) || '';
+        }
+
+        function populateOptionalCitySelect(selectEl, headers, preferredNames = []) {
+            if (!selectEl) return;
+            selectEl.innerHTML = `<option value="">— Don't filter by city —</option>`;
+            if (!headers || headers.length === 0) {
+                selectEl.disabled = true;
+                return;
+            }
+            selectEl.disabled = false;
+            headers.forEach((h) => {
+                const opt = document.createElement('option');
+                opt.value = h;
+                opt.textContent = h;
+                selectEl.appendChild(opt);
+            });
+            const lowerHeaders = headers.map(h => String(h || '').trim().toLowerCase());
+            let matchedIdx = -1;
+            for (const name of preferredNames) {
+                matchedIdx = lowerHeaders.findIndex(lh => lh === String(name).trim().toLowerCase());
+                if (matchedIdx !== -1) break;
+            }
+            if (matchedIdx === -1) {
+                matchedIdx = lowerHeaders.findIndex(lh => lh.includes('dist') || lh.includes('center') || lh.includes('city') || lh.includes('hec'));
+            }
+            selectEl.selectedIndex = matchedIdx !== -1 ? matchedIdx + 1 : 0;
+        }
+
+        function refreshCityFilterOptions() {
+            const populateZoneSelect = (selectEl, rows, colName, allLabel) => {
+                if (!selectEl) return;
+                const zoneMap = new Map();
+                if (colName && Array.isArray(rows)) {
+                    rows.forEach((row) => {
+                        const raw = String(row[colName] ?? '').trim();
+                        const key = raw.toLowerCase();
+                        if (key && !zoneMap.has(key)) zoneMap.set(key, raw);
+                    });
+                }
+                const prev = selectEl.value;
+                const zones = Array.from(zoneMap.entries()).sort((a, b) => a[1].localeCompare(b[1]));
+                selectEl.innerHTML = `<option value="">${allLabel}</option>`;
+                zones.forEach(([key, label]) => {
+                    const opt = document.createElement('option');
+                    opt.value = key;
+                    opt.textContent = label;
+                    selectEl.appendChild(opt);
+                });
+                selectEl.disabled = !colName || zones.length === 0;
+                if (prev && Array.from(selectEl.options).some((o) => o.value === prev)) {
+                    selectEl.value = prev;
+                } else {
+                    selectEl.value = '';
+                }
+            };
+
+            const appCityCol = (els.appCityCol && els.appCityCol.value) || findHeaderByName(state.appHeaders, 'Dist. Center');
+            const dashCityCol = (els.dashCityCol && els.dashCityCol.value) || findHeaderByName(state.dashHeaders, 'HEC');
+
+            populateZoneSelect(els.appZoneSelect, state.appData, appCityCol, 'All App Zones');
+            populateZoneSelect(els.dashZoneSelect, state.dashData, dashCityCol, 'All Dashboard Zones');
+
+            state.selectedAppZone = els.appZoneSelect ? els.appZoneSelect.value : '';
+            state.selectedDashZone = els.dashZoneSelect ? els.dashZoneSelect.value : '';
         }
 
         function formatYMDtoDMY(ymd) {
@@ -2358,6 +2457,7 @@
                 populateSelect(els.appEquipCol, headers, equipKeywords, headers.length > 1 ? 1 : 0);
                 populateOptionalQtySelect(els.appQtyCol, headers, qtyKeywords);
                 populateOptionalDateSelect(els.appDateCol, headers, dateKeywords);
+                populateOptionalCitySelect(els.appCityCol, headers, ['Dist. Center', 'Dist Center', 'Distribution Center']);
             } else {
                 state.dashData = json;
                 state.dashHeaders = headers;
@@ -2366,7 +2466,9 @@
                 populateSelect(els.dashEquipCol, headers, equipKeywords, headers.length > 1 ? 1 : 0);
                 populateOptionalQtySelect(els.dashQtyCol, headers, qtyKeywords);
                 populateOptionalDateSelect(els.dashDateCol, headers, dateKeywords);
+                populateOptionalCitySelect(els.dashCityCol, headers, ['HEC']);
             }
+            refreshCityFilterOptions();
             checkCompareReady();
         }
 
@@ -2624,6 +2726,7 @@
                     }
                     els.availableCompareDateHint.classList.remove('hidden');
                 } else {
+                    els.availableCompareDateHint.innerHTML = '';
                     els.availableCompareDateHint.classList.add('hidden');
                 }
             }
@@ -2680,6 +2783,14 @@
                     els.appDateCol.disabled = true;
                     els.appDateCol.innerHTML = '<option value="">Upload App sheet first...</option>';
                 }
+                if (els.appCityCol) {
+                    els.appCityCol.disabled = true;
+                    els.appCityCol.innerHTML = '<option value="">Upload App sheet first...</option>';
+                }
+                if (els.appZoneSelect) {
+                    els.appZoneSelect.disabled = true;
+                    els.appZoneSelect.innerHTML = '<option value="">All App Zones</option>';
+                }
             } else {
                 state.dashWorkbook = null;
                 state.dashData = [];
@@ -2702,7 +2813,16 @@
                     els.dashDateCol.disabled = true;
                     els.dashDateCol.innerHTML = '<option value="">Upload Dashboard sheet first...</option>';
                 }
+                if (els.dashCityCol) {
+                    els.dashCityCol.disabled = true;
+                    els.dashCityCol.innerHTML = '<option value="">Upload Dashboard sheet first...</option>';
+                }
+                if (els.dashZoneSelect) {
+                    els.dashZoneSelect.disabled = true;
+                    els.dashZoneSelect.innerHTML = '<option value="">All Dashboard Zones</option>';
+                }
             }
+            refreshCityFilterOptions();
 
             if (els.resultsSection) els.resultsSection.classList.add('hidden');
             if (els.dateErrorBanner) els.dateErrorBanner.classList.add('hidden');
@@ -2734,6 +2854,46 @@
         els.dashEquipCol.addEventListener('change', checkCompareReady);
         if (els.appDateCol) els.appDateCol.addEventListener('change', updateSheetDateBounds);
         if (els.dashDateCol) els.dashDateCol.addEventListener('change', updateSheetDateBounds);
+        if (els.appCityCol) {
+            els.appCityCol.addEventListener('change', () => {
+                refreshCityFilterOptions();
+                state.hasComparedOnce = false;
+                checkCompareReady();
+            });
+        }
+        if (els.dashCityCol) {
+            els.dashCityCol.addEventListener('change', () => {
+                refreshCityFilterOptions();
+                state.hasComparedOnce = false;
+                checkCompareReady();
+            });
+        }
+        if (els.appZoneSelect) {
+            els.appZoneSelect.addEventListener('change', () => {
+                state.selectedAppZone = els.appZoneSelect.value || '';
+                state.hasComparedOnce = false;
+                checkCompareReady();
+            });
+        }
+        if (els.dashZoneSelect) {
+            els.dashZoneSelect.addEventListener('change', () => {
+                state.selectedDashZone = els.dashZoneSelect.value || '';
+                state.hasComparedOnce = false;
+                checkCompareReady();
+            });
+        }
+
+        function setDefaultComparisonDate() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const today = `${yyyy}-${mm}-${dd}`;
+            if (els.comparisonDateFrom) els.comparisonDateFrom.value = today;
+            if (els.comparisonDateTo) els.comparisonDateTo.value = today;
+        }
+
+        setDefaultComparisonDate();
 
         // Core Dual Reconciliation Logic (1-to-1 Matching for ID + Equipment + Qty)
         function runComparison() {
@@ -2745,6 +2905,10 @@
             const dashQtyCol = els.dashQtyCol ? els.dashQtyCol.value : '';
             const appDateCol = els.appDateCol ? els.appDateCol.value : '';
             const dashDateCol = els.dashDateCol ? els.dashDateCol.value : '';
+            const appCityCol = (els.appCityCol && els.appCityCol.value) || findHeaderByName(state.appHeaders, 'Dist. Center');
+            const dashCityCol = (els.dashCityCol && els.dashCityCol.value) || findHeaderByName(state.dashHeaders, 'HEC');
+            const selectedAppZone = (els.appZoneSelect ? els.appZoneSelect.value : '').trim().toLowerCase();
+            const selectedDashZone = (els.dashZoneSelect ? els.dashZoneSelect.value : '').trim().toLowerCase();
             const filterByDate = Boolean(els.optFilterByDate && els.optFilterByDate.checked);
             const fromYMD = els.comparisonDateFrom ? els.comparisonDateFrom.value : '';
             const toYMD = els.comparisonDateTo ? els.comparisonDateTo.value : '';
@@ -2754,6 +2918,8 @@
             state.dashKeyCol = dashKey;
             state.appEquipCol = appEquip;
             state.dashEquipCol = dashEquip;
+            state.selectedAppZone = selectedAppZone;
+            state.selectedDashZone = selectedDashZone;
             state.activeDate = selectedDate;
             state.activeDateFilter = '';
             state.dateNotice = null;
@@ -2766,30 +2932,19 @@
                 return true;
             };
 
-            const activeAppData = (filterByDate && appDateCol && (fromYMD || toYMD))
-                ? state.appData.filter(row => isDateInRange(row[appDateCol]))
+            const cityFilteredApp = (selectedAppZone && appCityCol)
+                ? state.appData.filter(row => String(row[appCityCol] ?? '').trim().toLowerCase() === selectedAppZone)
                 : state.appData;
-            const activeDashData = (filterByDate && dashDateCol && (fromYMD || toYMD))
-                ? state.dashData.filter(row => isDateInRange(row[dashDateCol]))
+            const cityFilteredDash = (selectedDashZone && dashCityCol)
+                ? state.dashData.filter(row => String(row[dashCityCol] ?? '').trim().toLowerCase() === selectedDashZone)
                 : state.dashData;
 
-            const showDateError = (msg) => {
-                if (els.dateErrorBanner && els.dateErrorText) {
-                    const isArErr = document.documentElement.lang === 'ar';
-                    els.dateErrorText.dir = isArErr ? 'rtl' : 'ltr';
-                    els.dateErrorText.textContent = msg;
-                    els.dateErrorBanner.classList.remove('hidden');
-                    els.dateErrorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                } else {
-                    showToast(msg, 'error');
-                }
-                if (els.singleDayNoticeBanner) els.singleDayNoticeBanner.classList.add('hidden');
-                if (els.resultsSection) els.resultsSection.classList.add('hidden');
-            };
-
-            if (els.dateErrorBanner) {
-                els.dateErrorBanner.classList.add('hidden');
-            }
+            const activeAppData = (filterByDate && appDateCol && (fromYMD || toYMD))
+                ? cityFilteredApp.filter(row => isDateInRange(row[appDateCol]))
+                : cityFilteredApp;
+            const activeDashData = (filterByDate && dashDateCol && (fromYMD || toYMD))
+                ? cityFilteredDash.filter(row => isDateInRange(row[dashDateCol]))
+                : cityFilteredDash;
 
             const isAr = document.documentElement.lang === 'ar';
 
@@ -4082,6 +4237,14 @@
                     els.appDateCol.disabled = true;
                     els.appDateCol.innerHTML = '<option value="">Upload App sheet first...</option>';
                 }
+                if (els.appCityCol) {
+                    els.appCityCol.disabled = true;
+                    els.appCityCol.innerHTML = '<option value="">Upload App sheet first...</option>';
+                }
+                if (els.appZoneSelect) {
+                    els.appZoneSelect.disabled = true;
+                    els.appZoneSelect.innerHTML = '<option value="">All App Zones</option>';
+                }
                 els.dashKeyCol.disabled = true;
                 els.dashKeyCol.innerHTML = '<option value="">Upload Dashboard sheet first...</option>';
                 els.dashEquipCol.disabled = true;
@@ -4094,15 +4257,28 @@
                     els.dashDateCol.disabled = true;
                     els.dashDateCol.innerHTML = '<option value="">Upload Dashboard sheet first...</option>';
                 }
-                if (els.optFilterByDate) els.optFilterByDate.checked = true;
-                if (els.optTrim) els.optTrim.checked = true;
-                if (els.optIgnoreCase) els.optIgnoreCase.checked = true;
-                if (els.optIgnoreSizes) els.optIgnoreSizes.checked = true;
-                if (els.optLeadingZeros) els.optLeadingZeros.checked = true;
-                syncOptionPills();
-                if (els.appDateRangeInfo) els.appDateRangeInfo.classList.add('hidden');
-                if (els.dashDateRangeInfo) els.dashDateRangeInfo.classList.add('hidden');
-                if (els.availableCompareDateHint) els.availableCompareDateHint.classList.add('hidden');
+                if (els.dashCityCol) {
+                    els.dashCityCol.disabled = true;
+                    els.dashCityCol.innerHTML = '<option value="">Upload Dashboard sheet first...</option>';
+                }
+                if (els.dashZoneSelect) {
+                    els.dashZoneSelect.disabled = true;
+                    els.dashZoneSelect.innerHTML = '<option value="">All Dashboard Zones</option>';
+                }
+                refreshCityFilterOptions();
+                if (els.appDateRangeInfo) {
+                    els.appDateRangeInfo.textContent = '';
+                    els.appDateRangeInfo.classList.add('hidden');
+                }
+                if (els.dashDateRangeInfo) {
+                    els.dashDateRangeInfo.textContent = '';
+                    els.dashDateRangeInfo.classList.add('hidden');
+                }
+                if (els.availableCompareDateHint) {
+                    els.availableCompareDateHint.innerHTML = '';
+                    els.availableCompareDateHint.classList.add('hidden');
+                }
+                updateSheetDateBounds();
 
                 if (els.btnCompare) {
                     const isArNow = document.documentElement.lang === 'ar';
