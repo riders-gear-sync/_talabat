@@ -688,8 +688,11 @@
                                 </select>
                             </div>
                             <div class="relative flex-1 sm:max-w-xs">
-                                <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
-                                <input id="searchInput" type="text" placeholder="Search ID or equipment..." class="w-full pl-8 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs pointer-events-none"></i>
+                                <input id="searchInput" type="text" placeholder="Search ID(s) or equipment..." class="w-full pl-8 pr-8 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
+                                <button id="btnClearSearch" type="button" title="Clear search" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-slate-400 hover:text-rose-600 hover:bg-slate-100 flex items-center justify-center transition">
+                                    <i class="fa-solid fa-xmark text-xs"></i>
+                                </button>
                             </div>
                         </div>
                         <div class="flex items-center gap-2.5 shrink-0">
@@ -948,6 +951,8 @@
             dashKeyCol: '',
             appEquipCol: '',
             dashEquipCol: '',
+            selectedAppZone: '',
+            selectedDashZone: '',
             hasComparedOnce: false
         };
 
@@ -1041,6 +1046,7 @@
             btnClearDateFilter: document.getElementById('btnClearDateFilter'),
             equipmentFilter: document.getElementById('equipmentFilter'),
             searchInput: document.getElementById('searchInput'),
+            btnClearSearch: document.getElementById('btnClearSearch'),
             btnCopyIssueIds: document.getElementById('btnCopyIssueIds'),
             btnCopyIds: document.getElementById('btnCopyIds'),
             btnExport: document.getElementById('btnExport'),
@@ -1114,6 +1120,71 @@
             return s;
         }
 
+        function matchesSearchQuery(row, rawQuery) {
+            const q = String(rawQuery || '').trim().toLowerCase();
+            if (!q) return true;
+
+            // Direct phrase match (e.g. equipment name like "expandable bag" or single ID)
+            const values = Object.values(row || {}).map(v => String(v ?? '').toLowerCase());
+            if (values.some(v => v.includes(q))) return true;
+
+            // Multi-ID / multi-term search (supports comma, semicolon, newline, tab, or space-separated IDs)
+            const hasExplicitDelimiter = /[\r\n,;\t]/.test(rawQuery);
+            const tokens = (hasExplicitDelimiter
+                ? String(rawQuery).split(/[\r\n,;\t]+/)
+                : String(rawQuery).split(/\s+/)
+            )
+                .map(t => t.trim().toLowerCase())
+                .filter(Boolean);
+
+            if (tokens.length <= 1) {
+                // Also support normalized ID match (e.g. leading zeros)
+                const normRowId = normalizeValue(row && row['ID'], true);
+                const normQueryId = normalizeValue(q, true);
+                return Boolean(normRowId && normQueryId && normRowId === normQueryId);
+            }
+
+            const rowIdRaw = String((row && row['ID']) ?? '').trim().toLowerCase();
+            const rowIdNorm = normalizeValue(row && row['ID'], true);
+            const isMultiIdSpaceQuery = !hasExplicitDelimiter && tokens.every(t => /\d/.test(t));
+
+            if (!hasExplicitDelimiter && !isMultiIdSpaceQuery) {
+                return false;
+            }
+
+            return tokens.some(token => {
+                const normTok = normalizeValue(token, true);
+                if (rowIdRaw && (rowIdRaw === token || rowIdRaw.includes(token))) return true;
+                if (rowIdNorm && normTok && rowIdNorm === normTok) return true;
+                if (hasExplicitDelimiter) {
+                    return values.some(v => v.includes(token));
+                }
+                return false;
+            });
+        }
+
+        function bindMultiIdPaste(inputEl, onAfterUpdate) {
+            if (!inputEl) return;
+            inputEl.addEventListener('paste', (e) => {
+                const text = (e.clipboardData || window.clipboardData)?.getData('text') || '';
+                if (!/[\r\n\t]/.test(text)) return;
+                e.preventDefault();
+                const cleaned = text
+                    .split(/[\r\n\t,;]+/)
+                    .map(s => s.trim())
+                    .filter(Boolean)
+                    .join(', ');
+                const start = inputEl.selectionStart ?? inputEl.value.length;
+                const end = inputEl.selectionEnd ?? inputEl.value.length;
+                const before = inputEl.value.slice(0, start);
+                const after = inputEl.value.slice(end);
+                const sepBefore = before && !/[\s,;]$/.test(before) ? ', ' : '';
+                const sepAfter = after && !/^[\s,;]/.test(after) ? ', ' : '';
+                inputEl.value = `${before}${sepBefore}${cleaned}${sepAfter}${after}`;
+                if (typeof onAfterUpdate === 'function') onAfterUpdate();
+            });
+        }
+
         function findHeaderByName(headers, targetName) {
             const target = String(targetName || '').trim().toLowerCase();
             return (headers || []).find(h => String(h || '').trim().toLowerCase() === target) || '';
@@ -1181,6 +1252,16 @@
 
             state.selectedAppZone = els.appZoneSelect ? els.appZoneSelect.value : '';
             state.selectedDashZone = els.dashZoneSelect ? els.dashZoneSelect.value : '';
+        }
+
+        function setDefaultComparisonDate() {
+            const now = new Date();
+            const yyyy = now.getFullYear();
+            const mm = String(now.getMonth() + 1).padStart(2, '0');
+            const dd = String(now.getDate()).padStart(2, '0');
+            const today = `${yyyy}-${mm}-${dd}`;
+            if (els.comparisonDateFrom) els.comparisonDateFrom.value = today;
+            if (els.comparisonDateTo) els.comparisonDateTo.value = today;
         }
 
         function formatYMDtoDMY(ymd) {
@@ -1429,6 +1510,7 @@
             state.dateSortOrder = 'none';
             state.hasComparedOnce = false;
             if (els.searchInput) els.searchInput.value = '';
+            if (els.btnClearSearch) els.btnClearSearch.classList.add('hidden');
             if (els.equipmentFilter) els.equipmentFilter.innerHTML = '<option value="">All Equipment</option>';
             if (els.resultsSection) els.resultsSection.classList.add('hidden');
             if (els.dateErrorBanner) els.dateErrorBanner.classList.add('hidden');
@@ -1822,8 +1904,11 @@
                             </select>
                         </div>
                         <div class="relative">
-                            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px]"></i>
-                            <input id="historyIssueSearchInput" type="text" placeholder="${isAr ? 'ابحث بالـ ID أو المعدة...' : 'Search ID or equipment...'}" class="w-44 sm:w-52 pl-7 pr-3 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5A00] font-medium text-slate-700">
+                            <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2 text-[10px] pointer-events-none"></i>
+                            <input id="historyIssueSearchInput" type="text" placeholder="${isAr ? 'ابحث بـ ID أو أكثر أو المعدة...' : 'Search ID(s) or equipment...'}" class="w-44 sm:w-56 pl-7 pr-7 py-1.5 text-xs bg-white border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#FF5A00] font-medium text-slate-700">
+                            <button id="btnClearHistorySearch" type="button" title="${isAr ? 'مسح البحث' : 'Clear search'}" aria-label="${isAr ? 'مسح البحث' : 'Clear search'}" class="hidden absolute right-1.5 top-1/2 -translate-y-1/2 w-5 h-5 rounded-full text-slate-400 hover:text-rose-600 hover:bg-slate-100 flex items-center justify-center transition">
+                                <i class="fa-solid fa-xmark text-[10px]"></i>
+                            </button>
                         </div>
                    </div>`;
 
@@ -1996,7 +2081,7 @@
                     const isDupTab = historyActiveTab === 'duplicates';
                     const baseList = tabBuckets[historyActiveTab] || [];
                     const selected = historyFilterSelect ? historyFilterSelect.value : '';
-                    const query = historySearchInput ? historySearchInput.value.trim().toLowerCase() : '';
+                    const query = historySearchInput ? historySearchInput.value.trim() : '';
                     let result = baseList.filter(row => {
                         if (historyActiveDateFilter && String(row['Date'] || '').trim() !== historyActiveDateFilter) {
                             return false;
@@ -2007,7 +2092,7 @@
                             if (appEq !== selected && dashEq !== selected) return false;
                         }
                         if (query) {
-                            return Object.values(row).some(v => String(v ?? '').toLowerCase().includes(query));
+                            return matchesSearchQuery(row, query);
                         }
                         return true;
                     });
@@ -2159,8 +2244,29 @@
                 if (historyFilterSelect) {
                     historyFilterSelect.addEventListener('change', applyHistoryFilters);
                 }
+                const btnClearHistorySearch = document.getElementById('btnClearHistorySearch');
+                const syncHistoryClearBtn = () => {
+                    if (btnClearHistorySearch && historySearchInput) {
+                        btnClearHistorySearch.classList.toggle('hidden', !historySearchInput.value);
+                    }
+                };
                 if (historySearchInput) {
-                    historySearchInput.addEventListener('input', applyHistoryFilters);
+                    historySearchInput.addEventListener('input', () => {
+                        syncHistoryClearBtn();
+                        applyHistoryFilters();
+                    });
+                    bindMultiIdPaste(historySearchInput, () => {
+                        syncHistoryClearBtn();
+                        applyHistoryFilters();
+                    });
+                }
+                if (btnClearHistorySearch && historySearchInput) {
+                    btnClearHistorySearch.addEventListener('click', () => {
+                        historySearchInput.value = '';
+                        syncHistoryClearBtn();
+                        historySearchInput.focus();
+                        applyHistoryFilters();
+                    });
                 }
 
                 const btnHistoryCopyIssueIds = document.getElementById('btnHistoryCopyIssueIds');
@@ -2883,18 +2989,6 @@
             });
         }
 
-        function setDefaultComparisonDate() {
-            const now = new Date();
-            const yyyy = now.getFullYear();
-            const mm = String(now.getMonth() + 1).padStart(2, '0');
-            const dd = String(now.getDate()).padStart(2, '0');
-            const today = `${yyyy}-${mm}-${dd}`;
-            if (els.comparisonDateFrom) els.comparisonDateFrom.value = today;
-            if (els.comparisonDateTo) els.comparisonDateTo.value = today;
-        }
-
-        setDefaultComparisonDate();
-
         // Core Dual Reconciliation Logic (1-to-1 Matching for ID + Equipment + Qty)
         function runComparison() {
             const appKey = els.appKeyCol.value;
@@ -2946,6 +3040,24 @@
                 ? cityFilteredDash.filter(row => isDateInRange(row[dashDateCol]))
                 : cityFilteredDash;
 
+            const showDateError = (msg) => {
+                if (els.dateErrorBanner && els.dateErrorText) {
+                    const isArErr = document.documentElement.lang === 'ar';
+                    els.dateErrorText.dir = isArErr ? 'rtl' : 'ltr';
+                    els.dateErrorText.textContent = msg;
+                    els.dateErrorBanner.classList.remove('hidden');
+                    els.dateErrorBanner.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                } else {
+                    showToast(msg, 'error');
+                }
+                if (els.singleDayNoticeBanner) els.singleDayNoticeBanner.classList.add('hidden');
+                if (els.resultsSection) els.resultsSection.classList.add('hidden');
+            };
+
+            if (els.dateErrorBanner) {
+                els.dateErrorBanner.classList.add('hidden');
+            }
+
             const isAr = document.documentElement.lang === 'ar';
 
             if (filterByDate && (fromYMD || toYMD) && (!appDateCol || !dashDateCol)) {
@@ -2979,8 +3091,8 @@
                 };
 
                 const sep = isAr ? '، ' : ', ';
-                const allAppDatesErr = appDateCol ? Array.from(new Set(state.appData.map(r => normalizeDateToYMD(r[appDateCol])).filter(Boolean))).sort() : [];
-                const allDashDatesErr = dashDateCol ? Array.from(new Set(state.dashData.map(r => normalizeDateToYMD(r[dashDateCol])).filter(Boolean))).sort() : [];
+                const allAppDatesErr = appDateCol ? Array.from(new Set(cityFilteredApp.map(r => normalizeDateToYMD(r[appDateCol])).filter(Boolean))).sort() : [];
+                const allDashDatesErr = dashDateCol ? Array.from(new Set(cityFilteredDash.map(r => normalizeDateToYMD(r[dashDateCol])).filter(Boolean))).sort() : [];
                 const appSetErr = new Set(allAppDatesErr);
                 const dashSetErr = new Set(allDashDatesErr);
                 const rangeDaysErr = buildRangeDays();
@@ -3271,13 +3383,36 @@
             }
         }
 
+        function getScopedResults(results = state.results) {
+            const r = results || { all: [], mismatch: [], missing: [], extra: [], matched: [], duplicates: [] };
+            const day = state.activeDateFilter;
+            if (!day) return r;
+            const filterByDay = (rows) => (rows || []).filter(row => String(row['Date'] || '').trim() === day);
+            return {
+                all: filterByDay(r.all),
+                mismatch: filterByDay(r.mismatch),
+                missing: filterByDay(r.missing),
+                extra: filterByDay(r.extra),
+                matched: filterByDay(r.matched),
+                duplicates: filterByDay(r.duplicates)
+            };
+        }
+
         function updateKpiTotalInfo() {
             if (!els.kpiTotalAppInfo) return;
             const isAr = document.documentElement.lang === 'ar';
-            const totalAll = (state.results.all || []).length;
-            els.kpiTotalAppInfo.textContent = isAr
-                ? `من إجمالي ${totalAll} سجل`
-                : `out of ${totalAll} total records`;
+            const scoped = getScopedResults(state.results);
+            const totalAll = (scoped.all || []).length;
+            const day = state.activeDateFilter;
+            if (day) {
+                els.kpiTotalAppInfo.textContent = isAr
+                    ? `من إجمالي ${totalAll} سجل ليوم ${day}`
+                    : `out of ${totalAll} records on ${day}`;
+            } else {
+                els.kpiTotalAppInfo.textContent = isAr
+                    ? `من إجمالي ${totalAll} سجل`
+                    : `out of ${totalAll} total records`;
+            }
         }
 
         function renderKpiEquipBreakdown(results) {
@@ -3456,21 +3591,10 @@
                 });
         }
 
-        function refreshBreakdownAndDuplicatesForFilter() {
+        function getActiveEquipmentBreakdown() {
             const day = state.activeDateFilter;
-            const filterByDay = (rows) => day
-                ? (rows || []).filter(r => String(r['Date'] || '').trim() === day)
-                : (rows || []);
-
-            const dayDuplicates = filterByDay(state.results.duplicates);
-            renderBagDuplicates(dayDuplicates);
-
-            if (!day) {
-                renderEquipmentBreakdown(state.equipmentBreakdown);
-                return;
-            }
-
-            const dayAll = filterByDay(state.results.all);
+            if (!day) return state.equipmentBreakdown || [];
+            const dayAll = (state.results.all || []).filter(r => String(r['Date'] || '').trim() === day);
             const eqMap = new Map();
             const ensureEq = (rawLabel) => {
                 const label = normalizeValue(rawLabel, false) || String(rawLabel || '').trim();
@@ -3484,19 +3608,59 @@
                 const d = ensureEq(r['Dashboard Equipment']);
                 if (d) d.dashCount += 1;
             });
-            const dayBreakdown = Array.from(eqMap.values()).sort((a, b) => (b.appCount + b.dashCount) - (a.appCount + a.dashCount));
-            renderEquipmentBreakdown(dayBreakdown);
+            return Array.from(eqMap.values()).sort((a, b) => (b.appCount + b.dashCount) - (a.appCount + a.dashCount));
+        }
+
+        function refreshBreakdownAndDuplicatesForFilter() {
+            const scoped = getScopedResults(state.results);
+            renderBagDuplicates(scoped.duplicates);
+            const activeBreakdown = getActiveEquipmentBreakdown();
+            renderEquipmentBreakdown(activeBreakdown);
+            return activeBreakdown;
+        }
+
+        function refreshDashboardForActiveDateFilter() {
+            const scoped = getScopedResults(state.results);
+            const totalAll = (scoped.all || []).length;
+            const matchedLen = (scoped.matched || []).length;
+            const mismatchLen = (scoped.mismatch || []).length;
+            const missingLen = (scoped.missing || []).length;
+            const extraLen = (scoped.extra || []).length;
+            const dupLen = (scoped.duplicates || []).length;
+            const matchRate = totalAll > 0 ? Math.round((matchedLen / totalAll) * 100) : 0;
+
+            if (els.kpiMatched) els.kpiMatched.textContent = matchedLen;
+            if (els.kpiMismatch) els.kpiMismatch.textContent = mismatchLen;
+            if (els.kpiMissing) els.kpiMissing.textContent = missingLen;
+            if (els.kpiExtra) els.kpiExtra.textContent = extraLen;
+            if (els.kpiMatchRate) els.kpiMatchRate.textContent = `${matchRate}%`;
+            if (els.kpiMatchRateBar) els.kpiMatchRateBar.style.width = `${matchRate}%`;
+            updateKpiTotalInfo();
+
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            setText('tabCountAll', totalAll);
+            setText('tabCountMismatch', mismatchLen);
+            setText('tabCountMissing', missingLen);
+            setText('tabCountExtra', extraLen);
+            setText('tabCountMatched', matchedLen);
+            setText('tabCountDuplicates', dupLen);
+
+            renderDailyIssuesSummary(state.dailyIssuesSummary);
+            const activeBreakdown = refreshBreakdownAndDuplicatesForFilter();
+            renderKpiEquipBreakdown(state.results);
+            updateStatusBanner(scoped);
+            populateEquipmentFilter(activeBreakdown);
+            renderTable();
         }
 
         window.toggleDateFilter = function(dateStr) {
             const clean = String(dateStr || '').trim();
             if (!clean) return;
             state.activeDateFilter = state.activeDateFilter === clean ? '' : clean;
-            renderDailyIssuesSummary(state.dailyIssuesSummary);
-            refreshBreakdownAndDuplicatesForFilter();
-            renderKpiEquipBreakdown(state.results);
-            populateEquipmentFilter(state.equipmentBreakdown);
-            renderTable();
+            refreshDashboardForActiveDateFilter();
         };
 
         function renderDailyIssuesSummary(summaryList) {
@@ -3615,118 +3779,149 @@
         if (els.btnClearDateFilter) {
             els.btnClearDateFilter.addEventListener('click', () => {
                 state.activeDateFilter = '';
-                renderDailyIssuesSummary(state.dailyIssuesSummary);
-                refreshBreakdownAndDuplicatesForFilter();
-                renderKpiEquipBreakdown(state.results);
-                populateEquipmentFilter(state.equipmentBreakdown);
-                renderTable();
+                refreshDashboardForActiveDateFilter();
             });
         }
 
         function exportReportWorkbook(options = {}) {
-            const selectedDay = String(options.dayFilter || '').trim();
             const isArExport = document.documentElement.lang === 'ar';
-            const wb = XLSX.utils.book_new();
-            const filterByDay = (rows) => selectedDay
-                ? (rows || []).filter(r => String(r['Date'] || '').trim() === selectedDay)
-                : (rows || []);
-
-            const matchedRows = filterByDay(state.results.matched);
-            const mismatchRows = filterByDay(state.results.mismatch);
-            const missingRows = filterByDay(state.results.missing);
-            const extraRows = filterByDay(state.results.extra);
-            const duplicateRows = filterByDay(state.results.duplicates);
-            const allRows = filterByDay(state.results.all);
-
-            const totalAll = allRows.length;
-            const matchRate = totalAll > 0 ? Math.round((matchedRows.length / totalAll) * 100) : 0;
-            const reportDate = selectedDay || state.activeDate || getFormattedSelectedDate();
-
-            const localizeStatus = (status) => {
-                if (!isArExport) return status;
-                if (status === 'Fully Matched') return 'مطابق تماماً';
-                if (status === 'Equipment Mismatch') return 'اختلاف معدة';
-                if (status === 'Missing in Dashboard') return 'ناقص في الداشبورد';
-                if (status === 'Extra in Dashboard') return 'زيادة في الداشبورد';
-                if (status === 'Duplicate Bag') return 'تكرار شنطة';
-                return status;
-            };
-
-            const localizeRows = (rows) => (rows || []).map(row => {
-                if (!isArExport) return row;
-                const mapped = {};
-                if ('Status' in row) mapped['الحالة'] = localizeStatus(row['Status']);
-                if ('Date' in row) mapped['التاريخ'] = row['Date'];
-                if ('ID' in row) mapped['ID'] = row['ID'];
-                if ('Source' in row) mapped['المصدر'] = row['Source'] === 'App Sheet' ? 'شيت الأبلكيشن' : 'شيت الداشبورد';
-                if ('App Equipment' in row) mapped['معدة الأبلكيشن'] = row['App Equipment'];
-                if ('Dashboard Equipment' in row) mapped['معدة الداشبورد'] = row['Dashboard Equipment'];
-                if ('Count' in row) mapped['العدد'] = row['Count'];
-                return mapped;
-            });
-
-            const summary = isArExport ? [
-                { "المؤشر": "تاريخ المقارنة", "القيمة": reportDate },
-                { "المؤشر": "مطابق تماماً (ID + معدة)", "القيمة": matchedRows.length },
-                { "المؤشر": "اختلاف في المعدة", "القيمة": mismatchRows.length },
-                { "المؤشر": "ناقص في الداشبورد", "القيمة": missingRows.length },
-                { "المؤشر": "زيادة في الداشبورد", "القيمة": extraRows.length },
-                { "المؤشر": "تكرار شنط", "القيمة": duplicateRows.length },
-                { "المؤشر": "نسبة التطابق الكاملة", "القيمة": `${matchRate}%` }
-            ] : [
-                { "Metric": "Comparison Date", "Value": reportDate },
-                { "Metric": "Fully Matched (ID + Equipment)", "Value": matchedRows.length },
-                { "Metric": "Equipment Mismatch", "Value": mismatchRows.length },
-                { "Metric": "Missing in Dashboard", "Value": missingRows.length },
-                { "Metric": "Extra in Dashboard", "Value": extraRows.length },
-                { "Metric": "Duplicate Bag Records", "Value": duplicateRows.length },
-                { "Metric": "Full Match Rate", "Value": `${matchRate}%` }
-            ];
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), isArExport ? 'الملخص' : 'Summary');
-
-            let breakdownSource = state.equipmentBreakdown;
-            if (selectedDay) {
-                const eqMap = new Map();
-                const ensureEq = (rawLabel) => {
-                    const label = normalizeValue(rawLabel, false) || String(rawLabel || '').trim();
-                    if (!label || label === '— not found —' || label === 'not found') return null;
-                    if (!eqMap.has(label)) eqMap.set(label, { label, appCount: 0, dashCount: 0 });
-                    return eqMap.get(label);
-                };
-                allRows.forEach(r => {
-                    const a = ensureEq(r['App Equipment']);
-                    if (a) a.appCount += 1;
-                    const d = ensureEq(r['Dashboard Equipment']);
-                    if (d) d.dashCount += 1;
-                });
-                breakdownSource = Array.from(eqMap.values());
+            if (typeof XLSX === 'undefined') {
+                showToast(isArExport ? 'مكتبة Excel غير محمّلة. أعد تحميل الصفحة.' : 'Excel library not loaded. Please reload the page.', 'error');
+                return;
+            }
+            if (typeof canCurrentUserExport === 'function' && !canCurrentUserExport()) {
+                showToast(isArExport ? 'ليس لديك صلاحية تصدير Excel. تواصل مع الأدمن.' : 'Export Excel is not enabled for your account. Contact Admin.', 'warning');
+                return;
             }
 
-            const breakdownRows = breakdownSource.map(i => isArExport ? ({
-                "المعدة": i.label,
-                "عدد الأبلكيشن": i.appCount,
-                "عدد الداشبورد": i.dashCount,
-                "الفرق": i.appCount - i.dashCount
-            }) : ({
-                "Equipment": i.label,
-                "App Count": i.appCount,
-                "Dashboard Count": i.dashCount,
-                "Diff": i.appCount - i.dashCount
-            }));
-            XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(breakdownRows), isArExport ? 'تفاصيل_المعدات' : 'Equipment_Breakdown');
+            try {
+                const selectedDay = String(options.dayFilter || '').trim();
+                const wb = XLSX.utils.book_new();
+                const filterByDay = (rows) => selectedDay
+                    ? (rows || []).filter(r => String(r['Date'] || '').trim() === selectedDay)
+                    : (rows || []);
 
-            if (mismatchRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(mismatchRows)), isArExport ? 'اختلاف_المعدة' : 'Equipment_Mismatch');
-            if (missingRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(missingRows)), isArExport ? 'ناقص_الداشبورد' : 'Missing_in_Dashboard');
-            if (extraRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(extraRows)), isArExport ? 'زيادة_الداشبورد' : 'Extra_in_Dashboard');
-            if (duplicateRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(duplicateRows)), isArExport ? 'تكرار_الشنط' : 'Bag_Duplicates');
-            if (matchedRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(matchedRows)), isArExport ? 'مطابق_تماما' : 'Fully_Matched');
+                const matchedRows = filterByDay(state.results.matched);
+                const mismatchRows = filterByDay(state.results.mismatch);
+                const missingRows = filterByDay(state.results.missing);
+                const extraRows = filterByDay(state.results.extra);
+                const duplicateRows = filterByDay(state.results.duplicates);
+                const allRows = filterByDay(state.results.all);
 
-            const safeDate = reportDate.replace(/\s*-\s*/g, '_to_').replace(/\//g, '-');
-            const prefix = selectedDay
-                ? (isArExport ? 'تقرير_يوم' : 'Riders_Gear_Sync_Day')
-                : (isArExport ? 'تقرير_المقارنة' : 'Riders_Gear_Sync_Report');
-            XLSX.writeFile(wb, `${prefix}_${safeDate}.xlsx`);
-            showToast(isArExport ? 'تم تصدير تقرير Excel بنجاح!' : 'Excel report exported successfully!', 'success');
+                if (allRows.length === 0 && duplicateRows.length === 0) {
+                    showToast(isArExport ? 'لا توجد نتائج مقارنة للتصدير' : 'No comparison results to export', 'warning');
+                    return;
+                }
+
+                const totalAll = allRows.length;
+                const matchRate = totalAll > 0 ? Math.round((matchedRows.length / totalAll) * 100) : 0;
+                const reportDate = selectedDay || state.activeDate || getFormattedSelectedDate();
+
+                const localizeStatus = (status) => {
+                    if (!isArExport) return status;
+                    if (status === 'Fully Matched') return 'مطابق تماماً';
+                    if (status === 'Equipment Mismatch') return 'اختلاف معدة';
+                    if (status === 'Missing in Dashboard') return 'ناقص في الداشبورد';
+                    if (status === 'Extra in Dashboard') return 'زيادة في الداشبورد';
+                    if (status === 'Duplicate Bag') return 'تكرار شنطة';
+                    return status;
+                };
+
+                const localizeRows = (rows) => (rows || []).map(row => {
+                    if (!isArExport) return row;
+                    const mapped = {};
+                    if ('Status' in row) mapped['الحالة'] = localizeStatus(row['Status']);
+                    if ('Date' in row) mapped['التاريخ'] = row['Date'];
+                    if ('ID' in row) mapped['ID'] = row['ID'];
+                    if ('Source' in row) mapped['المصدر'] = row['Source'] === 'App Sheet' ? 'شيت الأبلكيشن' : 'شيت الداشبورد';
+                    if ('App Equipment' in row) mapped['معدة الأبلكيشن'] = row['App Equipment'];
+                    if ('Dashboard Equipment' in row) mapped['معدة الداشبورد'] = row['Dashboard Equipment'];
+                    if ('Count' in row) mapped['العدد'] = row['Count'];
+                    return mapped;
+                });
+
+                const summary = isArExport ? [
+                    { "المؤشر": "تاريخ المقارنة", "القيمة": reportDate },
+                    { "المؤشر": "مطابق تماماً (ID + معدة)", "القيمة": matchedRows.length },
+                    { "المؤشر": "اختلاف في المعدة", "القيمة": mismatchRows.length },
+                    { "المؤشر": "ناقص في الداشبورد", "القيمة": missingRows.length },
+                    { "المؤشر": "زيادة في الداشبورد", "القيمة": extraRows.length },
+                    { "المؤشر": "تكرار شنط", "القيمة": duplicateRows.length },
+                    { "المؤشر": "نسبة التطابق الكاملة", "القيمة": `${matchRate}%` }
+                ] : [
+                    { "Metric": "Comparison Date", "Value": reportDate },
+                    { "Metric": "Fully Matched (ID + Equipment)", "Value": matchedRows.length },
+                    { "Metric": "Equipment Mismatch", "Value": mismatchRows.length },
+                    { "Metric": "Missing in Dashboard", "Value": missingRows.length },
+                    { "Metric": "Extra in Dashboard", "Value": extraRows.length },
+                    { "Metric": "Duplicate Bag Records", "Value": duplicateRows.length },
+                    { "Metric": "Full Match Rate", "Value": `${matchRate}%` }
+                ];
+                XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), isArExport ? 'الملخص' : 'Summary');
+
+                let breakdownSource = state.equipmentBreakdown || [];
+                if (selectedDay) {
+                    const eqMap = new Map();
+                    const ensureEq = (rawLabel) => {
+                        const label = normalizeValue(rawLabel, false) || String(rawLabel || '').trim();
+                        if (!label || label === '— not found —' || label === 'not found') return null;
+                        if (!eqMap.has(label)) eqMap.set(label, { label, appCount: 0, dashCount: 0 });
+                        return eqMap.get(label);
+                    };
+                    allRows.forEach(r => {
+                        const a = ensureEq(r['App Equipment']);
+                        if (a) a.appCount += 1;
+                        const d = ensureEq(r['Dashboard Equipment']);
+                        if (d) d.dashCount += 1;
+                    });
+                    breakdownSource = Array.from(eqMap.values());
+                }
+
+                const breakdownRows = breakdownSource.map(i => isArExport ? ({
+                    "المعدة": i.label,
+                    "عدد الأبلكيشن": i.appCount,
+                    "عدد الداشبورد": i.dashCount,
+                    "الفرق": i.appCount - i.dashCount
+                }) : ({
+                    "Equipment": i.label,
+                    "App Count": i.appCount,
+                    "Dashboard Count": i.dashCount,
+                    "Diff": i.appCount - i.dashCount
+                }));
+                if (breakdownRows.length) {
+                    XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(breakdownRows), isArExport ? 'تفاصيل_المعدات' : 'Equipment_Breakdown');
+                }
+
+                if (mismatchRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(mismatchRows)), isArExport ? 'اختلاف_المعدة' : 'Equipment_Mismatch');
+                if (missingRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(missingRows)), isArExport ? 'ناقص_الداشبورد' : 'Missing_in_Dashboard');
+                if (extraRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(extraRows)), isArExport ? 'زيادة_الداشبورد' : 'Extra_in_Dashboard');
+                if (duplicateRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(duplicateRows)), isArExport ? 'تكرار_الشنط' : 'Bag_Duplicates');
+                if (matchedRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(matchedRows)), isArExport ? 'مطابق_تماما' : 'Fully_Matched');
+
+                const safeDate = String(reportDate || 'report')
+                    .replace(/\s*-\s*/g, '_to_')
+                    .replace(/[\\/:*?"<>|]/g, '-');
+                const prefix = selectedDay
+                    ? (isArExport ? 'تقرير_يوم' : 'Riders_Gear_Sync_Day')
+                    : (isArExport ? 'تقرير_المقارنة' : 'Riders_Gear_Sync_Report');
+                const filename = `${prefix}_${safeDate}.xlsx`;
+
+                const wbout = XLSX.write(wb, { bookType: 'xlsx', type: 'array' });
+                const blob = new Blob([wbout], { type: 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet' });
+                const url = URL.createObjectURL(blob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = filename;
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                setTimeout(() => URL.revokeObjectURL(url), 1500);
+
+                showToast(isArExport ? 'تم تصدير تقرير Excel بنجاح!' : 'Excel report exported successfully!', 'success');
+            } catch (err) {
+                console.error('Export Excel failed:', err);
+                showToast(isArExport ? 'حدث خطأ أثناء تصدير ملف Excel' : 'Failed to export Excel report', 'error');
+            }
         }
 
         if (els.btnExportSelectedDay) {
@@ -3834,7 +4029,7 @@
                         : 'px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600';
                 }
             });
-            populateEquipmentFilter(state.equipmentBreakdown);
+            populateEquipmentFilter(getActiveEquipmentBreakdown());
             renderTable();
         }
 
@@ -3848,13 +4043,33 @@
         if (els.equipmentFilter) {
             els.equipmentFilter.addEventListener('change', renderTable);
         }
+        function syncSearchClearBtn() {
+            if (els.btnClearSearch && els.searchInput) {
+                els.btnClearSearch.classList.toggle('hidden', !els.searchInput.value);
+            }
+        }
         if (els.searchInput) {
-            els.searchInput.addEventListener('input', renderTable);
+            els.searchInput.addEventListener('input', () => {
+                syncSearchClearBtn();
+                renderTable();
+            });
+            bindMultiIdPaste(els.searchInput, () => {
+                syncSearchClearBtn();
+                renderTable();
+            });
+        }
+        if (els.btnClearSearch && els.searchInput) {
+            els.btnClearSearch.addEventListener('click', () => {
+                els.searchInput.value = '';
+                syncSearchClearBtn();
+                els.searchInput.focus();
+                renderTable();
+            });
         }
 
         function getFilteredRows() {
             const list = state.results[state.activeTab] || [];
-            const query = (els.searchInput ? els.searchInput.value : '').trim().toLowerCase();
+            const query = (els.searchInput ? els.searchInput.value : '').trim();
             const equipFilter = (els.equipmentFilter ? els.equipmentFilter.value : '').trim().toLowerCase();
 
             const filtered = list.filter(row => {
@@ -3869,7 +4084,7 @@
                     }
                 }
                 if (query) {
-                    return Object.values(row).some(v => String(v ?? '').toLowerCase().includes(query));
+                    return matchesSearchQuery(row, query);
                 }
                 return true;
             });
@@ -4154,31 +4369,27 @@
 
         if (els.btnCopyIssueIds) {
             els.btnCopyIssueIds.addEventListener('click', async () => {
-                const equipFilter = (els.equipmentFilter ? els.equipmentFilter.value : '').trim().toLowerCase();
-                const query = (els.searchInput ? els.searchInput.value : '').trim().toLowerCase();
-                const matchesFilters = (row) => {
+                // Collect ALL issue IDs across Mismatch, Missing, Extra, and Bag Duplicates
+                // (respects activeDateFilter only if a specific day was clicked; ignores table search/equipment filter)
+                const filterByDayOnly = (row) => {
                     if (state.activeDateFilter && String(row['Date'] || '').trim() !== state.activeDateFilter) {
                         return false;
                     }
-                    if (equipFilter) {
-                        const appNorm = normalizeValue(row['App Equipment'], false);
-                        const dashNorm = normalizeValue(row['Dashboard Equipment'], false);
-                        if (!appNorm.includes(equipFilter) && !dashNorm.includes(equipFilter)) {
-                            return false;
-                        }
-                    }
-                    if (query) {
-                        return Object.values(row).some(v => String(v ?? '').toLowerCase().includes(query));
-                    }
                     return true;
                 };
-                const issueRows = [
-                    ...(state.results.mismatch || []),
-                    ...(state.results.missing || []),
-                    ...(state.results.extra || [])
-                ].filter(matchesFilters);
-                const dupIds = (state.results.duplicates || []).filter(matchesFilters).map(r => r['ID']);
-                await copyIdsWithFeedback([...issueRows.map(r => r['ID']), ...dupIds], els.btnCopyIssueIds);
+                const rawIssueIds = [
+                    ...(state.results.mismatch || []).filter(filterByDayOnly).map(r => r['ID']),
+                    ...(state.results.missing || []).filter(filterByDayOnly).map(r => r['ID']),
+                    ...(state.results.extra || []).filter(filterByDayOnly).map(r => r['ID']),
+                    ...(state.results.duplicates || []).filter(filterByDayOnly).map(r => r['ID']),
+                    ...(state.results.all || [])
+                        .filter(r => r['Status'] !== 'Fully Matched' && filterByDayOnly(r))
+                        .map(r => r['ID'])
+                ];
+                const uniqueIssueIds = Array.from(new Set(
+                    rawIssueIds.map(id => String(id ?? '').trim()).filter(Boolean)
+                ));
+                await copyIdsWithFeedback(uniqueIssueIds, els.btnCopyIssueIds);
             });
         }
 
@@ -4290,6 +4501,7 @@
                     els.btnCompare.classList.add('shadow-md');
                 }
                 if (els.searchInput) els.searchInput.value = '';
+                if (els.btnClearSearch) els.btnClearSearch.classList.add('hidden');
                 if (els.equipmentFilter) els.equipmentFilter.innerHTML = '<option value="">All Equipment</option>';
                 els.resultsSection.classList.add('hidden');
                 if (els.kpiMatchRateBar) els.kpiMatchRateBar.style.width = '0%';
@@ -4426,7 +4638,7 @@
                 chartMatchedLabel: 'Matched',
                 chartIssuesLabel: 'Issues',
                 backToHistoryList: 'Back to History',
-                searchPlaceholder: 'Search ID or equipment...'
+                searchPlaceholder: 'Search ID(s) or equipment...'
             },
             ar: {
                 refresh: 'تحديث',
@@ -4496,7 +4708,7 @@
                 chartMatchedLabel: 'المطابق',
                 chartIssuesLabel: 'المشاكل',
                 backToHistoryList: 'رجوع للسجل',
-                searchPlaceholder: 'ابحث بالـ ID أو المعدة...'
+                searchPlaceholder: 'ابحث بـ ID أو أكثر أو المعدة...'
             }
         };
 
@@ -4536,12 +4748,7 @@
             renderSingleDayNotice();
             updateKpiTotalInfo();
             if (state.results && state.results.all && state.results.all.length > 0) {
-                updateStatusBanner(state.results);
-                refreshBreakdownAndDuplicatesForFilter();
-                renderKpiEquipBreakdown(state.results);
-                renderDailyIssuesSummary(state.dailyIssuesSummary);
-                populateEquipmentFilter(state.equipmentBreakdown);
-                renderTable();
+                refreshDashboardForActiveDateFilter();
             }
             renderDailyLogs();
 
@@ -4678,14 +4885,23 @@
                 }
                 btn.disabled = true;
                 btn.classList.add('opacity-75', 'cursor-wait');
-                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> <span>${escapeHtml(loadingText)}</span>`;
+                btn.innerHTML = `<i class="fa-solid fa-circle-notch fa-spin"></i> <span>${escapeHtml(loadingText || 'Loading...')}</span>`;
             } else {
                 btn.disabled = false;
                 btn.classList.remove('opacity-75', 'cursor-wait');
                 if (btn.dataset.defaultHtml) {
                     btn.innerHTML = btn.dataset.defaultHtml;
+                    delete btn.dataset.defaultHtml;
+                } else if (defaultHtml) {
+                    btn.innerHTML = defaultHtml;
                 }
             }
+        }
+
+        function canCurrentUserExport() {
+            if (!gasCurrentUser) return true;
+            const isPrimaryAdmin = String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
+            return isPrimaryAdmin || gasCurrentUser.role === 'admin' || Boolean(gasCurrentUser.canExport);
         }
 
         function applyGasPermissionsToUI() {
@@ -4728,9 +4944,15 @@
                 switchHubTab(allowedHubs[0]);
             }
 
-            const canExport = gasCurrentUser.role === 'admin' || Boolean(gasCurrentUser.canExport);
-            if (els.btnExport) els.btnExport.disabled = !canExport;
-            if (els.btnExportSelectedDay) els.btnExportSelectedDay.disabled = !canExport;
+            const canExport = canCurrentUserExport();
+            if (els.btnExport) {
+                els.btnExport.disabled = false;
+                els.btnExport.classList.toggle('opacity-50', !canExport);
+            }
+            if (els.btnExportSelectedDay) {
+                els.btnExportSelectedDay.disabled = false;
+                els.btnExportSelectedDay.classList.toggle('opacity-50', !canExport);
+            }
 
             const canDelete = gasCurrentUser.role === 'admin' || Boolean(gasCurrentUser.canDeleteLog);
             if (els.btnClearAllLogs) {
