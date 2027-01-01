@@ -677,34 +677,37 @@
                             <span data-i18n="tabDuplicates">Bag Duplicates</span>
                             <span id="tabCountDuplicates" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">0</span>
                         </button>
+                        <button data-tab="sizeExchange" class="tab-btn px-3.5 py-2 rounded-xl text-sm font-bold transition flex items-center gap-2 bg-white text-slate-600 hover:bg-slate-100 border border-slate-200">
+                            <i class="fa-solid fa-right-left"></i>
+                            <span data-i18n="tabSizeExchange">Size Exchange</span>
+                            <span id="tabCountSizeExchange" class="px-2 py-0.5 text-xs rounded-full bg-slate-100 text-slate-600">0</span>
+                        </button>
                     </div>
 
-                    <div class="flex flex-wrap items-center justify-between gap-3 pt-3 border-t border-slate-200/70">
-                        <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 flex-1 min-w-0">
+                    <!-- Filter, Search & Actions Toolbar -->
+                    <div dir="ltr" class="flex flex-col md:flex-row md:items-center justify-between gap-3 pt-3 border-t border-slate-200/80">
+                        <div class="flex flex-wrap items-center gap-2.5 flex-1">
                             <div class="relative">
-                                <i class="fa-solid fa-filter text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs"></i>
-                                <select id="equipmentFilter" class="w-full sm:w-48 pl-8 pr-3 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00] font-semibold text-slate-700">
+                                <i class="fa-solid fa-filter text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs pointer-events-none"></i>
+                                <select id="equipmentFilter" class="pl-8 pr-8 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#FF5A00] font-semibold text-slate-700 max-w-[220px]">
                                     <option value="">All Equipment</option>
                                 </select>
                             </div>
-                            <div class="relative flex-1 sm:max-w-xs">
-                                <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 text-xs pointer-events-none"></i>
-                                <input id="searchInput" type="text" placeholder="Search ID(s) or equipment..." class="w-full pl-8 pr-8 py-2 text-sm bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
+                            <div class="relative flex-1 min-w-[200px] max-w-sm">
+                                <i class="fa-solid fa-magnifying-glass text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 text-xs pointer-events-none"></i>
+                                <input id="searchInput" type="text" placeholder="Search ID(s) or equipment..." class="w-full pl-9 pr-9 py-2 text-xs sm:text-sm bg-white border border-slate-200 rounded-full focus:outline-none focus:ring-2 focus:ring-[#FF5A00] font-medium text-slate-700">
                                 <button id="btnClearSearch" type="button" title="Clear search" aria-label="Clear search" class="hidden absolute right-2 top-1/2 -translate-y-1/2 w-6 h-6 rounded-full text-slate-400 hover:text-rose-600 hover:bg-slate-100 flex items-center justify-center transition">
                                     <i class="fa-solid fa-xmark text-xs"></i>
                                 </button>
                             </div>
                         </div>
-                        <div class="flex items-center gap-2.5 shrink-0">
-                            <button id="btnCopyIssueIds" type="button" class="px-3.5 py-2 bg-rose-600 hover:bg-rose-700 text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
-                                <i class="fa-solid fa-triangle-exclamation"></i>
-                                <span data-i18n="copyIssueIds">Copy Issue IDs</span>
-                            </button>
-                            <button id="btnCopyIds" type="button" class="px-4 py-2 bg-[#FF5A00] hover:bg-[#E04E00] text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <button id="btnCopyIds" type="button" class="px-4 py-2 bg-[#FF5A00] hover:bg-[#E04E00] text-white text-xs font-bold rounded-full shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fa-solid fa-copy"></i>
                                 <span data-i18n="copyIds">Copy IDs</span>
                             </button>
-                            <button id="btnExport" type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-sm font-bold rounded-xl shadow-sm transition flex items-center justify-center gap-2 whitespace-nowrap">
+                            <button id="btnExport" type="button" class="px-4 py-2 bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold rounded-full shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
                                 <i class="fa-solid fa-file-arrow-down"></i>
                                 <span data-i18n="exportExcel">Export Excel</span>
                             </button>
@@ -712,192 +715,174 @@
                     </div>
                 </div>
 
-                <div class="overflow-x-auto max-h-[480px]">
-                    <table class="w-full text-left border-collapse">
-                        <thead id="tableHead" class="bg-[#3A140F] sticky top-0 z-10 border-b border-[#5A1D18] text-xs font-bold text-white uppercase"></thead>
-                        <tbody id="tableBody" class="divide-y divide-slate-100 text-sm"></tbody>
+                <!-- Results Data Table -->
+                <div class="overflow-x-auto max-h-[560px]">
+                    <table class="w-full text-left text-xs sm:text-sm border-collapse">
+                        <thead id="tableHead" class="bg-[#3A140F] sticky top-0 z-10 text-white font-bold border-b border-[#5A1D18]"></thead>
+                        <tbody id="tableBody" class="divide-y divide-slate-100 bg-white"></tbody>
                     </table>
-                </div>
-
-                <div id="tableEmptyState" class="hidden py-14 text-center">
-                    <div class="w-14 h-14 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto mb-3">
-                        <i class="fa-solid fa-check text-2xl"></i>
+                    <div id="tableEmptyState" class="hidden py-12 px-4 text-center">
+                        <div class="w-12 h-12 rounded-full bg-emerald-50 text-emerald-500 flex items-center justify-center mx-auto mb-3">
+                            <i class="fa-solid fa-circle-check text-2xl"></i>
+                        </div>
+                        <p data-i18n="emptyTableTitle" class="text-sm font-bold text-slate-700">No records in this section</p>
+                        <p data-i18n="emptyTableSub" class="text-xs text-slate-400 mt-1">Everything looks great here!</p>
                     </div>
-                    <p data-i18n="emptyTableTitle" class="text-base font-bold text-slate-700">No records in this section</p>
-                    <p data-i18n="emptyTableSub" class="text-xs text-slate-400 mt-1">Everything looks great here!</p>
                 </div>
 
-                <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-medium">
+                <div class="px-4 py-3 bg-slate-50 border-t border-slate-200 flex items-center justify-between text-xs text-slate-500 font-semibold">
                     <span id="tableShowingInfo">Showing 0 rows</span>
                 </div>
             </div>
         </section>
+        </div>
 
-        </div><!-- End #mainView -->
-
-        <!-- Dedicated History Page View (Hidden by default) -->
-        <section id="dailyLogSection" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-6">
-            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 mb-5 border-b border-slate-200">
+        <!-- History / Daily Log View (Hidden by default) -->
+        <section id="dailyLogSection" class="hidden space-y-6">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
                 <div class="flex items-center gap-3">
-                    <button id="btnBackToMain" type="button" class="px-3.5 py-2 text-xs font-bold text-[#23120B] bg-slate-100 hover:bg-slate-200 rounded-xl transition flex items-center gap-1.5">
+                    <button id="btnBackToMain" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold rounded-xl transition flex items-center gap-2">
                         <i class="fa-solid fa-arrow-left"></i>
                         <span data-i18n="backToMain">Back to Reconciler</span>
                     </button>
-                    <span class="w-9 h-9 rounded-xl bg-[#3A140F] text-[#B8FF2C] flex items-center justify-center shrink-0">
-                        <i class="fa-solid fa-clock-rotate-left"></i>
-                    </span>
-                    <div>
-                        <h2 data-i18n="historyTitle" class="text-lg font-extrabold text-slate-900">History</h2>
-                    </div>
+                    <h2 data-i18n="historyTitle" class="text-lg font-extrabold text-slate-900">History</h2>
                 </div>
-                <button id="btnClearAllLogs" type="button" class="hidden px-3.5 py-2 text-xs font-bold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 rounded-xl transition flex items-center gap-1.5 self-start sm:self-auto">
-                    <i class="fa-solid fa-trash-can"></i>
+                <button id="btnClearAllLogs" type="button" class="hidden px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-trash"></i>
                     <span data-i18n="clearAll">Clear All</span>
                 </button>
             </div>
-            <!-- Match Rate Trend Bar Chart (Hidden when no logs) -->
-            <div id="historyChartCard" class="hidden mb-6 p-4 sm:p-5 rounded-2xl bg-[#FFF8F3] border border-orange-200">
-                <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mb-4">
-                    <div class="flex items-center gap-2.5">
-                        <span class="w-8 h-8 rounded-lg bg-[#FF5A00]/15 text-[#FF5A00] flex items-center justify-center">
-                            <i class="fa-solid fa-chart-column"></i>
-                        </span>
-                        <div>
-                            <h3 data-i18n="chartTitle" class="text-sm font-extrabold text-slate-900">Match Rate Trend</h3>
-                            <p data-i18n="chartSub" class="text-xs text-slate-500">Tracking reconciliation accuracy across saved runs</p>
-                        </div>
+
+            <!-- Match Rate Trend Chart Card -->
+            <div id="historyChartCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <h3 data-i18n="chartTitle" class="text-sm font-extrabold text-slate-900">Match Rate Trend</h3>
+                        <p data-i18n="chartSub" class="text-xs text-slate-500">Tracking reconciliation accuracy across saved runs</p>
                     </div>
-                    <div class="flex flex-wrap items-center gap-2 text-xs font-extrabold">
-                        <span class="px-2.5 py-1 rounded-full bg-white border border-orange-200 text-slate-700"><span data-i18n="chartRunsLabel">Runs</span>: <span id="chartTotalRuns" class="text-[#FF5A00]">0</span></span>
-                        <span class="px-2.5 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700"><span data-i18n="chartMatchedLabel">Matched</span>: <span id="chartTotalMatched" class="text-emerald-700">0</span></span>
-                        <span class="px-2.5 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700"><span data-i18n="chartIssuesLabel">Issues</span>: <span id="chartTotalIssues" class="text-rose-700">0</span></span>
+                    <div class="flex items-center gap-2 text-xs font-bold">
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700"><span data-i18n="chartRunsLabel">Runs</span>: <strong id="chartTotalRuns">0</strong></span>
+                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700"><span data-i18n="chartMatchedLabel">Matched</span>: <strong id="chartTotalMatched">0</strong></span>
+                        <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700"><span data-i18n="chartIssuesLabel">Issues</span>: <strong id="chartTotalIssues">0</strong></span>
                     </div>
                 </div>
-                <div class="relative w-full h-56 bg-white rounded-xl border border-orange-100 p-3">
+                <div class="h-56 w-full">
                     <canvas id="historyMatchChart"></canvas>
                 </div>
             </div>
-            <div id="dailyLogList" class="space-y-2.5"></div>
-            <!-- Inline Day Detail View inside History Page -->
+
+            <!-- Saved Daily Logs List -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <div id="dailyLogList" class="space-y-2.5"></div>
+            </div>
+
+            <!-- History Detail View -->
             <div id="historyDetailView" class="hidden space-y-4">
-                <div class="flex flex-wrap items-center justify-between gap-3 p-4 rounded-2xl bg-slate-50 border border-slate-200">
+                <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5 flex flex-wrap items-center justify-between gap-3">
                     <div class="flex items-center gap-3">
-                        <button id="btnBackToHistoryList" type="button" class="px-3 py-1.5 text-xs font-bold text-slate-700 bg-white hover:bg-slate-100 border border-slate-200 rounded-xl transition flex items-center gap-1.5">
+                        <button id="btnBackToHistoryList" type="button" class="px-3.5 py-2 bg-slate-100 hover:bg-slate-200 text-slate-800 text-xs font-extrabold rounded-xl transition flex items-center gap-2">
                             <i class="fa-solid fa-arrow-left"></i>
                             <span data-i18n="backToHistoryList">Back to History</span>
                         </button>
                         <div>
-                            <h3 id="historyDetailTitle" class="text-sm font-extrabold text-slate-900"></h3>
+                            <h3 id="historyDetailTitle" class="text-base font-extrabold text-slate-900">—</h3>
                             <p id="historyDetailSub" class="text-xs text-slate-500"></p>
                         </div>
                     </div>
-                    <span id="historyDetailRateBadge" class="px-3 py-1 rounded-full text-sm font-extrabold"></span>
+                    <span id="historyDetailRateBadge" class="px-3 py-1 rounded-full text-sm font-extrabold bg-emerald-100 text-emerald-700">0%</span>
                 </div>
                 <div id="historyDetailBody" class="space-y-4"></div>
             </div>
         </section>
-
     </main>
 
-    <!-- Footer -->
-    <footer class="mt-auto py-5 text-center text-xs text-slate-400 font-medium">
-        <div>Riders Gear Sync · <span class="font-extrabold text-[#FF5900]">talabat</span></div>
-        <div class="mt-0.5 text-[10px] opacity-60">by Waheed Hesham</div>
-    </footer>
-
-    <!-- Access Gate Modal (Email + OTP via Google Apps Script) -->
-    <div id="gasAuthGate" class="fixed inset-0 z-50 bg-[#1A0C08]/90 backdrop-blur-sm flex items-center justify-center p-4 sm:p-6">
-        <div class="w-full max-w-xl bg-white rounded-3xl border border-orange-200 shadow-2xl p-7 sm:p-9 space-y-6">
-            <div class="flex items-center gap-4">
-                <span class="w-14 h-14 rounded-2xl bg-[#FF5900] text-white flex items-center justify-center shadow-md shrink-0">
-                    <svg class="w-8 h-8" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
-                        <path d="M30.5 14.5h5.2v12.8h8.6v6.2h-8.6v9.8c0 2.6 1.2 3.9 4 1.6.9-.4 1.8-.9 2.6-1.5v6.2c-1.8.9-3.9 1.4-6.4 1.4-6.8 0-10.6-3.8-10.6-10.4V33.5h-5v-6.2h5V14.5z" fill="#FFFFFF"/>
-                    </svg>
-                </span>
+    <!-- Sign-In Gate (Google Apps Script OTP Auth) -->
+    <div id="gasAuthGate" class="fixed inset-0 z-50 bg-[#23120B]/85 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-md rounded-3xl shadow-2xl border border-orange-100 p-6 sm:p-8 space-y-6">
+            <div class="flex items-center gap-3.5">
+                <div class="w-12 h-12 rounded-2xl bg-[#FF5900] text-white flex items-center justify-center text-2xl font-extrabold shadow-md">
+                    t
+                </div>
                 <div>
-                    <h2 class="text-2xl font-extrabold text-[#23120B] tracking-tight">Riders Gear Sync</h2>
-                    <p class="text-sm text-slate-500 font-medium mt-0.5">Sign in with an Admin-approved email</p>
+                    <h2 class="text-xl font-extrabold text-[#23120B] leading-tight">Riders Gear Sync</h2>
+                    <p class="text-xs font-medium text-slate-500 mt-0.5">Sign in with an Admin-approved email</p>
                 </div>
             </div>
 
+            <!-- Step 1: Email -->
             <div id="gasStepEmail" class="space-y-4">
-                <label for="gasEmailInput" class="block text-sm font-extrabold text-slate-700">Email Address</label>
-                <input id="gasEmailInput" type="email" placeholder="name@talabat.com" class="w-full px-5 py-3.5 text-base bg-[#FFF8F3] border border-orange-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#FF5900] font-semibold">
-                <button id="btnGasSendOtp" type="button" class="w-full py-3.5 bg-[#FF5900] hover:bg-[#E04E00] text-white font-extrabold text-base rounded-2xl shadow-md transition flex items-center justify-center gap-2.5">
+                <div>
+                    <label for="gasEmailInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">Email Address</label>
+                    <input id="gasEmailInput" type="email" autocomplete="email" placeholder="name@talabat.com" class="w-full px-4 py-3 text-sm font-semibold text-slate-900 bg-slate-50 border border-orange-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#FF5900]">
+                </div>
+                <button id="btnGasSendOtp" type="button" class="w-full py-3 bg-[#FF5900] hover:bg-[#E04E00] text-white font-extrabold text-sm rounded-2xl shadow-md shadow-orange-200 transition flex items-center justify-center gap-2">
                     <i class="fa-solid fa-paper-plane"></i>
                     <span>Send Verification Code (OTP)</span>
                 </button>
             </div>
 
+            <!-- Step 2: OTP -->
             <div id="gasStepOtp" class="hidden space-y-4">
-                <div class="text-sm text-slate-600 bg-orange-50 border border-orange-200 rounded-2xl p-3.5">
-                    Code sent to <strong id="gasOtpEmailLabel" class="text-[#23120B]"></strong>
+                <div class="p-3 rounded-2xl bg-orange-50 border border-orange-200 text-xs text-slate-700 font-medium">
+                    Verification code sent to <strong id="gasOtpEmailLabel" class="text-[#C94400]"></strong>
                 </div>
-                <label for="gasOtpInput" class="block text-sm font-extrabold text-slate-700">6-Digit OTP Code</label>
-                <input id="gasOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full px-5 py-3.5 text-center tracking-[0.35em] text-2xl font-mono font-extrabold bg-slate-50 border border-slate-300 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
-                <div class="flex items-center gap-2.5">
-                    <button id="btnGasVerifyOtp" type="button" class="flex-1 py-3.5 bg-[#1A0C08] hover:bg-[#2E1610] text-white font-extrabold text-base rounded-2xl transition flex items-center justify-center gap-2">
-                        <span>Verify &amp; Enter</span>
-                    </button>
-                    <button id="btnGasBackEmail" type="button" class="px-5 py-3.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-sm rounded-2xl transition">
-                        Change
-                    </button>
+                <div>
+                    <label for="gasOtpInput" class="block text-xs font-extrabold text-slate-700 mb-1.5">6-Digit Passcode</label>
+                    <input id="gasOtpInput" type="text" inputmode="numeric" maxlength="6" placeholder="123456" class="w-full px-4 py-3 text-center text-lg tracking-[0.4em] font-extrabold text-slate-900 bg-slate-50 border border-orange-200 rounded-2xl focus:outline-none focus:ring-2 focus:ring-[#FF5900]">
                 </div>
+                <button id="btnGasVerifyOtp" type="button" class="w-full py-3 bg-[#FF5900] hover:bg-[#E04E00] text-white font-extrabold text-sm rounded-2xl shadow-md shadow-orange-200 transition flex items-center justify-center gap-2">
+                    <i class="fa-solid fa-shield-check"></i>
+                    <span>Verify &amp; Sign In</span>
+                </button>
+                <button id="btnGasBackEmail" type="button" class="w-full py-2 text-xs font-bold text-slate-500 hover:text-slate-800 transition">
+                    Use a different email
+                </button>
             </div>
 
-            <p id="gasAuthError" class="hidden text-sm font-bold text-rose-600 bg-rose-50 border border-rose-200 rounded-2xl px-4 py-2.5"></p>
+            <div id="gasAuthError" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
         </div>
     </div>
 
-    <!-- Hub Access Manager Modal (Admin Only) -->
-    <div id="gasAccessModal" class="hidden fixed inset-0 z-50 bg-[#1A0C08]/75 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="w-full max-w-3xl bg-white rounded-2xl border border-orange-200 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col">
-            <div class="px-6 py-4 bg-[#1A0C08] text-white flex items-center justify-between">
+    <!-- Admin Access Manager Modal -->
+    <div id="gasAccessModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
+            <div class="px-6 py-4 bg-[#23120B] text-white flex items-center justify-between">
                 <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-users-gear text-[#B8FF2C]"></i>
+                    <i class="fa-solid fa-shield-halved text-[#B8FF2C]"></i>
                     <h3 class="text-sm font-extrabold">Hub Access Manager</h3>
                 </div>
-                <button id="btnCloseAccessManager" type="button" class="w-8 h-8 rounded-lg bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                <button id="btnCloseAccessManager" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
                     <i class="fa-solid fa-xmark"></i>
                 </button>
             </div>
+
             <div class="p-6 overflow-y-auto space-y-5">
-                <div class="p-4 rounded-2xl bg-[#FFF8F3] border border-orange-200 space-y-4">
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                        <div class="sm:col-span-2">
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">User Email</label>
-                            <input id="mgrUserEmail" type="email" placeholder="user@talabat.com" class="w-full px-3.5 py-2 text-sm bg-white border border-orange-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5900]">
-                        </div>
-                        <div>
-                            <label class="block text-xs font-extrabold text-slate-700 mb-1">Role</label>
-                            <select id="mgrUserRole" class="w-full px-3.5 py-2 text-sm bg-[#1A0C08] text-white font-bold rounded-xl">
-                                <option value="viewer">Viewer</option>
-                                <option value="editor">Editor</option>
-                                <option value="admin">Admin</option>
-                            </select>
-                        </div>
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
+                    <h4 class="text-xs font-extrabold text-slate-700">Add / Update User Access</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                        <input id="mgrUserEmail" type="email" placeholder="user@talabat.com" class="sm:col-span-2 px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
+                        <select id="mgrUserRole" class="px-3 py-2 text-xs font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
+                            <option value="viewer">Viewer</option>
+                            <option value="editor">Editor</option>
+                            <option value="admin">Admin</option>
+                        </select>
                     </div>
-
-                    <div>
-                        <label class="block text-xs font-extrabold text-slate-700 mb-2">Allowed Hubs (1–8)</label>
-                        <div id="mgrHubsGrid" class="grid grid-cols-2 sm:grid-cols-4 gap-2">
-                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-1" class="mgr-hub-cb accent-[#FF5900]">Hub 1</label>
-                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-2" class="mgr-hub-cb accent-[#FF5900]">Hub 2</label>
-                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-3" class="mgr-hub-cb accent-[#FF5900]">Hub 3</label>
-                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-4" class="mgr-hub-cb accent-[#FF5900]">Hub 4</label>
-                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-5" class="mgr-hub-cb accent-[#FF5900]">Hub 5</label>
-                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-6" class="mgr-hub-cb accent-[#FF5900]">Hub 6</label>
-                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-7" class="mgr-hub-cb accent-[#FF5900]">Hub 7</label>
-                            <label class="flex items-center gap-2 px-3 py-2 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-8" class="mgr-hub-cb accent-[#FF5900]">Hub 8</label>
-                        </div>
+                    <div class="flex flex-wrap gap-2 text-xs font-bold text-slate-700">
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-1" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 1</label>
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-2" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 2</label>
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-3" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 3</label>
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-4" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 4</label>
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-5" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 5</label>
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-6" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 6</label>
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-7" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 7</label>
+                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-8" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 8</label>
                     </div>
-
-                    <div class="flex flex-wrap items-center justify-between gap-3 pt-2">
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
                         <div class="flex items-center gap-4 text-xs font-bold text-slate-700">
-                            <label class="flex items-center gap-2 cursor-pointer"><input id="mgrCanExport" type="checkbox" checked class="accent-[#FF5900]">Export Excel</label>
-                            <label class="flex items-center gap-2 cursor-pointer"><input id="mgrCanDelete" type="checkbox" class="accent-[#FF5900]">Delete History</label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanExport" type="checkbox" checked class="accent-[#FF5A00]"> Can Export</label>
+                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanDelete" type="checkbox" class="accent-[#FF5A00]"> Can Delete Log</label>
                         </div>
-                        <button id="btnMgrSaveUser" type="button" class="px-5 py-2.5 bg-[#FF5900] hover:bg-[#E04E00] text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+                        <button id="btnMgrSaveUser" type="button" class="px-4 py-2 bg-[#FF5A00] hover:bg-[#E04E00] text-white text-xs font-extrabold rounded-xl shadow-sm transition">
                             Save Access
                         </button>
                     </div>
@@ -938,7 +923,8 @@
                 missing: [],
                 extra: [],
                 matched: [],
-                duplicates: []
+                duplicates: [],
+                sizeExchange: []
             },
             equipmentBreakdown: [],
             dailyIssuesSummary: [],
@@ -1047,7 +1033,6 @@
             equipmentFilter: document.getElementById('equipmentFilter'),
             searchInput: document.getElementById('searchInput'),
             btnClearSearch: document.getElementById('btnClearSearch'),
-            btnCopyIssueIds: document.getElementById('btnCopyIssueIds'),
             btnCopyIds: document.getElementById('btnCopyIds'),
             btnExport: document.getElementById('btnExport'),
             tableHead: document.getElementById('tableHead'),
@@ -1321,6 +1306,7 @@
                         missing: e.missing,
                         extra: e.extra,
                         duplicates: e.duplicates,
+                        sizeExchange: e.sizeExchange || 0,
                         dateNotice: e.dateNotice || null,
                         equipmentBreakdown: e.equipmentBreakdown || [],
                         results: e.results ? {
@@ -1328,7 +1314,8 @@
                             missing: trimList(e.results.missing, 500),
                             extra: trimList(e.results.extra, 500),
                             matched: trimList(e.results.matched, 1000),
-                            duplicates: trimList(e.results.duplicates, 500)
+                            duplicates: trimList(e.results.duplicates, 500),
+                            sizeExchange: trimList(e.results.sizeExchange, 500)
                         } : null
                     }];
                     try {
@@ -1500,7 +1487,7 @@
             }
 
             // Reset current comparison session so hubs never bleed into each other
-            state.results = { all: [], mismatch: [], missing: [], extra: [], matched: [], duplicates: [] };
+            state.results = { all: [], mismatch: [], missing: [], extra: [], matched: [], duplicates: [], sizeExchange: [] };
             state.equipmentBreakdown = [];
             state.dailyIssuesSummary = [];
             state.activeTab = 'all';
@@ -1584,6 +1571,7 @@
 
             const breakdown = entry.equipmentBreakdown || [];
             const duplicatesList = (entry.results && entry.results.duplicates) ? entry.results.duplicates : [];
+            const sizeExchangeList = (entry.results && entry.results.sizeExchange) ? entry.results.sizeExchange : [];
             const dailyIssuesList = entry.results ? buildDailyIssuesSummary(entry.results) : [];
             let historyActiveDateFilter = '';
             let historyActiveTab = 'all';
@@ -1599,8 +1587,9 @@
                 missing: entry.results.missing || [],
                 extra: entry.results.extra || [],
                 matched: entry.results.matched || [],
-                duplicates: duplicatesList
-            } : { all: [], mismatch: [], missing: [], extra: [], matched: [], duplicates: [] };
+                duplicates: duplicatesList,
+                sizeExchange: sizeExchangeList
+            } : { all: [], mismatch: [], missing: [], extra: [], matched: [], duplicates: [], sizeExchange: [] };
 
             const issues = tabBuckets.all;
 
@@ -1672,7 +1661,7 @@
             };
 
             const issueEquipCounts = new Map();
-            [...issues, ...duplicatesList].forEach(row => {
+            [...issues, ...duplicatesList, ...sizeExchangeList].forEach(row => {
                 const appEq = normalizeValue(row['App Equipment'], false);
                 const dashEq = normalizeValue(row['Dashboard Equipment'], false);
                 const label = (appEq && appEq !== '— not found —' && appEq !== 'not found')
@@ -1692,6 +1681,7 @@
                 if (status === 'Missing in Dashboard') return 'bg-rose-100 text-rose-700';
                 if (status === 'Extra in Dashboard') return 'bg-amber-100 text-amber-800';
                 if (status === 'Duplicate Bag') return 'bg-amber-100 text-amber-900';
+                if (status === 'Size Exchange') return 'bg-sky-100 text-sky-800';
                 return 'bg-slate-100 text-slate-700';
             };
 
@@ -1702,12 +1692,15 @@
                 if (status === 'Missing in Dashboard') return 'ناقص في الداشبورد';
                 if (status === 'Extra in Dashboard') return 'زيادة في الداشبورد';
                 if (status === 'Duplicate Bag') return 'تكرار شنطة';
+                if (status === 'Size Exchange') return 'تبديل مقاس';
                 return status;
             };
 
-            const renderIssuesRows = (list, isDupTab = false) => {
+            const renderIssuesRows = (list, mode = 'standard') => {
+                const isDupTab = mode === 'duplicates' || mode === true;
+                const isSizeExTab = mode === 'sizeExchange';
                 if (!list || list.length === 0) {
-                    const cols = isDupTab ? 6 : 5;
+                    const cols = (isDupTab || isSizeExTab) ? 6 : 5;
                     return `<tr><td colspan="${cols}" class="px-3 py-4 text-center text-slate-400 font-medium">${isAr ? 'لا توجد سجلات مطابقة' : 'No matching records'}</td></tr>`;
                 }
                 return list.map(row => {
@@ -1732,6 +1725,24 @@
                         <td class="px-3 py-2 text-slate-600 whitespace-nowrap">${escapeHtml(srcLabel)}</td>
                         <td class="px-3 py-2 text-slate-800 font-medium">${escapeHtml(details)}</td>
                         <td class="px-3 py-2 font-extrabold text-amber-800 tabular-nums">x${escapeHtml(row['Count'])}</td>
+                    </tr>`;
+                    }
+                    if (isSizeExTab) {
+                        return `
+                    <tr class="hover:bg-sky-50/40">
+                        <td class="px-3 py-2 whitespace-nowrap">
+                            <span class="px-2.5 py-1 rounded-full text-[11px] font-bold ${badgeForStatus(row['Status'])}">${escapeHtml(statusLabel(row['Status']))}</span>
+                        </td>
+                        <td class="px-3 py-2 text-slate-500 tabular-nums whitespace-nowrap">${escapeHtml(row['Date'] || '—')}</td>
+                        <td class="px-3 py-2 font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                            <button type="button" onclick="copySingleId('${jsId}')" class="inline-flex items-center gap-1.5 hover:text-[#FF5A00] transition" title="${isAr ? 'اضغط لنسخ الـ ID' : 'Click to copy ID'}">
+                                <span>${safeId}</span>
+                                <i class="fa-regular fa-copy text-[11px] text-slate-400"></i>
+                            </button>
+                        </td>
+                        <td class="px-3 py-2 text-slate-700">${escapeHtml(row['App Equipment'] || '—')}</td>
+                        <td class="px-3 py-2 text-sky-800 font-semibold whitespace-nowrap">${escapeHtml(row['Type'] || 'Size Exchange')}</td>
+                        <td class="px-3 py-2 font-extrabold text-slate-800 tabular-nums">${escapeHtml(row['Qty'] ?? 1)}</td>
                     </tr>`;
                     }
                     return `
@@ -1851,7 +1862,8 @@
                 { key: 'missing', label: isAr ? 'ناقص في الداشبورد' : 'Missing in Dashboard', icon: 'fa-circle-xmark', count: tabBuckets.missing.length },
                 { key: 'extra', label: isAr ? 'زيادة في الداشبورد' : 'Extra in Dashboard', icon: 'fa-circle-plus', count: tabBuckets.extra.length },
                 { key: 'matched', label: isAr ? 'مطابق تماماً' : 'Fully Matched', icon: 'fa-circle-check', count: tabBuckets.matched.length },
-                { key: 'duplicates', label: isAr ? 'تكرار الشنط' : 'Bag Duplicates', icon: 'fa-clone', count: tabBuckets.duplicates.length }
+                { key: 'duplicates', label: isAr ? 'تكرار الشنط' : 'Bag Duplicates', icon: 'fa-clone', count: tabBuckets.duplicates.length },
+                { key: 'sizeExchange', label: isAr ? 'تبديل المقاس' : 'Size Exchange', icon: 'fa-right-left', count: tabBuckets.sizeExchange.length }
             ];
 
             const historyTabsHtml = entry.results
@@ -1866,7 +1878,7 @@
                    </div>`
                 : '';
 
-            const issuesHtml = (issues.length === 0 && duplicatesList.length === 0)
+            const issuesHtml = (issues.length === 0 && duplicatesList.length === 0 && sizeExchangeList.length === 0)
                 ? `<div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-xs font-semibold text-emerald-700 flex items-center gap-2">
                         <i class="fa-solid fa-circle-check text-emerald-500"></i>
                         <span>${isAr ? 'لا توجد بيانات محفوظة لهذا اليوم.' : 'No records saved for this day.'}</span>
@@ -1888,12 +1900,12 @@
                                 </tr>
                             </thead>
                             <tbody id="historyIssuesTableBody" class="divide-y divide-slate-100">
-                                ${renderIssuesRows(issues, false)}
+                                ${renderIssuesRows(issues, 'standard')}
                             </tbody>
                         </table>
                    </div>`;
 
-            const historyFilterHtml = (issues.length === 0 && duplicatesList.length === 0)
+            const historyFilterHtml = (issues.length === 0 && duplicatesList.length === 0 && sizeExchangeList.length === 0)
                 ? ''
                 : `<div class="flex flex-wrap items-center gap-2">
                         <div class="relative">
@@ -2022,10 +2034,6 @@
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
                                 ${issues.length > 0 || duplicatesList.length > 0 ? `
-                                <button id="btnHistoryCopyIssueIds" type="button" class="px-3 py-1.5 bg-rose-600 hover:bg-rose-700 text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
-                                    <i class="fa-solid fa-triangle-exclamation"></i>
-                                    <span dir="${isAr ? 'rtl' : 'ltr'}">${isAr ? 'نسخ IDs المشاكل' : 'Copy Issue IDs'}</span>
-                                </button>
                                 <button id="btnHistoryCopyIds" type="button" class="px-3 py-1.5 bg-[#FF5A00] hover:bg-[#E04E00] text-white text-xs font-bold rounded-xl shadow-sm transition flex items-center gap-1.5 whitespace-nowrap">
                                     <i class="fa-solid fa-copy"></i>
                                     <span dir="${isAr ? 'rtl' : 'ltr'}">${isAr ? 'نسخ الـ IDs' : 'Copy IDs'}</span>
@@ -2079,6 +2087,7 @@
 
                 const applyHistoryFilters = () => {
                     const isDupTab = historyActiveTab === 'duplicates';
+                    const isSizeExTab = historyActiveTab === 'sizeExchange';
                     const baseList = tabBuckets[historyActiveTab] || [];
                     const selected = historyFilterSelect ? historyFilterSelect.value : '';
                     const query = historySearchInput ? historySearchInput.value.trim() : '';
@@ -2121,6 +2130,29 @@
                                 ? ['الحالة', 'التاريخ', 'ID', 'المصدر', 'تفاصيل المعدة', 'العدد']
                                 : ['Status', 'Date', 'ID', 'Source', 'Equipment Details', 'Count'];
                             historyIssuesThead.innerHTML = `<tr>${hCols.map(c => `<th class="px-3 py-2 whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}</tr>`;
+                        } else if (isSizeExTab) {
+                            historyIssuesThead.innerHTML = `<tr>
+                                <th class="px-3 py-2">${isAr ? 'الحالة' : 'Status'}</th>
+                                <th class="px-3 py-2 whitespace-nowrap">
+                                    <button id="btnHistoryDateSort" type="button" title="${isAr ? 'اضغط لترتيب التاريخ' : 'Click to sort by date'}" class="inline-flex items-center gap-1.5 hover:text-[#B8FF2C] transition font-bold">
+                                        <span>${isAr ? 'التاريخ' : 'Date'}</span>
+                                        <i id="historyDateSortIcon" class="${sortIcon}"></i>
+                                    </button>
+                                </th>
+                                <th class="px-3 py-2">ID</th>
+                                <th class="px-3 py-2">${isAr ? 'معدة الأبلكيشن' : 'App Equipment'}</th>
+                                <th class="px-3 py-2">${isAr ? 'النوع' : 'Type'}</th>
+                                <th class="px-3 py-2">${isAr ? 'الكمية' : 'Qty'}</th>
+                            </tr>`;
+                            const sortBtn = document.getElementById('btnHistoryDateSort');
+                            if (sortBtn) {
+                                sortBtn.addEventListener('click', () => {
+                                    if (historyDateSortOrder === 'none') historyDateSortOrder = 'asc';
+                                    else if (historyDateSortOrder === 'asc') historyDateSortOrder = 'desc';
+                                    else historyDateSortOrder = 'none';
+                                    applyHistoryFilters();
+                                });
+                            }
                         } else {
                             historyIssuesThead.innerHTML = `<tr>
                                 <th class="px-3 py-2">${isAr ? 'الحالة' : 'Status'}</th>
@@ -2147,7 +2179,8 @@
                     }
 
                     if (historyIssuesTbody) {
-                        historyIssuesTbody.innerHTML = renderIssuesRows(currentFilteredIssues, isDupTab);
+                        const mode = isDupTab ? 'duplicates' : (isSizeExTab ? 'sizeExchange' : 'standard');
+                        historyIssuesTbody.innerHTML = renderIssuesRows(currentFilteredIssues, mode);
                     }
                     if (historyShowingInfo) {
                         historyShowingInfo.textContent = isAr
@@ -2221,12 +2254,25 @@
                     const clearBtn = document.getElementById('btnHistoryClearDateFilter');
                     if (clearBtn) clearBtn.classList.toggle('hidden', !historyActiveDateFilter);
 
+                    updateHistoryTabCounts();
+                };
+
+                const updateHistoryTabCounts = () => {
+                    const day = historyActiveDateFilter;
+                    const selected = historyFilterSelect ? historyFilterSelect.value : '';
                     document.querySelectorAll('[data-htab-count]').forEach(elCnt => {
                         const k = elCnt.getAttribute('data-htab-count');
                         const arr = tabBuckets[k] || [];
-                        elCnt.textContent = day
-                            ? arr.filter(r => String(r['Date'] || '').trim() === day).length
-                            : arr.length;
+                        const filtered = arr.filter(row => {
+                            if (day && String(row['Date'] || '').trim() !== day) return false;
+                            if (selected) {
+                                const appEq = normalizeValue(row['App Equipment'], false);
+                                const dashEq = normalizeValue(row['Dashboard Equipment'], false);
+                                if (appEq !== selected && dashEq !== selected) return false;
+                            }
+                            return true;
+                        });
+                        elCnt.textContent = filtered.length;
                     });
                 };
 
@@ -2242,7 +2288,10 @@
                 }
 
                 if (historyFilterSelect) {
-                    historyFilterSelect.addEventListener('change', applyHistoryFilters);
+                    historyFilterSelect.addEventListener('change', () => {
+                        updateHistoryTabCounts();
+                        applyHistoryFilters();
+                    });
                 }
                 const btnClearHistorySearch = document.getElementById('btnClearHistorySearch');
                 const syncHistoryClearBtn = () => {
@@ -2269,35 +2318,6 @@
                     });
                 }
 
-                const btnHistoryCopyIssueIds = document.getElementById('btnHistoryCopyIssueIds');
-                if (btnHistoryCopyIssueIds) {
-                    btnHistoryCopyIssueIds.addEventListener('click', async () => {
-                        const selected = historyFilterSelect ? historyFilterSelect.value : '';
-                        const query = historySearchInput ? historySearchInput.value.trim().toLowerCase() : '';
-                        const matchesFilters = (row) => {
-                            if (historyActiveDateFilter && String(row['Date'] || '').trim() !== historyActiveDateFilter) {
-                                return false;
-                            }
-                            if (selected) {
-                                const appEq = normalizeValue(row['App Equipment'], false);
-                                const dashEq = normalizeValue(row['Dashboard Equipment'], false);
-                                if (appEq !== selected && dashEq !== selected) return false;
-                            }
-                            if (query) {
-                                return Object.values(row).some(v => String(v ?? '').toLowerCase().includes(query));
-                            }
-                            return true;
-                        };
-                        const issueRows = [
-                            ...(tabBuckets.mismatch || []),
-                            ...(tabBuckets.missing || []),
-                            ...(tabBuckets.extra || [])
-                        ].filter(matchesFilters);
-                        const dupIds = (tabBuckets.duplicates || []).filter(matchesFilters).map(r => r['ID']);
-                        await copyIdsWithFeedback([...issueRows.map(r => r['ID']), ...dupIds], btnHistoryCopyIssueIds);
-                    });
-                }
-
                 const btnHistoryCopyIds = document.getElementById('btnHistoryCopyIds');
                 if (btnHistoryCopyIds) {
                     btnHistoryCopyIds.addEventListener('click', async () => {
@@ -2320,6 +2340,7 @@
                             if (status === 'Missing in Dashboard') return 'ناقص في الداشبورد';
                             if (status === 'Extra in Dashboard') return 'زيادة في الداشبورد';
                             if (status === 'Duplicate Bag') return 'تكرار شنطة';
+                            if (status === 'Size Exchange') return 'تبديل مقاس';
                             return status;
                         };
 
@@ -2332,6 +2353,8 @@
                             if ('Source' in row) mapped['المصدر'] = row['Source'] === 'App Sheet' ? 'شيت الأبلكيشن' : 'شيت الداشبورد';
                             if ('App Equipment' in row) mapped['معدة الأبلكيشن'] = row['App Equipment'];
                             if ('Dashboard Equipment' in row) mapped['معدة الداشبورد'] = row['Dashboard Equipment'];
+                            if ('Type' in row) mapped['النوع'] = row['Type'];
+                            if ('Qty' in row) mapped['الكمية'] = row['Qty'];
                             if ('Count' in row) mapped['العدد'] = row['Count'];
                             return mapped;
                         });
@@ -2343,6 +2366,7 @@
                             { "المؤشر": "ناقص في الداشبورد", "القيمة": entry.missing || 0 },
                             { "المؤشر": "زيادة في الداشبورد", "القيمة": entry.extra || 0 },
                             { "المؤشر": "تكرار شنط", "القيمة": entry.duplicates || 0 },
+                            { "المؤشر": "تبديل مقاس", "القيمة": entry.sizeExchange || sizeExchangeList.length || 0 },
                             { "المؤشر": "نسبة التطابق الكاملة", "القيمة": `${entry.matchRate || 0}%` }
                         ] : [
                             { "Metric": "Comparison Date", "Value": reportDate },
@@ -2351,6 +2375,7 @@
                             { "Metric": "Missing in Dashboard", "Value": entry.missing || 0 },
                             { "Metric": "Extra in Dashboard", "Value": entry.extra || 0 },
                             { "Metric": "Duplicate Bag Records", "Value": entry.duplicates || 0 },
+                            { "Metric": "Size Exchange", "Value": entry.sizeExchange || sizeExchangeList.length || 0 },
                             { "Metric": "Full Match Rate", "Value": `${entry.matchRate || 0}%` }
                         ];
                         XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), isArExport ? 'الملخص' : 'Summary');
@@ -2376,6 +2401,7 @@
                             if (entry.results.extra && entry.results.extra.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(entry.results.extra)), isArExport ? 'زيادة_الداشبورد' : 'Extra_in_Dashboard');
                             if (entry.results.matched && entry.results.matched.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(entry.results.matched)), isArExport ? 'مطابق_تماما' : 'Fully_Matched');
                             if (entry.results.duplicates && entry.results.duplicates.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(entry.results.duplicates)), isArExport ? 'تكرار_الشنط' : 'Bag_Duplicates');
+                            if (entry.results.sizeExchange && entry.results.sizeExchange.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(entry.results.sizeExchange)), isArExport ? 'تبديل_المقاس' : 'Size_Exchange');
                         }
 
                         const safeDate = String(reportDate).replace(/\s*-\s*/g, '_to_').replace(/\//g, '-');
@@ -2685,6 +2711,13 @@
             let matchedIdx = -1;
             if (selectEl === els.appKeyCol || selectEl === els.dashKeyCol) {
                 matchedIdx = lowerHeaders.findIndex(lh => lh === 'rider id' || lh === 'rider_id' || lh === 'riderid' || lh.includes('rider id') || lh.includes('rider_id'));
+            } else if (selectEl === els.appEquipCol || selectEl === els.dashEquipCol) {
+                // Prioritize actual equipment columns so the "Type" column (e.g. Size exchange) is never auto-selected as Equipment
+                const primaryEquipKeys = ['equip', 'gear', 'product', 'معدة', 'معده', 'صنف'];
+                matchedIdx = lowerHeaders.findIndex(lh => primaryEquipKeys.some(k => lh.includes(k)));
+                if (matchedIdx === -1) {
+                    matchedIdx = lowerHeaders.findIndex(lh => lh !== 'type' && keywords.some(k => lh.includes(k)));
+                }
             }
             if (matchedIdx === -1) {
                 matchedIdx = lowerHeaders.findIndex(lh => keywords.some(k => lh.includes(k)));
@@ -3187,19 +3220,53 @@
                     const normEquip = normalizeValue(rawEquip, false);
                     if (!normKey && !normEquip) return;
                     const qty = qtyCol ? parseRowQty(row[qtyCol]) : 1;
-                    const dateStr = dateCol ? (formatYMDtoDMY(normalizeDateToYMD(row[dateCol])) || String(row[dateCol] ?? '').trim()) : selectedDate;
+                    const ymdDate = dateCol ? normalizeDateToYMD(row[dateCol]) : '';
+                    const normDate = dateCol ? (ymdDate || String(row[dateCol] ?? '').trim()) : '';
+                    const dateStr = dateCol ? (formatYMDtoDMY(ymdDate) || String(row[dateCol] ?? '').trim()) : selectedDate;
                     for (let i = 0; i < qty; i++) {
                         expanded.push({
                             rawKey: String(rawKey ?? '').trim(),
                             rawEquip: String(rawEquip ?? '').trim(),
                             normKey,
                             normEquip,
+                            normDate,
                             dateStr
                         });
                     }
                 });
                 return expanded;
             };
+
+            // Detect "Size exchange" rows from App Sheet's "Type" column and exclude them from comparison
+            // Detect "Size exchange" rows from App Sheet's "Type" column (kept inside full-sheet comparison & listed in their own tab)
+            const appTypeCol = findHeaderByName(state.appHeaders, 'Type');
+            const isSizeExchangeRow = (row) => {
+                if (!appTypeCol) return false;
+                const val = String(row[appTypeCol] ?? '').replace(/\s+/g, ' ').trim().toLowerCase();
+                return val === 'size exchange' || val.includes('size exchange');
+            };
+
+            const sizeExchangeRawRows = activeAppData.filter(isSizeExchangeRow);
+
+            const sizeExchange = sizeExchangeRawRows
+                .map(row => {
+                    const rawKey = String(row[appKey] ?? '').trim();
+                    const rawEquip = String(row[appEquip] ?? '').trim();
+                    const qty = appQtyCol ? parseRowQty(row[appQtyCol]) : 1;
+                    const dateStr = appDateCol
+                        ? (formatYMDtoDMY(normalizeDateToYMD(row[appDateCol])) || String(row[appDateCol] ?? '').trim())
+                        : selectedDate;
+                    return {
+                        Status: 'Size Exchange',
+                        Date: dateStr || selectedDate,
+                        ID: rawKey,
+                        'App Equipment': rawEquip || '—',
+                        'Dashboard Equipment': '—',
+                        Type: String(row[appTypeCol] ?? '').trim() || 'Size Exchange',
+                        Qty: qty
+                    };
+                })
+                .filter(r => r.ID || r['App Equipment'] !== '—');
 
             const appRows = expandRowsByQty(activeAppData, appKey, appEquip, appQtyCol, appDateCol);
             const dashRows = expandRowsByQty(activeDashData, dashKey, dashEquip, dashQtyCol, dashDateCol);
@@ -3242,10 +3309,14 @@
             const extra = [];
             const all = [];
             const appMatchedFlags = new Array(appRows.length).fill(false);
+            const requireSameDate = Boolean(appDateCol && dashDateCol);
 
             appRows.forEach((aRow, aIdx) => {
                 const dIdx = dashRows.findIndex((dRow, idx) =>
-                    !dashUsed[idx] && dRow.normKey === aRow.normKey && dRow.normEquip === aRow.normEquip
+                    !dashUsed[idx]
+                    && dRow.normKey === aRow.normKey
+                    && dRow.normEquip === aRow.normEquip
+                    && (!requireSameDate || dRow.normDate === aRow.normDate)
                 );
                 if (dIdx !== -1) {
                     dashUsed[dIdx] = true;
@@ -3264,7 +3335,11 @@
 
             appRows.forEach((aRow, aIdx) => {
                 if (appMatchedFlags[aIdx]) return;
-                const dIdx = dashRows.findIndex((dRow, idx) => !dashUsed[idx] && dRow.normKey === aRow.normKey);
+                const dIdx = dashRows.findIndex((dRow, idx) =>
+                    !dashUsed[idx]
+                    && dRow.normKey === aRow.normKey
+                    && (!requireSameDate || dRow.normDate === aRow.normDate)
+                );
                 if (dIdx !== -1) {
                     dashUsed[dIdx] = true;
                     appMatchedFlags[aIdx] = true;
@@ -3319,7 +3394,7 @@
             });
             const equipmentBreakdown = Array.from(breakdownMap.values()).sort((a, b) => (b.appCount + b.dashCount) - (a.appCount + a.dashCount));
 
-            state.results = { all, mismatch, missing, extra, matched, duplicates };
+            state.results = { all, mismatch, missing, extra, matched, duplicates, sizeExchange };
             state.equipmentBreakdown = equipmentBreakdown;
             state.dailyIssuesSummary = buildDailyIssuesSummary(state.results);
 
@@ -3343,7 +3418,7 @@
             setText('tabCountExtra', extra.length);
             setText('tabCountMatched', matched.length);
             setText('tabCountDuplicates', duplicates.length);
-
+            setText('tabCountSizeExchange', sizeExchange.length);
             renderEquipmentBreakdown(equipmentBreakdown);
             renderBagDuplicates(duplicates);
             renderDailyIssuesSummary(state.dailyIssuesSummary);
@@ -3361,13 +3436,33 @@
                 missing: missing.length,
                 extra: extra.length,
                 duplicates: duplicates.length,
+                sizeExchange: sizeExchange.length,
                 dateNotice: state.dateNotice,
                 equipmentBreakdown,
                 results: state.results
             });
 
+            if (typeof syncComparisonToGas === 'function') {
+                syncComparisonToGas({
+                    hubId: activeHubId,
+                    comparisonDate: selectedDate,
+                    matchRate,
+                    matched: matched.length,
+                    mismatch: mismatch.length,
+                    missing: missing.length,
+                    extra: extra.length,
+                    duplicates: duplicates.length,
+                    sizeExchange: sizeExchange.length,
+                    totalRecords: totalAll
+                });
+            }
+
             state.hasComparedOnce = true;
             checkCompareReady();
+            // Reset equipment & search filters on each new comparison so all sheet data is visible immediately
+            if (els.equipmentFilter) els.equipmentFilter.value = '';
+            if (els.searchInput) els.searchInput.value = '';
+            if (els.btnClearSearch) els.btnClearSearch.classList.add('hidden');
             setActiveTab('all');
             if (state.dateNotice && els.singleDayNoticeBanner && els.resultsSection) {
                 if (els.singleDayNoticeBanner.parentElement !== els.resultsSection) {
@@ -3384,7 +3479,7 @@
         }
 
         function getScopedResults(results = state.results) {
-            const r = results || { all: [], mismatch: [], missing: [], extra: [], matched: [], duplicates: [] };
+            const r = results || { all: [], mismatch: [], missing: [], extra: [], matched: [], duplicates: [], sizeExchange: [] };
             const day = state.activeDateFilter;
             if (!day) return r;
             const filterByDay = (rows) => (rows || []).filter(row => String(row['Date'] || '').trim() === day);
@@ -3394,7 +3489,8 @@
                 missing: filterByDay(r.missing),
                 extra: filterByDay(r.extra),
                 matched: filterByDay(r.matched),
-                duplicates: filterByDay(r.duplicates)
+                duplicates: filterByDay(r.duplicates),
+                sizeExchange: filterByDay(r.sizeExchange)
             };
         }
 
@@ -3619,6 +3715,34 @@
             return activeBreakdown;
         }
 
+        function rowMatchesEquipmentFilter(row, equipFilter) {
+            const target = String(equipFilter || '').trim().toLowerCase();
+            if (!target) return true;
+            const appNorm = normalizeValue(row['App Equipment'], false);
+            const dashNorm = normalizeValue(row['Dashboard Equipment'], false);
+            return appNorm.includes(target) || dashNorm.includes(target);
+        }
+
+        function updateResultTabCounts() {
+            const scoped = getScopedResults(state.results);
+            const equipFilter = (els.equipmentFilter ? els.equipmentFilter.value : '').trim().toLowerCase();
+            const countRows = (rows) => {
+                const list = rows || [];
+                return equipFilter ? list.filter(row => rowMatchesEquipmentFilter(row, equipFilter)).length : list.length;
+            };
+            const setText = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+            setText('tabCountAll', countRows(scoped.all));
+            setText('tabCountMismatch', countRows(scoped.mismatch));
+            setText('tabCountMissing', countRows(scoped.missing));
+            setText('tabCountExtra', countRows(scoped.extra));
+            setText('tabCountMatched', countRows(scoped.matched));
+            setText('tabCountDuplicates', countRows(scoped.duplicates));
+            setText('tabCountSizeExchange', countRows(scoped.sizeExchange));
+        }
+
         function refreshDashboardForActiveDateFilter() {
             const scoped = getScopedResults(state.results);
             const totalAll = (scoped.all || []).length;
@@ -3626,7 +3750,6 @@
             const mismatchLen = (scoped.mismatch || []).length;
             const missingLen = (scoped.missing || []).length;
             const extraLen = (scoped.extra || []).length;
-            const dupLen = (scoped.duplicates || []).length;
             const matchRate = totalAll > 0 ? Math.round((matchedLen / totalAll) * 100) : 0;
 
             if (els.kpiMatched) els.kpiMatched.textContent = matchedLen;
@@ -3637,22 +3760,12 @@
             if (els.kpiMatchRateBar) els.kpiMatchRateBar.style.width = `${matchRate}%`;
             updateKpiTotalInfo();
 
-            const setText = (id, val) => {
-                const el = document.getElementById(id);
-                if (el) el.textContent = val;
-            };
-            setText('tabCountAll', totalAll);
-            setText('tabCountMismatch', mismatchLen);
-            setText('tabCountMissing', missingLen);
-            setText('tabCountExtra', extraLen);
-            setText('tabCountMatched', matchedLen);
-            setText('tabCountDuplicates', dupLen);
-
             renderDailyIssuesSummary(state.dailyIssuesSummary);
             const activeBreakdown = refreshBreakdownAndDuplicatesForFilter();
             renderKpiEquipBreakdown(state.results);
             updateStatusBanner(scoped);
             populateEquipmentFilter(activeBreakdown);
+            updateResultTabCounts();
             renderTable();
         }
 
@@ -3806,9 +3919,10 @@
                 const missingRows = filterByDay(state.results.missing);
                 const extraRows = filterByDay(state.results.extra);
                 const duplicateRows = filterByDay(state.results.duplicates);
+                const sizeExchangeRows = filterByDay(state.results.sizeExchange);
                 const allRows = filterByDay(state.results.all);
 
-                if (allRows.length === 0 && duplicateRows.length === 0) {
+                if (allRows.length === 0 && duplicateRows.length === 0 && sizeExchangeRows.length === 0) {
                     showToast(isArExport ? 'لا توجد نتائج مقارنة للتصدير' : 'No comparison results to export', 'warning');
                     return;
                 }
@@ -3824,6 +3938,7 @@
                     if (status === 'Missing in Dashboard') return 'ناقص في الداشبورد';
                     if (status === 'Extra in Dashboard') return 'زيادة في الداشبورد';
                     if (status === 'Duplicate Bag') return 'تكرار شنطة';
+                    if (status === 'Size Exchange') return 'تبديل مقاس';
                     return status;
                 };
 
@@ -3836,6 +3951,8 @@
                     if ('Source' in row) mapped['المصدر'] = row['Source'] === 'App Sheet' ? 'شيت الأبلكيشن' : 'شيت الداشبورد';
                     if ('App Equipment' in row) mapped['معدة الأبلكيشن'] = row['App Equipment'];
                     if ('Dashboard Equipment' in row) mapped['معدة الداشبورد'] = row['Dashboard Equipment'];
+                    if ('Type' in row) mapped['النوع'] = row['Type'];
+                    if ('Qty' in row) mapped['الكمية'] = row['Qty'];
                     if ('Count' in row) mapped['العدد'] = row['Count'];
                     return mapped;
                 });
@@ -3847,6 +3964,7 @@
                     { "المؤشر": "ناقص في الداشبورد", "القيمة": missingRows.length },
                     { "المؤشر": "زيادة في الداشبورد", "القيمة": extraRows.length },
                     { "المؤشر": "تكرار شنط", "القيمة": duplicateRows.length },
+                    { "المؤشر": "تبديل مقاس", "القيمة": sizeExchangeRows.length },
                     { "المؤشر": "نسبة التطابق الكاملة", "القيمة": `${matchRate}%` }
                 ] : [
                     { "Metric": "Comparison Date", "Value": reportDate },
@@ -3855,6 +3973,7 @@
                     { "Metric": "Missing in Dashboard", "Value": missingRows.length },
                     { "Metric": "Extra in Dashboard", "Value": extraRows.length },
                     { "Metric": "Duplicate Bag Records", "Value": duplicateRows.length },
+                    { "Metric": "Size Exchange", "Value": sizeExchangeRows.length },
                     { "Metric": "Full Match Rate", "Value": `${matchRate}%` }
                 ];
                 XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(summary), isArExport ? 'الملخص' : 'Summary');
@@ -3896,6 +4015,7 @@
                 if (missingRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(missingRows)), isArExport ? 'ناقص_الداشبورد' : 'Missing_in_Dashboard');
                 if (extraRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(extraRows)), isArExport ? 'زيادة_الداشبورد' : 'Extra_in_Dashboard');
                 if (duplicateRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(duplicateRows)), isArExport ? 'تكرار_الشنط' : 'Bag_Duplicates');
+                if (sizeExchangeRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(sizeExchangeRows)), isArExport ? 'تبديل_المقاس' : 'Size_Exchange');
                 if (matchedRows.length) XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(localizeRows(matchedRows)), isArExport ? 'مطابق_تماما' : 'Fully_Matched');
 
                 const safeDate = String(reportDate || 'report')
@@ -4030,6 +4150,7 @@
                 }
             });
             populateEquipmentFilter(getActiveEquipmentBreakdown());
+            updateResultTabCounts();
             renderTable();
         }
 
@@ -4041,7 +4162,10 @@
         });
 
         if (els.equipmentFilter) {
-            els.equipmentFilter.addEventListener('change', renderTable);
+            els.equipmentFilter.addEventListener('change', () => {
+                updateResultTabCounts();
+                renderTable();
+            });
         }
         function syncSearchClearBtn() {
             if (els.btnClearSearch && els.searchInput) {
@@ -4127,6 +4251,7 @@
 
             els.tableEmptyState.classList.add('hidden');
             const isDupTab = state.activeTab === 'duplicates';
+            const isSizeExTab = state.activeTab === 'sizeExchange';
             const sortIcon = state.dateSortOrder === 'asc'
                 ? 'fa-solid fa-arrow-up-short-wide text-[#B8FF2C]'
                 : state.dateSortOrder === 'desc'
@@ -4138,10 +4263,12 @@
 
             const headers = isDupTab
                 ? (isAr ? ['الحالة', 'التاريخ', 'ID', 'المصدر', 'تفاصيل المعدة', 'العدد'] : ['Status', 'Date', 'ID', 'Source', 'Equipment Details', 'Count'])
-                : (isAr ? ['الحالة', 'التاريخ', 'ID', 'معدة الأبلكيشن', 'معدة الداشبورد'] : ['Status', 'Date', 'ID', 'App Equipment', 'Dashboard Equipment']);
+                : isSizeExTab
+                    ? (isAr ? ['الحالة', 'التاريخ', 'ID', 'معدة الأبلكيشن', 'النوع', 'الكمية'] : ['Status', 'Date', 'ID', 'App Equipment', 'Type', 'Qty'])
+                    : (isAr ? ['الحالة', 'التاريخ', 'ID', 'معدة الأبلكيشن', 'معدة الداشبورد'] : ['Status', 'Date', 'ID', 'App Equipment', 'Dashboard Equipment']);
 
             els.tableHead.innerHTML = `<tr>${headers.map((h, idx) => {
-                if (idx === 1) {
+                if (!isDupTab && idx === 1) {
                     return `<th class="px-4 py-3 whitespace-nowrap">
                         <button type="button" onclick="toggleDateSort()" title="${escapeHtml(sortTitle)}" class="inline-flex items-center gap-1.5 hover:text-[#B8FF2C] transition uppercase font-bold">
                             <span>${escapeHtml(h)}</span>
@@ -4158,6 +4285,7 @@
                 if (status === 'Missing in Dashboard') return 'bg-rose-100 text-rose-700';
                 if (status === 'Extra in Dashboard') return 'bg-amber-100 text-amber-800';
                 if (status === 'Duplicate Bag') return 'bg-amber-100 text-amber-900';
+                if (status === 'Size Exchange') return 'bg-sky-100 text-sky-800';
                 return 'bg-slate-100 text-slate-700';
             };
 
@@ -4168,6 +4296,7 @@
                 if (status === 'Missing in Dashboard') return 'ناقص في الداشبورد';
                 if (status === 'Extra in Dashboard') return 'زيادة في الداشبورد';
                 if (status === 'Duplicate Bag') return 'تكرار شنطة';
+                if (status === 'Size Exchange') return 'تبديل مقاس';
                 return status;
             };
 
@@ -4195,6 +4324,25 @@
                             <td class="px-4 py-3 text-slate-600 whitespace-nowrap">${escapeHtml(srcLabel)}</td>
                             <td class="px-4 py-3 text-slate-800 font-medium">${escapeHtml(details)}</td>
                             <td class="px-4 py-3 font-extrabold text-amber-800 tabular-nums">x${escapeHtml(row['Count'])}</td>
+                        </tr>`;
+                }
+
+                if (isSizeExTab) {
+                    return `
+                        <tr class="hover:bg-sky-50/40 transition">
+                            <td class="px-4 py-3 whitespace-nowrap">
+                                <span class="px-2.5 py-1 rounded-full text-xs font-bold ${statusClass}">${escapeHtml(statusLabel(row['Status']))}</span>
+                            </td>
+                            <td class="px-4 py-3 text-slate-500 tabular-nums whitespace-nowrap">${escapeHtml(row['Date'] || '—')}</td>
+                            <td class="px-4 py-3 font-mono font-bold text-slate-900 tabular-nums whitespace-nowrap">
+                                <button type="button" onclick="copySingleId('${jsId}')" class="inline-flex items-center gap-1.5 hover:text-[#FF5A00] transition" title="${isAr ? 'اضغط لنسخ الـ ID' : 'Click to copy ID'}">
+                                    <span>${safeId}</span>
+                                    <i class="fa-regular fa-copy text-[11px] text-slate-400"></i>
+                                </button>
+                            </td>
+                            <td class="px-4 py-3 text-slate-700">${escapeHtml(row['App Equipment'] || '—')}</td>
+                            <td class="px-4 py-3 text-sky-800 font-semibold whitespace-nowrap">${escapeHtml(row['Type'] || 'Size Exchange')}</td>
+                            <td class="px-4 py-3 font-extrabold text-slate-800 tabular-nums">${escapeHtml(row['Qty'] ?? 1)}</td>
                         </tr>`;
                 }
 
@@ -4367,32 +4515,6 @@
             els.btnCompare.addEventListener('click', runComparison);
         }
 
-        if (els.btnCopyIssueIds) {
-            els.btnCopyIssueIds.addEventListener('click', async () => {
-                // Collect ALL issue IDs across Mismatch, Missing, Extra, and Bag Duplicates
-                // (respects activeDateFilter only if a specific day was clicked; ignores table search/equipment filter)
-                const filterByDayOnly = (row) => {
-                    if (state.activeDateFilter && String(row['Date'] || '').trim() !== state.activeDateFilter) {
-                        return false;
-                    }
-                    return true;
-                };
-                const rawIssueIds = [
-                    ...(state.results.mismatch || []).filter(filterByDayOnly).map(r => r['ID']),
-                    ...(state.results.missing || []).filter(filterByDayOnly).map(r => r['ID']),
-                    ...(state.results.extra || []).filter(filterByDayOnly).map(r => r['ID']),
-                    ...(state.results.duplicates || []).filter(filterByDayOnly).map(r => r['ID']),
-                    ...(state.results.all || [])
-                        .filter(r => r['Status'] !== 'Fully Matched' && filterByDayOnly(r))
-                        .map(r => r['ID'])
-                ];
-                const uniqueIssueIds = Array.from(new Set(
-                    rawIssueIds.map(id => String(id ?? '').trim()).filter(Boolean)
-                ));
-                await copyIdsWithFeedback(uniqueIssueIds, els.btnCopyIssueIds);
-            });
-        }
-
         if (els.btnCopyIds) {
             els.btnCopyIds.addEventListener('click', async () => {
                 const rows = getFilteredRows();
@@ -4414,7 +4536,7 @@
                 state.dashData = [];
                 state.appHeaders = [];
                 state.dashHeaders = [];
-                state.results = { all: [], mismatch: [], missing: [], extra: [], matched: [], duplicates: [] };
+                state.results = { all: [], mismatch: [], missing: [], extra: [], matched: [], duplicates: [], sizeExchange: [] };
                 state.equipmentBreakdown = [];
                 state.dailyIssuesSummary = [];
                 state.activeTab = 'all';
@@ -4624,6 +4746,7 @@
                 tabExtra: 'Extra in Dashboard',
                 tabMatched: 'Fully Matched',
                 tabDuplicates: 'Bag Duplicates',
+                tabSizeExchange: 'Size Exchange',
                 copyIssueIds: 'Copy Issue IDs',
                 copyIds: 'Copy IDs',
                 exportExcel: 'Export Excel',
@@ -4694,6 +4817,7 @@
                 tabExtra: 'زيادة في الداشبورد',
                 tabMatched: 'مطابق تماماً',
                 tabDuplicates: 'تكرار الشنط',
+                tabSizeExchange: 'تبديل المقاس',
                 copyIssueIds: 'نسخ IDs المشاكل',
                 copyIds: 'نسخ الـ IDs',
                 exportExcel: 'تصدير Excel',
@@ -4813,6 +4937,31 @@
                 if (payload) localStorage.setItem(GAS_AUTH_CONFIG.SESSION_KEY, JSON.stringify(payload));
                 else localStorage.removeItem(GAS_AUTH_CONFIG.SESSION_KEY);
             } catch (_) {}
+        }
+
+        function syncComparisonToGas(summary) {
+            try {
+                const saved = loadGasSession();
+                if (!saved || !saved.email || !saved.token) return;
+                callGasJsonp({
+                    action: 'log_comparison',
+                    email: saved.email,
+                    deviceId: getOrCreateDeviceId(),
+                    token: saved.token,
+                    hubId: summary.hubId || activeHubId,
+                    comparisonDate: summary.comparisonDate || '',
+                    matchRate: summary.matchRate || 0,
+                    matched: summary.matched || 0,
+                    mismatch: summary.mismatch || 0,
+                    missing: summary.missing || 0,
+                    extra: summary.extra || 0,
+                    duplicates: summary.duplicates || 0,
+                    sizeExchange: summary.sizeExchange || 0,
+                    totalRecords: summary.totalRecords || 0
+                });
+            } catch (err) {
+                console.warn('Background comparison sync skipped:', err);
+            }
         }
 
         function callGasJsonp(params) {
