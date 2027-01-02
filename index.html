@@ -865,6 +865,7 @@
                             <option value="viewer">Viewer</option>
                             <option value="editor">Editor</option>
                             <option value="admin">Admin</option>
+                            <option value="owner">Owner</option>
                         </select>
                     </div>
                     <div class="flex flex-wrap gap-2" id="mgrHubsBox">
@@ -5323,7 +5324,7 @@
             if (emailEl) emailEl.value = u.email || '';
             if (roleEl) {
                 const r = String(u.role || 'viewer').toLowerCase();
-                roleEl.value = r === 'owner' ? 'admin' : (['admin', 'editor', 'viewer'].includes(r) ? r : 'viewer');
+                roleEl.value = ['owner', 'admin', 'editor', 'viewer'].includes(r) ? r : 'viewer';
             }
             const userHubs = Array.isArray(u.hubs) ? u.hubs : [];
             document.querySelectorAll('.mgr-hub').forEach((cb) => {
