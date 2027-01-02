@@ -5408,8 +5408,13 @@
                 return;
             }
             const users = res.users || [];
-            cachedMgrUsers = users;
-            listEl.innerHTML = users.map((u, idx) => {
+            const isCurrentActorOwner = String(gasCurrentUser && gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
+            const visibleUsers = users.filter((u) => {
+                const isOwnerRow = Boolean(u.isOwner) || String(u.email || '').toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
+                return isOwnerRow ? isCurrentActorOwner : true;
+            });
+            cachedMgrUsers = visibleUsers;
+            listEl.innerHTML = visibleUsers.map((u, idx) => {
                 const isOwnerRow = Boolean(u.isOwner) || String(u.email || '').toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
                 const roleBadge = isOwnerRow ? 'OWNER' : String(u.role || 'viewer').toUpperCase();
                 const perms = [
@@ -5428,7 +5433,7 @@
                             <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(perms)}</div>
                         </div>
                         <div class="flex items-center gap-1.5 shrink-0">
-                            <button type="button" data-mgr-edit="${idx}" class="mgr-edit-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Edit</button>
+                            ${isOwnerRow ? '<span class="px-2.5 py-1.5 rounded-lg bg-amber-50 text-amber-800 border border-amber-200 font-bold">Protected</span>' : `<button type="button" data-mgr-edit="${idx}" class="mgr-edit-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Edit</button>`}
                             ${isOwnerRow ? '' : `<button type="button" data-mgr-email="${escapeHtml(u.email)}" class="mgr-del-btn px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold">Remove</button>`}
                         </div>
                     </div>`;
