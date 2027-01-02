@@ -1368,12 +1368,33 @@
         }
 
         function updateHubTabsUI() {
+            let hasUser = false;
+            let isAdmin = false;
+            let allowedHubs = HUB_IDS;
+            try {
+                if (typeof gasCurrentUser !== 'undefined' && gasCurrentUser) {
+                    hasUser = true;
+                    isAdmin = typeof isCurrentUserAdminOrOwner === 'function' ? isCurrentUserAdminOrOwner() : false;
+                    if (Array.isArray(gasCurrentUser.hubs) && gasCurrentUser.hubs.length > 0) {
+                        allowedHubs = gasCurrentUser.hubs;
+                    }
+                }
+            } catch (_) {
+                // gasCurrentUser is not yet initialized during initial script parse
+                hasUser = false;
+                isAdmin = false;
+            }
+
             document.querySelectorAll('#hubTabsBar .hub-tab-btn').forEach(btn => {
                 const hubId = btn.getAttribute('data-hub-id');
                 const isActive = hubId === activeHubId;
+                const allowed = !hasUser || isAdmin || allowedHubs.includes(hubId);
                 btn.className = isActive
                     ? 'hub-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition flex items-center gap-2 bg-[#1A0C08] text-white shadow-sm'
                     : 'hub-tab-btn px-3.5 py-1.5 rounded-full text-xs font-extrabold whitespace-nowrap transition flex items-center gap-2 bg-[#2E1610]/70 text-white/90 hover:bg-[#1A0C08]';
+                btn.disabled = !allowed;
+                btn.classList.toggle('hidden', !allowed);
+                btn.classList.toggle('cursor-not-allowed', !allowed);
                 const icon = btn.querySelector('i');
                 if (icon) {
                     icon.className = isActive
