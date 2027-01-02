@@ -2477,7 +2477,7 @@
             const isAr = document.documentElement.lang === 'ar';
             const logs = getDailyLogs();
             const canDelete = typeof canCurrentUserDeleteLog === 'function' ? canCurrentUserDeleteLog() : true;
-
+            const isAdmin = typeof isCurrentUserAdminOrOwner === 'function' ? isCurrentUserAdminOrOwner() : false;
             if (els.historyDetailView) els.historyDetailView.classList.add('hidden');
             if (els.dailyLogList) els.dailyLogList.classList.remove('hidden');
 
@@ -2515,7 +2515,7 @@
                             <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${rateColor}">${escapeHtml(String(entry.matchRate ?? 0))}%</span>
                             <span class="font-extrabold text-sm text-slate-900 tabular-nums">${escapeHtml(entry.date || '—')}</span>
                             <span class="text-xs text-slate-400 font-semibold tabular-nums">${escapeHtml(entry.time || '')}</span>
-                            ${entry.userEmail ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#C94400] border border-orange-200">${escapeHtml(String(entry.userEmail).split('@')[0])}</span>` : ''}
+                            ${isAdmin && entry.userEmail ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#C94400] border border-orange-200">${escapeHtml(String(entry.userEmail).split('@')[0])}</span>` : ''}
                             ${runsBadge}
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -5119,33 +5119,35 @@
                 });
                 if (!res || !res.ok || !Array.isArray(res.logs)) return;
                 const localLogs = getDailyLogs(hubId);
-                const mergedMap = new Map();
+                const localByDate = new Map();
 
                 localLogs.forEach((l) => {
-                    if (l && l.date) mergedMap.set(l.date, l);
+                    if (l && l.date) localByDate.set(l.date, l);
                 });
 
-                res.logs.forEach((remote) => {
-                    if (!remote || !remote.date) return;
-                    const existing = mergedMap.get(remote.date);
-                    if (existing) {
-                        mergedMap.set(remote.date, {
-                            ...remote,
-                            results: existing.results || null,
-                            equipmentBreakdown: existing.equipmentBreakdown || [],
-                            dateNotice: existing.dateNotice || null
-                        });
-                    } else {
-                        mergedMap.set(remote.date, remote);
-                    }
-                });
+                // Use Google Sheets (shared_hub_logs) as the single source of truth
+                // so deletions made by Owner/Admin immediately clear from other users.
+                const synced = res.logs
+                    .filter((remote) => remote && remote.date)
+                    .map((remote) => {
+                        const existing = localByDate.get(remote.date);
+                        if (existing) {
+                            return {
+                                ...remote,
+                                results: existing.results || null,
+                                equipmentBreakdown: existing.equipmentBreakdown || [],
+                                dateNotice: existing.dateNotice || null
+                            };
+                        }
+                        return remote;
+                    })
+                    .sort((a, b) => {
+                        const da = normalizeDateToYMD(a.date) || a.date || '';
+                        const db = normalizeDateToYMD(b.date) || b.date || '';
+                        return db.localeCompare(da);
+                    });
 
-                const merged = Array.from(mergedMap.values()).sort((a, b) => {
-                    const da = normalizeDateToYMD(a.date) || a.date || '';
-                    const db = normalizeDateToYMD(b.date) || b.date || '';
-                    return db.localeCompare(da);
-                });
-                saveDailyLogs(merged, hubId);
+                saveDailyLogs(synced, hubId);
                 if (hubId === activeHubId) renderDailyLogs();
             } catch (err) {
                 console.warn('Shared hub log sync skipped:', err);
