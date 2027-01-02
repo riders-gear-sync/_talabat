@@ -1549,6 +1549,7 @@
             checkCompareReady();
             updateHubTabsUI();
             renderDailyLogs();
+            if (typeof syncSharedLogsForActiveHub === 'function') syncSharedLogsForActiveHub(activeHubId);
             showToast(`Switched to ${hubId.replace('-', ' ').toUpperCase()}`, 'info');
         }
 
@@ -2461,9 +2462,13 @@
                 showToast(isAr ? 'ليس لديك صلاحية حذف السجل. تواصل مع الأدمن.' : 'Deleting history logs is not allowed for your account.', 'warning');
                 return;
             }
+            const target = getDailyLogs().find(item => item.id === id);
             const logs = getDailyLogs().filter(item => item.id !== id);
             saveDailyLogs(logs);
             renderDailyLogs();
+            if (target && typeof deleteSharedHubLogOnGas === 'function') {
+                deleteSharedHubLogOnGas(activeHubId, target.id, target.date);
+            }
             showToast(isAr ? 'تم حذف السجل' : 'Log entry deleted', 'info');
         };
 
@@ -2510,6 +2515,7 @@
                             <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${rateColor}">${escapeHtml(String(entry.matchRate ?? 0))}%</span>
                             <span class="font-extrabold text-sm text-slate-900 tabular-nums">${escapeHtml(entry.date || '—')}</span>
                             <span class="text-xs text-slate-400 font-semibold tabular-nums">${escapeHtml(entry.time || '')}</span>
+                            ${entry.userEmail ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-orange-50 text-[#C94400] border border-orange-200">${escapeHtml(String(entry.userEmail).split('@')[0])}</span>` : ''}
                             ${runsBadge}
                         </div>
                         <div class="flex flex-wrap items-center gap-2 shrink-0">
@@ -4758,6 +4764,9 @@
                 }
                 saveDailyLogs([]);
                 renderDailyLogs();
+                if (typeof clearSharedHubLogsOnGas === 'function') {
+                    clearSharedHubLogsOnGas(activeHubId);
+                }
                 showToast(isAr ? 'تم مسح كل السجلات بنجاح' : 'All history logs cleared', 'info');
             });
         }
@@ -5047,65 +5056,83 @@
             }
         }
 
-        function callGasJsonp(params) {
-            return new Promise((resolve) => {
-                try {
-                    const cbName = '__gasCb_' + Date.now() + '_' + Math.floor(Math.random() * 1e6);
-                    const url = new URL(GAS_AUTH_CONFIG.WEB_APP_URL);
-                    Object.keys(params || {}).forEach((k) => {
-                        if (params[k] !== undefined && params[k] !== null) {
-                            url.searchParams.set(k, String(params[k]));
-                        }
-                    });
-                    url.searchParams.set('callback', cbName);
+        async function syncSharedLogsForActiveHub(hubId = activeHubId) {
+            try {
+                const saved = loadGasSession();
+                if (!saved || !saved.email || !saved.token) return;
+                const res = await callGasJsonp({
+                    action: 'list_hub_logs',
+                    email: saved.email,
+                    deviceId: getOrCreateDeviceId(),
+                    token: saved.token,
+                    hubId: hubId
+                });
+                if (!res || !res.ok || !Array.isArray(res.logs)) return;
+                const localLogs = getDailyLogs(hubId);
+                const mergedMap = new Map();
 
-                    const script = document.createElement('script');
-                    let done = false;
-                    const cleanup = () => {
-                        if (script.parentNode) script.parentNode.removeChild(script);
-                        try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
-                    };
+                localLogs.forEach((l) => {
+                    if (l && l.date) mergedMap.set(l.date, l);
+                });
 
-                    const timer = setTimeout(() => {
-                        if (done) return;
-                        done = true;
-                        cleanup();
-                        resolve({ ok: false, error: 'Request timed out.' });
-                    }, 15000);
+                res.logs.forEach((remote) => {
+                    if (!remote || !remote.date) return;
+                    const existing = mergedMap.get(remote.date);
+                    if (existing) {
+                        mergedMap.set(remote.date, {
+                            ...remote,
+                            results: existing.results || null,
+                            equipmentBreakdown: existing.equipmentBreakdown || [],
+                            dateNotice: existing.dateNotice || null
+                        });
+                    } else {
+                        mergedMap.set(remote.date, remote);
+                    }
+                });
 
-                    window[cbName] = (data) => {
-                        if (done) return;
-                        done = true;
-                        clearTimeout(timer);
-                        cleanup();
-                        resolve(data || { ok: false, error: 'Empty response' });
-                    };
-
-                    script.onerror = () => {
-                        if (done) return;
-                        done = true;
-                        clearTimeout(timer);
-                        cleanup();
-                        resolve({ ok: false, error: 'Network error contacting Apps Script.' });
-                    };
-
-                    script.src = url.toString();
-                    document.body.appendChild(script);
-                } catch (err) {
-                    resolve({ ok: false, error: err && err.message ? err.message : 'Request failed' });
-                }
-            });
+                const merged = Array.from(mergedMap.values()).sort((a, b) => {
+                    const da = normalizeDateToYMD(a.date) || a.date || '';
+                    const db = normalizeDateToYMD(b.date) || b.date || '';
+                    return db.localeCompare(da);
+                });
+                saveDailyLogs(merged, hubId);
+                if (hubId === activeHubId) renderDailyLogs();
+            } catch (err) {
+                console.warn('Shared hub log sync skipped:', err);
+            }
         }
 
-        function setGasAuthError(msg) {
-            const el = document.getElementById('gasAuthError');
-            if (!el) return;
-            if (!msg) {
-                el.textContent = '';
-                el.classList.add('hidden');
-            } else {
-                el.textContent = msg;
-                el.classList.remove('hidden');
+        function deleteSharedHubLogOnGas(hubId, logId, date) {
+            try {
+                const saved = loadGasSession();
+                if (!saved || !saved.email || !saved.token) return;
+                callGasJsonp({
+                    action: 'delete_hub_log',
+                    email: saved.email,
+                    deviceId: getOrCreateDeviceId(),
+                    token: saved.token,
+                    hubId: hubId,
+                    logId: logId || '',
+                    date: date || ''
+                });
+            } catch (err) {
+                console.warn('Shared log delete skipped:', err);
+            }
+        }
+
+        function clearSharedHubLogsOnGas(hubId) {
+            try {
+                const saved = loadGasSession();
+                if (!saved || !saved.email || !saved.token) return;
+                callGasJsonp({
+                    action: 'clear_hub_logs',
+                    email: saved.email,
+                    deviceId: getOrCreateDeviceId(),
+                    token: saved.token,
+                    hubId: hubId
+                });
+            } catch (err) {
+                console.warn('Shared log clear skipped:', err);
             }
         }
 
@@ -5277,6 +5304,7 @@
             if (res && res.ok && res.user) {
                 gasCurrentUser = res.user;
                 applyGasPermissionsToUI();
+                syncSharedLogsForActiveHub(activeHubId);
             } else {
                 gasCurrentUser = null;
                 saveGasSession(null);
@@ -5345,6 +5373,7 @@
                 });
                 gasCurrentUser = res.user;
                 applyGasPermissionsToUI();
+                syncSharedLogsForActiveHub(activeHubId);
                 showToast('Signed in successfully', 'success');
             });
         }
