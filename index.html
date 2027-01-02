@@ -79,10 +79,6 @@
                             <i class="fa-solid fa-globe text-[10px]"></i>
                             <span id="langToggleLabel">AR</span>
                         </button>
-                        <button id="btnOpenAccessManager" type="button" class="hidden px-3 py-1.5 bg-[#1A0C08] hover:bg-[#2E1610] text-[#B8FF2C] border border-white/20 text-xs font-extrabold rounded-full shadow-sm transition flex items-center gap-1.5">
-                            <i class="fa-solid fa-shield-halved"></i>
-                            <span>Access</span>
-                        </button>
                         <span id="headerUserBadge" class="hidden px-3 py-1 bg-[#1A0C08]/80 text-white text-[11px] font-bold rounded-full border border-white/15"></span>
                         <button id="btnGasSignOut" type="button" class="hidden px-3 py-1.5 bg-[#1A0C08] hover:bg-rose-950 text-white text-xs font-extrabold rounded-full shadow-sm transition flex items-center gap-1.5">
                             <i class="fa-solid fa-right-from-bracket text-rose-300"></i>
@@ -840,64 +836,6 @@
             </div>
 
             <div id="gasAuthError" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
-        </div>
-    </div>
-
-    <!-- Admin Access Manager Modal -->
-    <div id="gasAccessModal" class="hidden fixed inset-0 z-50 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4">
-        <div class="bg-white w-full max-w-xl rounded-3xl shadow-2xl border border-slate-200 max-h-[90vh] flex flex-col overflow-hidden">
-            <div class="px-6 py-4 bg-[#23120B] text-white flex items-center justify-between">
-                <div class="flex items-center gap-2.5">
-                    <i class="fa-solid fa-shield-halved text-[#B8FF2C]"></i>
-                    <h3 class="text-sm font-extrabold">Hub Access Manager</h3>
-                </div>
-                <button id="btnCloseAccessManager" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 text-white flex items-center justify-center transition">
-                    <i class="fa-solid fa-xmark"></i>
-                </button>
-            </div>
-
-            <div class="p-6 overflow-y-auto space-y-5">
-                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-3">
-                    <h4 class="text-xs font-extrabold text-slate-700">Add / Update User Access</h4>
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                        <input id="mgrUserEmail" type="email" placeholder="user@talabat.com" class="sm:col-span-2 px-3 py-2 text-xs font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
-                        <select id="mgrUserRole" class="px-3 py-2 text-xs font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5A00]">
-                            <option value="viewer">Viewer</option>
-                            <option value="editor">Editor</option>
-                            <option value="admin">Admin</option>
-                        </select>
-                    </div>
-                    <div class="flex flex-wrap gap-2 text-xs font-bold text-slate-700">
-                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-1" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 1</label>
-                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-2" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 2</label>
-                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-3" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 3</label>
-                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-4" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 4</label>
-                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-5" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 5</label>
-                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-6" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 6</label>
-                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-7" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 7</label>
-                        <label class="inline-flex items-center gap-1.5 px-2.5 py-1 bg-white border border-slate-200 rounded-lg cursor-pointer"><input type="checkbox" value="hub-8" checked class="mgr-hub-cb accent-[#FF5A00]"> Hub 8</label>
-                    </div>
-                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
-                        <div class="flex flex-wrap items-center gap-3 text-xs font-bold text-slate-700">
-                            <button id="btnMgrToggleAllHubs" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-extrabold transition">All Hubs</button>
-                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanCompare" type="checkbox" checked class="accent-[#FF5A00]"> Can Compare</label>
-                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanExport" type="checkbox" checked class="accent-[#FF5A00]"> Can Export</label>
-                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanCopyIds" type="checkbox" checked class="accent-[#FF5A00]"> Can Copy IDs</label>
-                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanViewHistory" type="checkbox" checked class="accent-[#FF5A00]"> View History</label>
-                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanDelete" type="checkbox" class="accent-[#FF5A00]"> Can Delete Log</label>
-                            <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrIsActive" type="checkbox" checked class="accent-emerald-600"> Active</label>
-                        </div>
-                        <button id="btnMgrSaveUser" type="button" class="px-4 py-2 bg-[#FF5A00] hover:bg-[#E04E00] text-white text-xs font-extrabold rounded-xl shadow-sm transition">
-                            Save &amp; Sync
-                        </button>
-                    </div>
-                </div>
-
-                <div>
-                    <h4 class="text-xs font-extrabold text-slate-700 mb-2">Assigned Users</h4>
-                    <div id="mgrUsersList" class="space-y-2"></div>
-                </div>
-            </div>
         </div>
     </div>
 
@@ -5090,13 +5028,11 @@
         function applyGasPermissionsToUI() {
             const gate = document.getElementById('gasAuthGate');
             const badge = document.getElementById('headerUserBadge');
-            const btnAccess = document.getElementById('btnOpenAccessManager');
             const btnSignOut = document.getElementById('btnGasSignOut');
 
             if (!gasCurrentUser) {
                 if (gate) gate.classList.remove('hidden');
                 if (badge) badge.classList.add('hidden');
-                if (btnAccess) btnAccess.classList.add('hidden');
                 if (btnSignOut) btnSignOut.classList.add('hidden');
                 return;
             }
@@ -5108,12 +5044,6 @@
                 const roleLabel = isOwner ? 'OWNER' : String(gasCurrentUser.role || 'viewer').toUpperCase();
                 badge.textContent = `${gasCurrentUser.email} · ${roleLabel}`;
                 badge.classList.remove('hidden');
-            }
-            if (btnAccess) {
-                const role = String(gasCurrentUser.role || '').toLowerCase();
-                const isOwnerOrAdmin = role === 'admin' || role === 'owner'
-                    || String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
-                btnAccess.classList.toggle('hidden', !isOwnerOrAdmin);
             }
             if (btnSignOut) btnSignOut.classList.remove('hidden');
 
@@ -5196,104 +5126,6 @@
             }
         }
 
-        async function renderAssignedUsersList() {
-            const listEl = document.getElementById('mgrUsersList');
-            const saved = loadGasSession();
-            if (!listEl || !saved) return;
-            listEl.innerHTML = '<p class="text-xs text-slate-400">Loading users...</p>';
-
-            const res = await callGasJsonp({
-                action: 'list_users',
-                email: saved.email,
-                deviceId: getOrCreateDeviceId(),
-                token: saved.token
-            });
-            if (!res || !res.ok || !Array.isArray(res.users)) {
-                listEl.innerHTML = `<p class="text-xs text-rose-600 font-bold">${escapeHtml((res && res.error) || 'Failed to load users')}</p>`;
-                return;
-            }
-
-            window.__gasUsersCache = res.users;
-
-            listEl.innerHTML = res.users.map((u) => {
-                const isPrimaryAdmin = u.email === GAS_AUTH_CONFIG.DEFAULT_ADMIN;
-                const activeBadge = u.isActive === false
-                    ? '<span class="px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 text-[10px] font-bold">SUSPENDED</span>'
-                    : '<span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-700 text-[10px] font-bold">ACTIVE</span>';
-                return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs">
-                        <div>
-                            <div class="font-extrabold text-slate-900 flex flex-wrap items-center gap-1.5">
-                                <span>${escapeHtml(u.email)}</span>
-                                <span class="px-2 py-0.5 rounded-full bg-orange-100 text-[#C94400] text-[10px] uppercase">${escapeHtml(u.role)}</span>
-                                ${activeBadge}
-                            </div>
-                            <div class="text-[11px] text-slate-500 mt-0.5">
-                                Hubs: ${escapeHtml((u.hubs || []).join(', ') || 'none')} · Compare: ${u.canCompare !== false ? 'Yes' : 'No'} · Export: ${u.canExport ? 'Yes' : 'No'} · Copy: ${u.canCopyIds !== false ? 'Yes' : 'No'} · History: ${u.canViewHistory !== false ? 'Yes' : 'No'} · Delete: ${u.canDeleteLog ? 'Yes' : 'No'}
-                            </div>
-                        </div>
-                        ${isPrimaryAdmin ? '' : `
-                            <div class="flex items-center gap-1.5 shrink-0">
-                                <button type="button" data-edit-email="${escapeHtml(u.email)}" class="mgr-edit-btn px-3 py-1.5 rounded-lg bg-white hover:bg-orange-50 text-slate-800 font-bold border border-slate-200">
-                                    Edit
-                                </button>
-                                <button type="button" data-del-email="${escapeHtml(u.email)}" class="mgr-del-btn px-3 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold border border-rose-200">
-                                    Remove
-                                </button>
-                            </div>
-                        `}
-                    </div>
-                `;
-            }).join('');
-
-            listEl.querySelectorAll('.mgr-edit-btn').forEach((btn) => {
-                btn.addEventListener('click', () => {
-                    const targetEmail = btn.getAttribute('data-edit-email');
-                    const u = (window.__gasUsersCache || []).find((item) => item.email === targetEmail);
-                    if (!u) return;
-                    const emailInput = document.getElementById('mgrUserEmail');
-                    const roleSelect = document.getElementById('mgrUserRole');
-                    if (emailInput) emailInput.value = u.email;
-                    if (roleSelect) roleSelect.value = u.role || 'viewer';
-                    const userHubs = Array.isArray(u.hubs) ? u.hubs : HUB_IDS;
-                    document.querySelectorAll('.mgr-hub-cb').forEach((cb) => {
-                        cb.checked = userHubs.includes(cb.value);
-                    });
-                    const setCb = (id, val) => {
-                        const el = document.getElementById(id);
-                        if (el) el.checked = Boolean(val);
-                    };
-                    setCb('mgrCanCompare', u.canCompare !== false);
-                    setCb('mgrCanExport', Boolean(u.canExport));
-                    setCb('mgrCanCopyIds', u.canCopyIds !== false);
-                    setCb('mgrCanViewHistory', u.canViewHistory !== false);
-                    setCb('mgrCanDelete', Boolean(u.canDeleteLog));
-                    setCb('mgrIsActive', u.isActive !== false);
-                    showToast(`Loaded ${u.email} for editing`, 'info');
-                });
-            });
-
-            listEl.querySelectorAll('.mgr-del-btn').forEach((btn) => {
-                btn.addEventListener('click', async () => {
-                    const targetEmail = btn.getAttribute('data-del-email');
-                    if (!targetEmail) return;
-                    const r = await callGasJsonp({
-                        action: 'delete_user',
-                        email: saved.email,
-                        deviceId: getOrCreateDeviceId(),
-                        token: saved.token,
-                        targetEmail
-                    });
-                    if (r && r.ok) {
-                        showToast('User removed & synced to sheet', 'info');
-                        renderAssignedUsersList();
-                    } else {
-                        showToast((r && r.error) || 'Failed to remove user', 'error');
-                    }
-                });
-            });
-        }
-
         const origDeleteDailyLogEntry = window.deleteDailyLogEntry;
         window.deleteDailyLogEntry = function(id) {
             if (!canCurrentUserDeleteLog()) {
@@ -5342,24 +5174,6 @@
         const btnGasVerifyOtp = document.getElementById('btnGasVerifyOtp');
         const btnGasBackEmail = document.getElementById('btnGasBackEmail');
         const btnGasSignOut = document.getElementById('btnGasSignOut');
-        const btnOpenAccessManager = document.getElementById('btnOpenAccessManager');
-        const btnCloseAccessManager = document.getElementById('btnCloseAccessManager');
-        const btnMgrSaveUser = document.getElementById('btnMgrSaveUser');
-
-        if (btnOpenAccessManager) {
-            btnOpenAccessManager.addEventListener('click', () => {
-                const modal = document.getElementById('gasAccessModal');
-                if (modal) modal.classList.remove('hidden');
-                renderAssignedUsersList();
-            });
-        }
-
-        if (btnCloseAccessManager) {
-            btnCloseAccessManager.addEventListener('click', () => {
-                const modal = document.getElementById('gasAccessModal');
-                if (modal) modal.classList.add('hidden');
-            });
-        }
 
         if (btnGasSendOtp) {
             btnGasSendOtp.addEventListener('click', async () => {
@@ -5459,58 +5273,6 @@
                 setButtonLoading(btnGasSignOut, false);
                 applyGasPermissionsToUI();
                 showToast('Signed out', 'info');
-            });
-        }
-
-        const btnMgrToggleAllHubs = document.getElementById('btnMgrToggleAllHubs');
-        if (btnMgrToggleAllHubs) {
-            btnMgrToggleAllHubs.addEventListener('click', () => {
-                const cbs = Array.from(document.querySelectorAll('.mgr-hub-cb'));
-                const allChecked = cbs.every((cb) => cb.checked);
-                cbs.forEach((cb) => { cb.checked = !allChecked; });
-            });
-        }
-
-        if (btnMgrSaveUser) {
-            btnMgrSaveUser.addEventListener('click', async () => {
-                const saved = loadGasSession();
-                if (!saved) return;
-                const targetEmail = String((document.getElementById('mgrUserEmail') || {}).value || '').trim().toLowerCase();
-                if (!targetEmail) {
-                    showToast('Enter user email first', 'warning');
-                    return;
-                }
-                const role = (document.getElementById('mgrUserRole') || {}).value || 'viewer';
-                const hubs = Array.from(document.querySelectorAll('.mgr-hub-cb:checked')).map((cb) => cb.value);
-                const canCompare = Boolean((document.getElementById('mgrCanCompare') || { checked: true }).checked);
-                const canExport = Boolean((document.getElementById('mgrCanExport') || {}).checked);
-                const canCopyIds = Boolean((document.getElementById('mgrCanCopyIds') || { checked: true }).checked);
-                const canViewHistory = Boolean((document.getElementById('mgrCanViewHistory') || { checked: true }).checked);
-                const canDeleteLog = Boolean((document.getElementById('mgrCanDelete') || {}).checked);
-                const isActive = Boolean((document.getElementById('mgrIsActive') || { checked: true }).checked);
-
-                const res = await callGasJsonp({
-                    action: 'upsert_user',
-                    email: saved.email,
-                    deviceId: getOrCreateDeviceId(),
-                    token: saved.token,
-                    targetEmail,
-                    role,
-                    hubs: hubs.join(','),
-                    canCompare,
-                    canExport,
-                    canCopyIds,
-                    canViewHistory,
-                    canDeleteLog,
-                    isActive
-                });
-                if (res && res.ok) {
-                    showToast('Access saved & synced to sheet', 'success');
-                    document.getElementById('mgrUserEmail').value = '';
-                    renderAssignedUsersList();
-                } else {
-                    showToast((res && res.error) || 'Failed to save access', 'error');
-                }
             });
         }
 
