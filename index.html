@@ -5031,6 +5031,56 @@
             } catch (_) {}
         }
 
+        function setGasAuthError(msg) {
+            const el = document.getElementById('gasAuthError');
+            if (!el) return;
+            if (!msg) {
+                el.textContent = '';
+                el.classList.add('hidden');
+            } else {
+                el.textContent = String(msg);
+                el.classList.remove('hidden');
+            }
+        }
+
+        function callGasJsonp(params) {
+            return new Promise((resolve) => {
+                const cbName = 'gasCb_' + Math.random().toString(36).slice(2) + '_' + Date.now();
+                const url = new URL(GAS_AUTH_CONFIG.WEB_APP_URL);
+                Object.keys(params || {}).forEach((k) => {
+                    if (params[k] !== undefined && params[k] !== null) {
+                        url.searchParams.set(k, String(params[k]));
+                    }
+                });
+                url.searchParams.set('callback', cbName);
+
+                const script = document.createElement('script');
+                const timer = setTimeout(() => {
+                    cleanup();
+                    resolve({ ok: false, error: 'Request timed out. Please try again.' });
+                }, 20000);
+
+                function cleanup() {
+                    clearTimeout(timer);
+                    try { delete window[cbName]; } catch (_) { window[cbName] = undefined; }
+                    if (script.parentNode) script.parentNode.removeChild(script);
+                }
+
+                window[cbName] = function(data) {
+                    cleanup();
+                    resolve(data);
+                };
+
+                script.onerror = function() {
+                    cleanup();
+                    resolve({ ok: false, error: 'Network error connecting to server.' });
+                };
+
+                script.src = url.toString();
+                document.body.appendChild(script);
+            });
+        }
+
         function syncComparisonToGas(summary) {
             try {
                 const saved = loadGasSession();
