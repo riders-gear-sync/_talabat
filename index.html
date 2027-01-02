@@ -75,6 +75,10 @@
                             <span data-i18n="history">History</span>
                             <span id="headerLogCount" class="px-1.5 py-0.5 rounded-full bg-white/15 text-[11px] font-bold text-white leading-none">0</span>
                         </button>
+                        <button id="btnOpenAccessManager" type="button" class="hidden px-4 py-1.5 bg-[#1A0C08] hover:bg-[#2E1610] text-white text-xs font-extrabold rounded-full shadow-sm transition flex items-center gap-1.5">
+                            <i class="fa-solid fa-user-shield text-amber-300"></i>
+                            <span>Access</span>
+                        </button>
                         <button id="btnLangToggle" type="button" class="px-2.5 py-1 bg-white/15 hover:bg-white/25 text-white border border-white/30 text-[11px] font-extrabold rounded-full shadow-sm transition flex items-center gap-1 backdrop-blur-sm">
                             <i class="fa-solid fa-globe text-[10px]"></i>
                             <span id="langToggleLabel">AR</span>
@@ -836,6 +840,62 @@
             </div>
 
             <div id="gasAuthError" class="hidden p-3 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-bold"></div>
+        </div>
+    </div>
+
+    <!-- Admin-Only Hub Access Manager Modal -->
+    <div id="gasAccessModal" class="hidden fixed inset-0 z-50 bg-[#23120B]/75 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white w-full max-w-2xl rounded-3xl shadow-2xl border border-orange-100 overflow-hidden max-h-[90vh] flex flex-col">
+            <div class="px-6 py-4 bg-[#3A140F] text-white flex items-center justify-between">
+                <div class="flex items-center gap-2.5">
+                    <i class="fa-solid fa-user-shield text-[#B8FF2C]"></i>
+                    <h3 class="text-base font-extrabold">Hub Access Manager</h3>
+                </div>
+                <button id="btnCloseAccessManager" type="button" class="w-8 h-8 rounded-full bg-white/10 hover:bg-white/20 flex items-center justify-center">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div class="p-6 overflow-y-auto space-y-6">
+                <div class="p-4 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+                    <h4 class="text-sm font-extrabold text-slate-900">Add / Update User Access</h4>
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <input id="mgrEmailInput" type="email" placeholder="user@talabat.com" class="sm:col-span-2 px-3.5 py-2.5 text-sm font-semibold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5900]">
+                        <select id="mgrRoleSelect" class="px-3.5 py-2.5 text-sm font-bold bg-white border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-[#FF5900]">
+                            <option value="viewer">Viewer</option>
+                            <option value="editor">Editor</option>
+                            <option value="admin">Admin</option>
+                        </select>
+                    </div>
+                    <div class="flex flex-wrap gap-2" id="mgrHubsBox">
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-1" class="mgr-hub accent-[#FF5900]"> Hub 1</label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-2" class="mgr-hub accent-[#FF5900]"> Hub 2</label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-3" class="mgr-hub accent-[#FF5900]"> Hub 3</label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-4" class="mgr-hub accent-[#FF5900]"> Hub 4</label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-5" class="mgr-hub accent-[#FF5900]"> Hub 5</label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-6" class="mgr-hub accent-[#FF5900]"> Hub 6</label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-7" class="mgr-hub accent-[#FF5900]"> Hub 7</label>
+                        <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-slate-200 text-xs font-bold cursor-pointer"><input type="checkbox" value="hub-8" class="mgr-hub accent-[#FF5900]"> Hub 8</label>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-4 text-xs font-bold text-slate-700">
+                        <button id="btnMgrToggleAllHubs" type="button" class="px-2.5 py-1 rounded-lg bg-slate-200 hover:bg-slate-300 text-slate-800 text-[11px] font-extrabold transition">All Hubs</button>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanCompare" type="checkbox" checked class="accent-[#FF5900]"> Can Compare</label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanExport" type="checkbox" class="accent-[#FF5900]"> Can Export</label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanCopyIds" type="checkbox" checked class="accent-[#FF5900]"> Can Copy IDs</label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanViewHistory" type="checkbox" checked class="accent-[#FF5900]"> View History</label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrCanDeleteLog" type="checkbox" class="accent-[#FF5900]"> Can Delete Log</label>
+                        <label class="inline-flex items-center gap-1.5 cursor-pointer"><input id="mgrIsActive" type="checkbox" checked class="accent-[#FF5900]"> Active</label>
+                    </div>
+                    <button id="btnMgrSaveUser" type="button" class="px-5 py-2.5 bg-[#FF5900] hover:bg-[#E04E00] text-white text-xs font-extrabold rounded-xl shadow-sm transition">
+                        Save &amp; Sync
+                    </button>
+                </div>
+
+                <div class="space-y-2.5">
+                    <h4 class="text-sm font-extrabold text-slate-900">Assigned Users</h4>
+                    <div id="mgrUsersList" class="space-y-2 text-xs"></div>
+                </div>
+            </div>
         </div>
     </div>
 
@@ -5025,16 +5085,46 @@
             return isPrimaryAdmin || role === 'admin' || role === 'owner' || Boolean(gasCurrentUser.canDeleteLog);
         }
 
+        function isCurrentUserAdminOrOwner() {
+            if (!gasCurrentUser) return false;
+            const role = String(gasCurrentUser.role || '').toLowerCase();
+            const isPrimaryAdmin = String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
+            return isPrimaryAdmin || role === 'admin' || role === 'owner';
+        }
+
         function applyGasPermissionsToUI() {
             const gate = document.getElementById('gasAuthGate');
             const badge = document.getElementById('headerUserBadge');
             const btnSignOut = document.getElementById('btnGasSignOut');
+            const btnAccess = document.getElementById('btnOpenAccessManager');
+            const accessModal = document.getElementById('gasAccessModal');
 
             if (!gasCurrentUser) {
                 if (gate) gate.classList.remove('hidden');
                 if (badge) badge.classList.add('hidden');
                 if (btnSignOut) btnSignOut.classList.add('hidden');
+                if (btnAccess) btnAccess.classList.add('hidden');
+                if (accessModal) accessModal.classList.add('hidden');
                 return;
+            }
+
+            if (gate) gate.classList.add('hidden');
+            if (badge) {
+                const isOwner = String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase()
+                    || String(gasCurrentUser.role || '').toLowerCase() === 'owner';
+                const roleLabel = isOwner ? 'OWNER' : String(gasCurrentUser.role || 'viewer').toUpperCase();
+                badge.textContent = `${gasCurrentUser.email} · ${roleLabel}`;
+                badge.classList.remove('hidden');
+            }
+            if (btnSignOut) btnSignOut.classList.remove('hidden');
+
+            // Show Access button strictly for Owner or Admin users
+            const isAdmin = isCurrentUserAdminOrOwner();
+            if (btnAccess) {
+                btnAccess.classList.toggle('hidden', !isAdmin);
+            }
+            if (!isAdmin && accessModal) {
+                accessModal.classList.add('hidden');
             }
 
             if (gate) gate.classList.add('hidden');
@@ -5090,12 +5180,8 @@
 
             const canDelete = canCurrentUserDeleteLog();
             if (els.btnClearAllLogs) {
-                els.btnClearAllLogs.classList.toggle('hidden', !canDelete || getDailyLogs().length === 0);
+                els.btnClearAllLogs.classList.toggle('opacity-50', !canDelete);
             }
-            document.querySelectorAll('button[onclick*="deleteDailyLogEntry"]').forEach((btn) => {
-                btn.disabled = !canDelete;
-                btn.classList.toggle('opacity-40', !canDelete);
-            });
         }
 
         async function verifyStoredGasSession() {
@@ -5105,19 +5191,16 @@
                 applyGasPermissionsToUI();
                 return;
             }
+
             const res = await callGasJsonp({
                 action: 'check_session',
                 email: saved.email,
                 deviceId: getOrCreateDeviceId(),
                 token: saved.token
             });
+
             if (res && res.ok && res.user) {
                 gasCurrentUser = res.user;
-                saveGasSession({
-                    email: res.user.email,
-                    token: saved.token,
-                    expiresAt: res.session ? res.session.expiresAt : saved.expiresAt
-                });
                 applyGasPermissionsToUI();
             } else {
                 gasCurrentUser = null;
@@ -5126,50 +5209,7 @@
             }
         }
 
-        const origDeleteDailyLogEntry = window.deleteDailyLogEntry;
-        window.deleteDailyLogEntry = function(id) {
-            if (!canCurrentUserDeleteLog()) {
-                const isAr = document.documentElement.lang === 'ar';
-                showToast(isAr ? 'ليس لديك صلاحية حذف السجل. تواصل مع الـ Owner.' : 'Delete Log is not enabled for your account. Contact Owner.', 'warning');
-                return;
-            }
-            if (typeof origDeleteDailyLogEntry === 'function') {
-                origDeleteDailyLogEntry(id);
-            }
-        };
-
-        if (els.btnClearAllLogs) {
-            els.btnClearAllLogs.addEventListener('click', () => {
-                if (!canCurrentUserDeleteLog()) {
-                    const isAr = document.documentElement.lang === 'ar';
-                    showToast(isAr ? 'ليس لديك صلاحية حذف السجل. تواصل مع الـ Owner.' : 'Delete Log is not enabled for your account. Contact Owner.', 'warning');
-                }
-            }, true);
-        }
-
-        if (els.btnCompare) {
-            els.btnCompare.addEventListener('click', () => {
-                if (!canCurrentUserCompare()) {
-                    const isAr = document.documentElement.lang === 'ar';
-                    showToast(isAr ? 'ليس لديك صلاحية المقارنة. تواصل مع الـ Owner.' : 'Compare is not enabled for your account. Contact Owner.', 'warning');
-                    return;
-                }
-                runComparison();
-            });
-        }
-
-        if (els.btnCopyIds) {
-            els.btnCopyIds.addEventListener('click', async () => {
-                if (!canCurrentUserCopyIds()) {
-                    const isAr = document.documentElement.lang === 'ar';
-                    showToast(isAr ? 'ليس لديك صلاحية نسخ الـ IDs. تواصل مع الـ Owner.' : 'Copy IDs is not enabled for your account. Contact Owner.', 'warning');
-                    return;
-                }
-                const rows = getFilteredRows();
-                await copyIdsWithFeedback(rows.map(r => r['ID']), els.btnCopyIds);
-            });
-        }
-
+        let pendingOtpEmail = '';
         const btnGasSendOtp = document.getElementById('btnGasSendOtp');
         const btnGasVerifyOtp = document.getElementById('btnGasVerifyOtp');
         const btnGasBackEmail = document.getElementById('btnGasBackEmail');
@@ -5177,71 +5217,58 @@
 
         if (btnGasSendOtp) {
             btnGasSendOtp.addEventListener('click', async () => {
-                const email = String((document.getElementById('gasEmailInput') || {}).value || '').trim().toLowerCase();
-                if (!email) {
-                    setGasAuthError('Please enter your email address.');
+                const emailEl = document.getElementById('gasEmailInput');
+                const email = String((emailEl && emailEl.value) || '').trim().toLowerCase();
+                if (!email || !email.includes('@')) {
+                    setGasAuthError('Please enter a valid email address.');
                     return;
                 }
                 setGasAuthError('');
-                setButtonLoading(btnGasSendOtp, true, 'Sending code...');
-                const res = await callGasJsonp({ action: 'request_otp', email });
+                setButtonLoading(btnGasSendOtp, true, 'Sending OTP...');
+                const res = await callGasJsonp({ action: 'request_otp', email: email });
                 setButtonLoading(btnGasSendOtp, false);
                 if (!res || !res.ok) {
-                    const rawErr = String((res && res.error) || '').toLowerCase();
-                    const friendlyErr = (rawErr.includes('not found') || rawErr.includes('disabled') || rawErr.includes('user access'))
-                        ? 'Your email does not have access. Please contact the admin.'
-                        : ((res && res.error) || 'Your email does not have access. Please contact the admin.');
-                    setGasAuthError(friendlyErr);
+                    setGasAuthError((res && res.error) || 'Failed to send OTP.');
                     return;
                 }
+                pendingOtpEmail = email;
                 const lbl = document.getElementById('gasOtpEmailLabel');
                 if (lbl) lbl.textContent = email;
-                document.getElementById('gasStepEmail').classList.add('hidden');
-                document.getElementById('gasStepOtp').classList.remove('hidden');
+                const stepEmail = document.getElementById('gasStepEmail');
+                const stepOtp = document.getElementById('gasStepOtp');
+                if (stepEmail) stepEmail.classList.add('hidden');
+                if (stepOtp) stepOtp.classList.remove('hidden');
                 showToast('OTP sent to your email', 'success');
-            });
-        }
-        if (els.btnOpenDailyLog && els.dailyLogSection && els.mainView) {
-            els.btnOpenDailyLog.addEventListener('click', () => {
-                if (!canCurrentUserViewHistory()) {
-                    const isAr = document.documentElement.lang === 'ar';
-                    showToast(isAr ? 'ليس لديك صلاحية فتح السجل. تواصل مع الـ Owner.' : 'View History is not enabled for your account. Contact Owner.', 'warning');
-                    return;
-                }
-                els.mainView.classList.add('hidden');
-                els.dailyLogSection.classList.remove('hidden');
-                renderDailyLogs();
-                window.scrollTo({ top: 0, behavior: 'smooth' });
             });
         }
 
         if (btnGasVerifyOtp) {
             btnGasVerifyOtp.addEventListener('click', async () => {
-                const email = String((document.getElementById('gasEmailInput') || {}).value || '').trim().toLowerCase();
-                const otp = String((document.getElementById('gasOtpInput') || {}).value || '').trim();
-                if (!otp) {
-                    setGasAuthError('Please enter the 6-digit OTP code.');
+                const otpEl = document.getElementById('gasOtpInput');
+                const otp = String((otpEl && otpEl.value) || '').trim();
+                if (!pendingOtpEmail || !otp) {
+                    setGasAuthError('Please enter the 6-digit verification code.');
                     return;
                 }
                 setGasAuthError('');
                 setButtonLoading(btnGasVerifyOtp, true, 'Verifying...');
                 const res = await callGasJsonp({
                     action: 'verify_otp',
-                    email,
-                    otp,
+                    email: pendingOtpEmail,
+                    otp: otp,
                     deviceId: getOrCreateDeviceId()
                 });
                 setButtonLoading(btnGasVerifyOtp, false);
-                if (!res || !res.ok || !res.user) {
-                    setGasAuthError((res && res.error) || 'Invalid verification code.');
+                if (!res || !res.ok || !res.user || !res.session) {
+                    setGasAuthError((res && res.error) || 'Invalid or expired OTP.');
                     return;
                 }
-                gasCurrentUser = res.user;
                 saveGasSession({
                     email: res.user.email,
-                    token: res.session ? res.session.token : '',
-                    expiresAt: res.session ? res.session.expiresAt : 0
+                    token: res.session.token,
+                    expiresAt: res.session.expiresAt
                 });
+                gasCurrentUser = res.user;
                 applyGasPermissionsToUI();
                 showToast('Signed in successfully', 'success');
             });
@@ -5249,30 +5276,220 @@
 
         if (btnGasBackEmail) {
             btnGasBackEmail.addEventListener('click', () => {
+                pendingOtpEmail = '';
                 setGasAuthError('');
-                document.getElementById('gasStepOtp').classList.add('hidden');
-                document.getElementById('gasStepEmail').classList.remove('hidden');
+                const stepEmail = document.getElementById('gasStepEmail');
+                const stepOtp = document.getElementById('gasStepOtp');
+                if (stepOtp) stepOtp.classList.add('hidden');
+                if (stepEmail) stepEmail.classList.remove('hidden');
             });
         }
 
         if (btnGasSignOut) {
             btnGasSignOut.addEventListener('click', async () => {
                 const saved = loadGasSession();
-                setButtonLoading(btnGasSignOut, true, 'Signing out...');
-                if (saved) {
+                if (saved && saved.email) {
                     await callGasJsonp({
                         action: 'logout_session',
                         email: saved.email,
                         deviceId: getOrCreateDeviceId()
                     });
                 }
-                gasCurrentUser = null;
                 saveGasSession(null);
-                document.getElementById('gasStepOtp').classList.add('hidden');
-                document.getElementById('gasStepEmail').classList.remove('hidden');
-                setButtonLoading(btnGasSignOut, false);
+                gasCurrentUser = null;
+                pendingOtpEmail = '';
+                const stepEmail = document.getElementById('gasStepEmail');
+                const stepOtp = document.getElementById('gasStepOtp');
+                if (stepOtp) stepOtp.classList.add('hidden');
+                if (stepEmail) stepEmail.classList.remove('hidden');
                 applyGasPermissionsToUI();
                 showToast('Signed out', 'info');
+            });
+        }
+
+        let cachedMgrUsers = [];
+
+        function fillAccessManagerForm(u) {
+            if (!u) return;
+            const emailEl = document.getElementById('mgrEmailInput');
+            const roleEl = document.getElementById('mgrRoleSelect');
+            const canCompareEl = document.getElementById('mgrCanCompare');
+            const canExportEl = document.getElementById('mgrCanExport');
+            const canCopyIdsEl = document.getElementById('mgrCanCopyIds');
+            const canViewHistoryEl = document.getElementById('mgrCanViewHistory');
+            const canDeleteLogEl = document.getElementById('mgrCanDeleteLog');
+            const isActiveEl = document.getElementById('mgrIsActive');
+
+            if (emailEl) emailEl.value = u.email || '';
+            if (roleEl) {
+                const r = String(u.role || 'viewer').toLowerCase();
+                roleEl.value = r === 'owner' ? 'admin' : (['admin', 'editor', 'viewer'].includes(r) ? r : 'viewer');
+            }
+            const userHubs = Array.isArray(u.hubs) ? u.hubs : [];
+            document.querySelectorAll('.mgr-hub').forEach((cb) => {
+                cb.checked = userHubs.includes(cb.value);
+            });
+            if (canCompareEl) canCompareEl.checked = u.canCompare !== false;
+            if (canExportEl) canExportEl.checked = Boolean(u.canExport);
+            if (canCopyIdsEl) canCopyIdsEl.checked = u.canCopyIds !== false;
+            if (canViewHistoryEl) canViewHistoryEl.checked = u.canViewHistory !== false;
+            if (canDeleteLogEl) canDeleteLogEl.checked = Boolean(u.canDeleteLog);
+            if (isActiveEl) isActiveEl.checked = u.isActive !== false;
+        }
+
+        async function loadAccessUsersList() {
+            const listEl = document.getElementById('mgrUsersList');
+            if (!listEl || !isCurrentUserAdminOrOwner()) return;
+            const saved = loadGasSession();
+            if (!saved || !saved.email || !saved.token) return;
+            listEl.innerHTML = '<div class="text-slate-400">Loading users...</div>';
+            const res = await callGasJsonp({
+                action: 'list_users',
+                email: saved.email,
+                deviceId: getOrCreateDeviceId(),
+                token: saved.token
+            });
+            if (!res || !res.ok) {
+                listEl.innerHTML = `<div class="text-rose-600 font-bold">${escapeHtml((res && res.error) || 'Failed to load users.')}</div>`;
+                return;
+            }
+            const users = res.users || [];
+            cachedMgrUsers = users;
+            listEl.innerHTML = users.map((u, idx) => {
+                const isOwnerRow = Boolean(u.isOwner) || String(u.email || '').toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
+                const roleBadge = isOwnerRow ? 'OWNER' : String(u.role || 'viewer').toUpperCase();
+                const perms = [
+                    u.canCompare !== false ? 'Compare' : null,
+                    u.canExport ? 'Export' : null,
+                    u.canCopyIds !== false ? 'Copy IDs' : null,
+                    u.canViewHistory !== false ? 'History' : null,
+                    u.canDeleteLog ? 'Delete Log' : 'No Delete Log'
+                ].filter(Boolean).join(' · ');
+
+                return `
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 p-3 rounded-xl bg-white border border-slate-200">
+                        <div>
+                            <div class="font-bold text-slate-900">${escapeHtml(u.email)} <span class="ml-1.5 px-2 py-0.5 rounded-full text-[10px] bg-orange-100 text-[#C94400]">${escapeHtml(roleBadge)}</span> ${u.isActive ? '<span class="px-2 py-0.5 rounded-full text-[10px] bg-emerald-100 text-emerald-700">ACTIVE</span>' : '<span class="px-2 py-0.5 rounded-full text-[10px] bg-rose-100 text-rose-700">DISABLED</span>'}</div>
+                            <div class="text-[11px] text-slate-500 mt-0.5">Hubs: ${escapeHtml((u.hubs || []).join(', '))}</div>
+                            <div class="text-[10px] text-slate-400 mt-0.5">${escapeHtml(perms)}</div>
+                        </div>
+                        <div class="flex items-center gap-1.5 shrink-0">
+                            <button type="button" data-mgr-edit="${idx}" class="mgr-edit-btn px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold">Edit</button>
+                            ${isOwnerRow ? '' : `<button type="button" data-mgr-email="${escapeHtml(u.email)}" class="mgr-del-btn px-2.5 py-1.5 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-bold">Remove</button>`}
+                        </div>
+                    </div>`;
+            }).join('');
+
+            listEl.querySelectorAll('.mgr-edit-btn').forEach((btn) => {
+                btn.addEventListener('click', () => {
+                    const idx = Number(btn.getAttribute('data-mgr-edit'));
+                    if (cachedMgrUsers[idx]) {
+                        fillAccessManagerForm(cachedMgrUsers[idx]);
+                        showToast(`Loaded ${cachedMgrUsers[idx].email} for editing`, 'info');
+                    }
+                });
+            });
+
+            listEl.querySelectorAll('.mgr-del-btn').forEach((btn) => {
+                btn.addEventListener('click', async () => {
+                    const targetEmail = btn.getAttribute('data-mgr-email');
+                    if (!targetEmail) return;
+                    setButtonLoading(btn, true, 'Removing...');
+                    const delRes = await callGasJsonp({
+                        action: 'delete_user',
+                        email: saved.email,
+                        deviceId: getOrCreateDeviceId(),
+                        token: saved.token,
+                        targetEmail: targetEmail
+                    });
+                    setButtonLoading(btn, false);
+                    if (!delRes || !delRes.ok) {
+                        showToast((delRes && delRes.error) || 'Failed to remove user', 'error');
+                        return;
+                    }
+                    showToast(`Removed ${targetEmail}`, 'success');
+                    loadAccessUsersList();
+                });
+            });
+        }
+
+        const btnOpenAccessManager = document.getElementById('btnOpenAccessManager');
+        const btnCloseAccessManager = document.getElementById('btnCloseAccessManager');
+        const btnMgrToggleAllHubs = document.getElementById('btnMgrToggleAllHubs');
+        const btnMgrSaveUser = document.getElementById('btnMgrSaveUser');
+
+        if (btnOpenAccessManager) {
+            btnOpenAccessManager.addEventListener('click', () => {
+                if (!isCurrentUserAdminOrOwner()) {
+                    showToast('Access Manager is restricted to Admin / Owner.', 'warning');
+                    return;
+                }
+                const modal = document.getElementById('gasAccessModal');
+                if (modal) modal.classList.remove('hidden');
+                loadAccessUsersList();
+            });
+        }
+
+        if (btnCloseAccessManager) {
+            btnCloseAccessManager.addEventListener('click', () => {
+                const modal = document.getElementById('gasAccessModal');
+                if (modal) modal.classList.add('hidden');
+            });
+        }
+
+        if (btnMgrToggleAllHubs) {
+            btnMgrToggleAllHubs.addEventListener('click', () => {
+                const boxes = Array.from(document.querySelectorAll('.mgr-hub'));
+                const allChecked = boxes.length > 0 && boxes.every((b) => b.checked);
+                boxes.forEach((b) => { b.checked = !allChecked; });
+            });
+        }
+
+        if (btnMgrSaveUser) {
+            btnMgrSaveUser.addEventListener('click', async () => {
+                if (!isCurrentUserAdminOrOwner()) {
+                    showToast('Admin authorization required.', 'warning');
+                    return;
+                }
+                const saved = loadGasSession();
+                if (!saved || !saved.email || !saved.token) return;
+                const targetEmail = String((document.getElementById('mgrEmailInput') || {}).value || '').trim().toLowerCase();
+                if (!targetEmail) {
+                    showToast('Enter user email first', 'warning');
+                    return;
+                }
+                const role = (document.getElementById('mgrRoleSelect') || {}).value || 'viewer';
+                const hubs = Array.from(document.querySelectorAll('.mgr-hub:checked')).map((cb) => cb.value);
+                const canCompare = Boolean((document.getElementById('mgrCanCompare') || {}).checked);
+                const canExport = Boolean((document.getElementById('mgrCanExport') || {}).checked);
+                const canCopyIds = Boolean((document.getElementById('mgrCanCopyIds') || {}).checked);
+                const canViewHistory = Boolean((document.getElementById('mgrCanViewHistory') || {}).checked);
+                const canDeleteLog = Boolean((document.getElementById('mgrCanDeleteLog') || {}).checked);
+                const isActive = Boolean((document.getElementById('mgrIsActive') || {}).checked);
+
+                setButtonLoading(btnMgrSaveUser, true, 'Saving...');
+                const res = await callGasJsonp({
+                    action: 'upsert_user',
+                    email: saved.email,
+                    deviceId: getOrCreateDeviceId(),
+                    token: saved.token,
+                    targetEmail: targetEmail,
+                    role: role,
+                    hubs: hubs.join(','),
+                    canCompare: canCompare,
+                    canExport: canExport,
+                    canCopyIds: canCopyIds,
+                    canViewHistory: canViewHistory,
+                    canDeleteLog: canDeleteLog,
+                    isActive: isActive
+                });
+                setButtonLoading(btnMgrSaveUser, false);
+                if (!res || !res.ok) {
+                    showToast((res && res.error) || 'Failed to save user', 'error');
+                    return;
+                }
+                showToast('User access synced to sheet', 'success');
+                loadAccessUsersList();
             });
         }
 
