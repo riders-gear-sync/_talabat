@@ -5054,32 +5054,37 @@
 
         function canCurrentUserExport() {
             if (!gasCurrentUser) return true;
+            const role = String(gasCurrentUser.role || '').toLowerCase();
             const isPrimaryAdmin = String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
-            return isPrimaryAdmin || gasCurrentUser.role === 'admin' || Boolean(gasCurrentUser.canExport);
+            return isPrimaryAdmin || role === 'admin' || role === 'owner' || Boolean(gasCurrentUser.canExport);
         }
 
         function canCurrentUserCompare() {
             if (!gasCurrentUser) return true;
+            const role = String(gasCurrentUser.role || '').toLowerCase();
             const isPrimaryAdmin = String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
-            return isPrimaryAdmin || gasCurrentUser.role === 'admin' || (gasCurrentUser.canCompare !== false);
+            return isPrimaryAdmin || role === 'admin' || role === 'owner' || (gasCurrentUser.canCompare !== false);
         }
 
         function canCurrentUserCopyIds() {
             if (!gasCurrentUser) return true;
+            const role = String(gasCurrentUser.role || '').toLowerCase();
             const isPrimaryAdmin = String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
-            return isPrimaryAdmin || gasCurrentUser.role === 'admin' || (gasCurrentUser.canCopyIds !== false);
+            return isPrimaryAdmin || role === 'admin' || role === 'owner' || (gasCurrentUser.canCopyIds !== false);
         }
 
         function canCurrentUserViewHistory() {
             if (!gasCurrentUser) return true;
+            const role = String(gasCurrentUser.role || '').toLowerCase();
             const isPrimaryAdmin = String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
-            return isPrimaryAdmin || gasCurrentUser.role === 'admin' || (gasCurrentUser.canViewHistory !== false);
+            return isPrimaryAdmin || role === 'admin' || role === 'owner' || (gasCurrentUser.canViewHistory !== false);
         }
 
         function canCurrentUserDeleteLog() {
             if (!gasCurrentUser) return true;
+            const role = String(gasCurrentUser.role || '').toLowerCase();
             const isPrimaryAdmin = String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
-            return isPrimaryAdmin || gasCurrentUser.role === 'admin' || Boolean(gasCurrentUser.canDeleteLog);
+            return isPrimaryAdmin || role === 'admin' || role === 'owner' || Boolean(gasCurrentUser.canDeleteLog);
         }
 
         function applyGasPermissionsToUI() {
@@ -5098,13 +5103,15 @@
 
             if (gate) gate.classList.add('hidden');
             if (badge) {
-                const isOwner = String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
+                const isOwner = String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase()
+                    || String(gasCurrentUser.role || '').toLowerCase() === 'owner';
                 const roleLabel = isOwner ? 'OWNER' : String(gasCurrentUser.role || 'viewer').toUpperCase();
                 badge.textContent = `${gasCurrentUser.email} · ${roleLabel}`;
                 badge.classList.remove('hidden');
             }
             if (btnAccess) {
-                const isOwnerOrAdmin = gasCurrentUser.role === 'admin'
+                const role = String(gasCurrentUser.role || '').toLowerCase();
+                const isOwnerOrAdmin = role === 'admin' || role === 'owner'
                     || String(gasCurrentUser.email || '').trim().toLowerCase() === GAS_AUTH_CONFIG.DEFAULT_ADMIN.toLowerCase();
                 btnAccess.classList.toggle('hidden', !isOwnerOrAdmin);
             }
