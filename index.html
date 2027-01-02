@@ -718,7 +718,7 @@
                 <!-- Results Data Table -->
                 <div class="overflow-x-auto max-h-[560px]">
                     <table class="w-full text-left text-xs sm:text-sm border-collapse">
-                        <thead id="tableHead" class="bg-[#3A140F] sticky top-0 z-10 text-white font-bold border-b border-[#5A1D18]"></thead>
+                        <thead id="tableHead" class="bg-transparent sticky top-0 z-10 text-white font-bold"></thead>
                         <tbody id="tableBody" class="divide-y divide-slate-100 bg-white"></tbody>
                     </table>
                     <div id="tableEmptyState" class="hidden py-12 px-4 text-center">
@@ -745,7 +745,13 @@
                         <i class="fa-solid fa-arrow-left"></i>
                         <span data-i18n="backToMain">Back to Reconciler</span>
                     </button>
-                    <h2 data-i18n="historyTitle" class="text-lg font-extrabold text-slate-900">History</h2>
+                    <div class="w-10 h-10 rounded-xl bg-[#2B0C0A] text-[#B8FF2C] flex items-center justify-center shrink-0 shadow-sm">
+                        <i class="fa-solid fa-clock-rotate-left text-base"></i>
+                    </div>
+                    <div>
+                        <h2 data-i18n="historyTitle" class="text-base sm:text-lg font-extrabold text-slate-900 leading-tight">History</h2>
+                        <p data-i18n="historySub" class="text-xs text-slate-500 font-medium">All comparisons saved locally in your browser</p>
+                    </div>
                 </div>
                 <button id="btnClearAllLogs" type="button" class="hidden px-3.5 py-2 bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold rounded-xl transition flex items-center gap-1.5">
                     <i class="fa-solid fa-trash"></i>
@@ -754,25 +760,30 @@
             </div>
 
             <!-- Match Rate Trend Chart Card -->
-            <div id="historyChartCard" class="hidden bg-white rounded-2xl border border-slate-200 shadow-sm p-5 space-y-4">
+            <div id="historyChartCard" class="hidden bg-[#FFF8F3] rounded-2xl border border-orange-200 shadow-sm p-5 space-y-4">
                 <div class="flex flex-wrap items-center justify-between gap-3">
-                    <div>
-                        <h3 data-i18n="chartTitle" class="text-sm font-extrabold text-slate-900">Match Rate Trend</h3>
-                        <p data-i18n="chartSub" class="text-xs text-slate-500">Tracking reconciliation accuracy across saved runs</p>
+                    <div class="flex items-center gap-3">
+                        <div class="w-9 h-9 rounded-xl bg-orange-100 text-[#FF5900] flex items-center justify-center shrink-0">
+                            <i class="fa-solid fa-chart-column text-base"></i>
+                        </div>
+                        <div>
+                            <h3 data-i18n="chartTitle" class="text-sm font-extrabold text-slate-900">Match Rate Trend</h3>
+                            <p data-i18n="chartSub" class="text-xs text-slate-500">Tracking reconciliation accuracy across saved runs</p>
+                        </div>
                     </div>
-                    <div class="flex items-center gap-2 text-xs font-bold">
-                        <span class="px-2.5 py-1 rounded-lg bg-slate-100 text-slate-700"><span data-i18n="chartRunsLabel">Runs</span>: <strong id="chartTotalRuns">0</strong></span>
-                        <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700"><span data-i18n="chartMatchedLabel">Matched</span>: <strong id="chartTotalMatched">0</strong></span>
-                        <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700"><span data-i18n="chartIssuesLabel">Issues</span>: <strong id="chartTotalIssues">0</strong></span>
+                    <div class="flex flex-wrap items-center gap-2 text-xs font-bold">
+                        <span class="px-3 py-1 rounded-full bg-white border border-orange-200 text-slate-700"><span data-i18n="chartRunsLabel">Runs</span>: <strong id="chartTotalRuns">0</strong></span>
+                        <span class="px-3 py-1 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700"><span data-i18n="chartMatchedLabel">Matched</span>: <strong id="chartTotalMatched">0</strong></span>
+                        <span class="px-3 py-1 rounded-full bg-rose-50 border border-rose-200 text-rose-700"><span data-i18n="chartIssuesLabel">Issues</span>: <strong id="chartTotalIssues">0</strong></span>
                     </div>
                 </div>
-                <div class="h-56 w-full">
+                <div class="bg-white rounded-xl border border-orange-100 p-4 h-56 w-full">
                     <canvas id="historyMatchChart"></canvas>
                 </div>
             </div>
 
             <!-- Saved Daily Logs List -->
-            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-4">
                 <div id="dailyLogList" class="space-y-2.5"></div>
             </div>
 
@@ -794,6 +805,12 @@
                 <div id="historyDetailBody" class="space-y-4"></div>
             </div>
         </section>
+
+        <!-- Footer Attribution -->
+        <footer class="pt-4 pb-2 text-center text-xs font-medium text-[#23120B]/25 select-none">
+            <div>Riders Gear Sync | <span class="font-bold text-[#FF5900]/45">Talabat</span></div>
+            <div class="mt-0.5 text-[11px] font-normal text-[#23120B]/20">by <span class="font-semibold text-[#23120B]/30">Waheed Hesham</span></div>
+        </footer>
     </main>
 
     <!-- Sign-In Gate (Google Apps Script OTP Auth) -->
@@ -1889,18 +1906,18 @@
                    </div>`
                 : `<div class="overflow-x-auto max-h-[480px] rounded-xl border border-slate-200">
                         <table class="w-full text-left text-xs border-collapse">
-                            <thead id="historyIssuesTableHead" class="bg-[#3A140F] sticky top-0 z-10 text-white font-bold border-b border-[#5A1D18]">
+                            <thead id="historyIssuesTableHead" class="bg-transparent sticky top-0 z-10 text-white font-bold">
                                 <tr>
-                                    <th class="px-3 py-2">${isAr ? 'الحالة' : 'Status'}</th>
-                                    <th class="px-3 py-2 whitespace-nowrap">
+                                    <th class="px-3 py-2 bg-[#3A140F] rounded-tl-xl">${isAr ? 'الحالة' : 'Status'}</th>
+                                    <th class="px-3 py-2 bg-[#3A140F] whitespace-nowrap">
                                         <button id="btnHistoryDateSort" type="button" title="${isAr ? 'اضغط لترتيب التاريخ' : 'Click to sort by date'}" class="inline-flex items-center gap-1.5 hover:text-[#B8FF2C] transition font-bold">
                                             <span>${isAr ? 'التاريخ' : 'Date'}</span>
                                             <i id="historyDateSortIcon" class="fa-solid fa-sort text-[#B8FF2C]/80 text-[11px]"></i>
                                         </button>
                                     </th>
-                                    <th class="px-3 py-2">ID</th>
-                                    <th class="px-3 py-2">${isAr ? 'معدة الأبلكيشن' : 'App Equipment'}</th>
-                                    <th class="px-3 py-2">${isAr ? 'معدة الداشبورد' : 'Dashboard Equipment'}</th>
+                                    <th class="px-3 py-2 bg-[#3A140F]">ID</th>
+                                    <th class="px-3 py-2 bg-[#3A140F]">${isAr ? 'معدة الأبلكيشن' : 'App Equipment'}</th>
+                                    <th class="px-3 py-2 bg-[#3A140F] rounded-tr-xl">${isAr ? 'معدة الداشبورد' : 'Dashboard Equipment'}</th>
                                 </tr>
                             </thead>
                             <tbody id="historyIssuesTableBody" class="divide-y divide-slate-100">
@@ -2133,20 +2150,20 @@
                             const hCols = isAr
                                 ? ['الحالة', 'التاريخ', 'ID', 'المصدر', 'تفاصيل المعدة', 'العدد']
                                 : ['Status', 'Date', 'ID', 'Source', 'Equipment Details', 'Count'];
-                            historyIssuesThead.innerHTML = `<tr>${hCols.map(c => `<th class="px-3 py-2 whitespace-nowrap">${escapeHtml(c)}</th>`).join('')}</tr>`;
+                            historyIssuesThead.innerHTML = `<tr>${hCols.map((c, idx) => `<th class="px-3 py-2 bg-[#3A140F] whitespace-nowrap ${idx === 0 ? 'rounded-tl-xl' : ''} ${idx === hCols.length - 1 ? 'rounded-tr-xl' : ''}">${escapeHtml(c)}</th>`).join('')}</tr>`;
                         } else if (isSizeExTab) {
                             historyIssuesThead.innerHTML = `<tr>
-                                <th class="px-3 py-2">${isAr ? 'الحالة' : 'Status'}</th>
-                                <th class="px-3 py-2 whitespace-nowrap">
+                                <th class="px-3 py-2 bg-[#3A140F] rounded-tl-xl">${isAr ? 'الحالة' : 'Status'}</th>
+                                <th class="px-3 py-2 bg-[#3A140F] whitespace-nowrap">
                                     <button id="btnHistoryDateSort" type="button" title="${isAr ? 'اضغط لترتيب التاريخ' : 'Click to sort by date'}" class="inline-flex items-center gap-1.5 hover:text-[#B8FF2C] transition font-bold">
                                         <span>${isAr ? 'التاريخ' : 'Date'}</span>
                                         <i id="historyDateSortIcon" class="${sortIcon}"></i>
                                     </button>
                                 </th>
-                                <th class="px-3 py-2">ID</th>
-                                <th class="px-3 py-2">${isAr ? 'معدة الأبلكيشن' : 'App Equipment'}</th>
-                                <th class="px-3 py-2">${isAr ? 'النوع' : 'Type'}</th>
-                                <th class="px-3 py-2">${isAr ? 'الكمية' : 'Qty'}</th>
+                                <th class="px-3 py-2 bg-[#3A140F]">ID</th>
+                                <th class="px-3 py-2 bg-[#3A140F]">${isAr ? 'معدة الأبلكيشن' : 'App Equipment'}</th>
+                                <th class="px-3 py-2 bg-[#3A140F]">${isAr ? 'النوع' : 'Type'}</th>
+                                <th class="px-3 py-2 bg-[#3A140F] rounded-tr-xl">${isAr ? 'الكمية' : 'Qty'}</th>
                             </tr>`;
                             const sortBtn = document.getElementById('btnHistoryDateSort');
                             if (sortBtn) {
@@ -2159,16 +2176,16 @@
                             }
                         } else {
                             historyIssuesThead.innerHTML = `<tr>
-                                <th class="px-3 py-2">${isAr ? 'الحالة' : 'Status'}</th>
-                                <th class="px-3 py-2 whitespace-nowrap">
+                                <th class="px-3 py-2 bg-[#3A140F] rounded-tl-xl">${isAr ? 'الحالة' : 'Status'}</th>
+                                <th class="px-3 py-2 bg-[#3A140F] whitespace-nowrap">
                                     <button id="btnHistoryDateSort" type="button" title="${isAr ? 'اضغط لترتيب التاريخ' : 'Click to sort by date'}" class="inline-flex items-center gap-1.5 hover:text-[#B8FF2C] transition font-bold">
                                         <span>${isAr ? 'التاريخ' : 'Date'}</span>
                                         <i id="historyDateSortIcon" class="${sortIcon}"></i>
                                     </button>
                                 </th>
-                                <th class="px-3 py-2">ID</th>
-                                <th class="px-3 py-2">${isAr ? 'معدة الأبلكيشن' : 'App Equipment'}</th>
-                                <th class="px-3 py-2">${isAr ? 'معدة الداشبورد' : 'Dashboard Equipment'}</th>
+                                <th class="px-3 py-2 bg-[#3A140F]">ID</th>
+                                <th class="px-3 py-2 bg-[#3A140F]">${isAr ? 'معدة الأبلكيشن' : 'App Equipment'}</th>
+                                <th class="px-3 py-2 bg-[#3A140F] rounded-tr-xl">${isAr ? 'معدة الداشبورد' : 'Dashboard Equipment'}</th>
                             </tr>`;
                             const sortBtn = document.getElementById('btnHistoryDateSort');
                             if (sortBtn) {
@@ -2467,25 +2484,27 @@
                     : '';
 
                 return `
-                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 rounded-2xl border border-slate-200 bg-white hover:border-orange-300 transition">
-                        <button type="button" onclick="openDailyLogEntry('${jsId}')" class="flex-1 text-left min-w-0 space-y-1">
-                            <div class="flex flex-wrap items-center gap-2">
-                                <span class="font-extrabold text-sm text-slate-900 tabular-nums">${escapeHtml(entry.date || '—')}</span>
-                                <span class="text-xs text-slate-400 font-semibold tabular-nums">${escapeHtml(entry.time || '')}</span>
-                                <span class="px-2.5 py-0.5 rounded-full text-xs font-extrabold ${rateColor}">${escapeHtml(String(entry.matchRate ?? 0))}%</span>
-                                ${runsBadge}
-                            </div>
-                            <div class="flex flex-wrap items-center gap-2 text-[11px] font-bold">
-                                <span class="text-emerald-700">${isAr ? 'مطابق' : 'Matched'}: ${escapeHtml(String(entry.matched ?? 0))}</span>
-                                <span class="text-[#C94400]">${isAr ? 'اختلاف' : 'Mismatch'}: ${escapeHtml(String(entry.mismatch ?? 0))}</span>
-                                <span class="text-rose-600">${isAr ? 'ناقص' : 'Missing'}: ${escapeHtml(String(entry.missing ?? 0))}</span>
-                                <span class="text-amber-700">${isAr ? 'زيادة' : 'Extra'}: ${escapeHtml(String(entry.extra ?? 0))}</span>
-                            </div>
-                        </button>
-                        ${canDelete ? `
-                        <button type="button" onclick="deleteDailyLogEntry('${jsId}')" title="${isAr ? 'حذف السجل' : 'Delete log'}" class="px-3 py-2 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-600 border border-rose-200 text-xs font-bold transition self-start sm:self-center shrink-0">
-                            <i class="fa-solid fa-trash"></i>
-                        </button>` : ''}
+                    <div class="flex flex-wrap items-center justify-between gap-3 px-4 py-3 rounded-xl border border-slate-200 bg-white hover:border-orange-300 transition">
+                        <div class="flex flex-wrap items-center gap-2.5 min-w-0">
+                            <span class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold tabular-nums ${rateColor}">${escapeHtml(String(entry.matchRate ?? 0))}%</span>
+                            <span class="font-extrabold text-sm text-slate-900 tabular-nums">${escapeHtml(entry.date || '—')}</span>
+                            <span class="text-xs text-slate-400 font-semibold tabular-nums">${escapeHtml(entry.time || '')}</span>
+                            ${runsBadge}
+                        </div>
+                        <div class="flex flex-wrap items-center gap-2 shrink-0">
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 text-emerald-700 text-[11px] font-bold tabular-nums">${isAr ? 'مطابق' : 'Match'}: ${escapeHtml(String(entry.matched ?? 0))}</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-orange-50 text-[#C94400] text-[11px] font-bold tabular-nums">${isAr ? 'اختلاف' : 'Mismatch'}: ${escapeHtml(String(entry.mismatch ?? 0))}</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-50 text-rose-700 text-[11px] font-bold tabular-nums">${isAr ? 'ناقص' : 'Missing'}: ${escapeHtml(String(entry.missing ?? 0))}</span>
+                            <span class="px-2.5 py-1 rounded-lg bg-amber-50 text-amber-800 text-[11px] font-bold tabular-nums">${isAr ? 'زيادة' : 'Extra'}: ${escapeHtml(String(entry.extra ?? 0))}</span>
+                            <button type="button" onclick="openDailyLogEntry('${jsId}')" class="px-3 py-1.5 rounded-lg bg-indigo-50 hover:bg-indigo-100 text-indigo-700 border border-indigo-200 text-xs font-bold transition flex items-center gap-1.5">
+                                <i class="fa-solid fa-folder-open text-[11px]"></i>
+                                <span>${isAr ? 'عرض' : 'View'}</span>
+                            </button>
+                            ${canDelete ? `
+                            <button type="button" onclick="deleteDailyLogEntry('${jsId}')" title="${isAr ? 'حذف السجل' : 'Delete log'}" class="w-8 h-8 rounded-lg bg-slate-50 hover:bg-rose-50 text-slate-400 hover:text-rose-600 border border-slate-200 hover:border-rose-200 text-xs font-bold transition flex items-center justify-center shrink-0">
+                                <i class="fa-solid fa-trash"></i>
+                            </button>` : ''}
+                        </div>
                     </div>`;
             }).join('');
         }
@@ -2507,7 +2526,11 @@
             els.historyChartCard.classList.remove('hidden');
             const ordered = [...list].reverse();
             const labels = ordered.map((item) => item.date || '');
-            const rates = ordered.map((item) => Number(item.matchRate) || 0);
+            const matchedSeries = ordered.map((item) => Number(item.matched) || 0);
+            const issuesSeries = ordered.map(
+                (item) => (Number(item.mismatch) || 0) + (Number(item.missing) || 0) + (Number(item.extra) || 0)
+            );
+            const rateSeries = ordered.map((item) => Number(item.matchRate) || 0);
 
             const totalMatched = list.reduce((sum, item) => sum + (Number(item.matched) || 0), 0);
             const totalIssues = list.reduce(
@@ -2526,33 +2549,68 @@
                 historyChartInstance.destroy();
             }
 
+            const isAr = document.documentElement.lang === 'ar';
+
             historyChartInstance = new Chart(ctx, {
-                type: 'line',
+                type: 'bar',
                 data: {
                     labels,
-                    datasets: [{
-                        label: 'Match Rate %',
-                        data: rates,
-                        borderColor: '#FF5900',
-                        backgroundColor: 'rgba(255, 89, 0, 0.14)',
-                        borderWidth: 2.5,
-                        fill: true,
-                        tension: 0.3,
-                        pointRadius: 4,
-                        pointBackgroundColor: '#23120B'
-                    }]
+                    datasets: [
+                        {
+                            label: isAr ? 'نسبة التطابق' : 'Match Rate',
+                            data: rateSeries,
+                            backgroundColor: rateSeries.map((r) => (r >= 85 ? '#10B981' : r >= 50 ? '#F59E0B' : '#FF5900')),
+                            hoverBackgroundColor: rateSeries.map((r) => (r >= 85 ? '#059669' : r >= 50 ? '#D97706' : '#E04E00')),
+                            borderRadius: 8,
+                            maxBarThickness: 54
+                        }
+                    ]
                 },
                 options: {
                     responsive: true,
                     maintainAspectRatio: false,
+                    onClick: (_event, elements) => {
+                        if (!elements || elements.length === 0) return;
+                        const idx = elements[0].index;
+                        const entry = ordered[idx];
+                        if (!entry) return;
+                        showToast(
+                            isAr
+                                ? `${entry.date}: نسبة ${rateSeries[idx]}% · مطابق ${matchedSeries[idx]} · مشاكل ${issuesSeries[idx]}`
+                                : `${entry.date}: Rate ${rateSeries[idx]}% · Matched ${matchedSeries[idx]} · Issues ${issuesSeries[idx]}`,
+                            'info'
+                        );
+                    },
                     scales: {
+                        x: {
+                            grid: { display: false },
+                            ticks: { font: { weight: 'bold' }, color: '#334155' }
+                        },
                         y: {
-                            min: 0,
+                            beginAtZero: true,
                             max: 100,
-                            ticks: { callback: (v) => `${v}%` }
+                            grid: { color: '#F1F5F9' },
+                            ticks: {
+                                stepSize: 20,
+                                color: '#64748B',
+                                font: { size: 11, weight: '600' },
+                                callback: (v) => `${v}%`
+                            }
                         }
                     },
-                    plugins: { legend: { display: false } }
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctxItem) => {
+                                    const idx = ctxItem.dataIndex;
+                                    return isAr
+                                        ? `نسبة التطابق: ${rateSeries[idx]}% (مطابق: ${matchedSeries[idx]} · مشاكل: ${issuesSeries[idx]})`
+                                        : `Match Rate: ${rateSeries[idx]}% (Matched: ${matchedSeries[idx]} · Issues: ${issuesSeries[idx]})`;
+                                }
+                            }
+                        }
+                    }
                 }
             });
         }
@@ -4275,15 +4333,16 @@
                     : (isAr ? ['الحالة', 'التاريخ', 'ID', 'معدة الأبلكيشن', 'معدة الداشبورد'] : ['Status', 'Date', 'ID', 'App Equipment', 'Dashboard Equipment']);
 
             els.tableHead.innerHTML = `<tr>${headers.map((h, idx) => {
+                const roundCls = `${idx === 0 ? 'rounded-tl-xl' : ''} ${idx === headers.length - 1 ? 'rounded-tr-xl' : ''}`;
                 if (!isDupTab && idx === 1) {
-                    return `<th class="px-4 py-3 whitespace-nowrap">
+                    return `<th class="px-4 py-1.5 bg-[#3A140F] whitespace-nowrap ${roundCls}">
                         <button type="button" onclick="toggleDateSort()" title="${escapeHtml(sortTitle)}" class="inline-flex items-center gap-1.5 hover:text-[#B8FF2C] transition uppercase font-bold">
                             <span>${escapeHtml(h)}</span>
                             <i class="${sortIcon} text-xs"></i>
                         </button>
                     </th>`;
                 }
-                return `<th class="px-4 py-3 whitespace-nowrap">${escapeHtml(h)}</th>`;
+                return `<th class="px-4 py-1.5 bg-[#3A140F] whitespace-nowrap ${roundCls}">${escapeHtml(h)}</th>`;
             }).join('')}</tr>`;
 
             const badgeForStatus = (status) => {
@@ -4765,6 +4824,7 @@
                 emptyTableSub: 'Everything looks great here!',
                 backToMain: 'Back to Reconciler',
                 historyTitle: 'History',
+                historySub: 'All comparisons saved locally in your browser',
                 clearAll: 'Clear All',
                 chartTitle: 'Match Rate Trend',
                 chartSub: 'Tracking reconciliation accuracy across saved runs',
@@ -4836,6 +4896,7 @@
                 emptyTableSub: 'كل شيء يبدو ممتازاً هنا!',
                 backToMain: 'رجوع للمقارنة',
                 historyTitle: 'السجل',
+                historySub: 'كل المقارنات المحفوظة محلياً في المتصفح',
                 clearAll: 'مسح الكل',
                 chartTitle: 'مؤشر نسبة التطابق',
                 chartSub: 'متابعة دقة المطابقة عبر المقارنات المحفوظة',
@@ -5134,13 +5195,14 @@
 
             document.querySelectorAll('#hubTabsBar .hub-tab-btn').forEach((btn) => {
                 const hubId = btn.getAttribute('data-hub-id');
-                const allowed = allowedHubs.includes(hubId);
+                const allowed = isAdmin || allowedHubs.includes(hubId);
                 btn.disabled = !allowed;
-                btn.classList.toggle('opacity-40', !allowed);
+                btn.classList.toggle('hidden', !allowed);
+                btn.classList.toggle('opacity-40', false);
                 btn.classList.toggle('cursor-not-allowed', !allowed);
             });
 
-            if (!allowedHubs.includes(activeHubId)) {
+            if (!isAdmin && !allowedHubs.includes(activeHubId)) {
                 switchHubTab(allowedHubs[0]);
             }
 
